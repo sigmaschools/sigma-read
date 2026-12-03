@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { levelToLexile, buildLevelReport, buildComprehensionReport, reportJson } from "./compass-report";
 import { SHARED_SKILL_IDS, GRAPH_SKILL_IDS_AT_LEVEL } from "./report-schema";
+import { gradeToReadingLevel } from "./grade-to-level";
 
 assert.deepEqual([1, 2, 3, 4, 5, 6].map(levelToLexile), [450, 600, 750, 900, 1050, 1200]);
 assert.equal(levelToLexile(0), 450);
@@ -89,9 +90,10 @@ console.log("✅ ratings go under the shared reading skill ids");
 // graph skill a rated skill shows, only where the rating asks what the graph skill asks; other levels name none
 {
   const all = { main_idea: "shown", key_details: "shown", inference: "shown", vocabulary: "shown", text_structure: "partly", author_purpose: "not_shown", text_evidence: "shown", connection: "shown" };
+  let finishedAt: Date | null = new Date("2026-12-01T15:00:00Z");
   const at = (articleLevel: number, skills: Record<string, string> = all) => buildComprehensionReport({
     articleTitle: "x", articleText: "", articleLevel, score: 80, skills,
-    selfAssessment: null, finishedAt: null, levelBefore: null, levelAfter: null, currentLevel: articleLevel,
+    selfAssessment: null, finishedAt, levelBefore: null, levelAfter: null, currentLevel: articleLevel,
   }).skills;
   const graphKeys = (r: Record<string, string>) => Object.fromEntries(Object.entries(r).filter(([k]) => k.startsWith("reading.") && !Object.values(SHARED_SKILL_IDS).includes(k)));
   assert.deepEqual(graphKeys(at(3)), {
@@ -101,6 +103,10 @@ console.log("✅ ratings go under the shared reading skill ids");
   });
   assert.deepEqual(graphKeys(at(3, { key_details: "great" })), {}, "an unknown rating names no graph skill");
   for (const level of [1, 2, 4, 5, 6]) assert.deepEqual(graphKeys(at(level)), {}, `level ${level}`);
+  // Level 3 is where a grade 5 student starts
+  assert.equal(gradeToReadingLevel(5), 3);
+  // No graph id is a shared id
+  for (const id of Object.values(GRAPH_SKILL_IDS_AT_LEVEL[3])) assert.ok(!Object.values(SHARED_SKILL_IDS).includes(id), id);
   // A skill's graph id is in the same reading area as its shared id
   const area = (id: string) => id.split(".").slice(0, 2).join(".");
   for (const [skill, id] of Object.entries(GRAPH_SKILL_IDS_AT_LEVEL[3])) {
@@ -109,6 +115,9 @@ console.log("✅ ratings go under the shared reading skill ids");
   }
   // "not_tested" goes through as it is: Compass counts only shown, partly and not_shown (contract 1.40)
   assert.equal(at(3, { author_purpose: "not_tested" })["reading.informational-craft.author-purpose-and-message"], "not_tested");
+  // Without the time it finished (an older discussion), Compass would date it by when it sees it: no graph skill
+  finishedAt = null;
+  assert.deepEqual(graphKeys(at(3)), {}, "no finishedAt");
   console.log("✅ a grade 5 level discussion rates the graph skills it asks about");
 }
 
