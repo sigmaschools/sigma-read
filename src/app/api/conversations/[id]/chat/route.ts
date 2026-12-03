@@ -2,7 +2,7 @@ export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
 import { db, schema } from "@/lib/db";
 import { getSession } from "@/lib/auth";
-import { eq, desc, and, ne } from "drizzle-orm";
+import { eq, desc, and, ne, sql } from "drizzle-orm";
 import Anthropic from "@anthropic-ai/sdk";
 import { tracked, trackedStreaming } from "@/lib/ai-usage";
 import { comprehensionConversationPrompt, springConversationPrompt, coachingFeedbackPrompt, pickConversationStyle, tutorialConversationPrompt, maxWordsForLevel } from "@/lib/prompts";
@@ -116,7 +116,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     const summaryText = `${article.title}: ${article.topic}`;
     await db.update(schema.articles).set({ read: true, summary: summaryText }).where(eq(schema.articles.id, article.id));
     const activeSecs = computeActiveDiscussionSeconds(messages);
-    await db.update(schema.readingSessions).set({ completedAt: new Date(), discussionDurationSeconds: activeSecs }).where(eq(schema.readingSessions.id, readingSession.id));
+    // The first finish time stays: Compass counts a discussion on the day it finished (contract 1.40)
+    await db.update(schema.readingSessions).set({ completedAt: sql`coalesce(${schema.readingSessions.completedAt}, ${new Date().toISOString()}::timestamp)`, discussionDurationSeconds: activeSecs }).where(eq(schema.readingSessions.id, readingSession.id));
 
     const transcript = messages.map(m => `${m.role === "user" ? "Student" : "AI"}: ${m.content}`).join("\n\n");
 
