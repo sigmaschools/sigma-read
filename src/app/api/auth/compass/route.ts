@@ -8,7 +8,7 @@ import { db, schema } from "@/lib/db";
 import { createToken } from "@/lib/auth";
 import { gradeToReadingLevel } from "@/lib/grade-to-level";
 import { markStarterPending, prepareStarterArticles } from "@/lib/starter-articles";
-import { personChanges, personFromNote, profileFromNote, startingGrade } from "@/lib/compass-onboarding";
+import { personChanges, personFromNote, profileFromNote, readingStartGrade, startingGrade } from "@/lib/compass-onboarding";
 import { goalFromNote } from "@/lib/daily-goal";
 import { compassBase, compassIssuer, compassKeys, noteKid, ProfileError, verifyProfileNote } from "@/lib/compass-profile";
 
@@ -110,8 +110,9 @@ export async function POST(req: NextRequest) {
       const profile = profileFromNote(claims.student);
       if (profile) {
         const grade = startingGrade(student.gradeLevel, claims.student);
+        const readingGrade = readingStartGrade(student.gradeLevel, claims.student);
         const [done] = await db.update(schema.students)
-          .set({ interestProfile: profile, readingLevel: gradeToReadingLevel(grade), gradeLevel: grade, onboardingComplete: true })
+          .set({ interestProfile: profile, readingLevel: gradeToReadingLevel(readingGrade), gradeLevel: grade, onboardingComplete: true })
           .where(and(eq(schema.students.id, student.id), eq(schema.students.onboardingComplete, false)))
           .returning({ id: schema.students.id });
         if (done) {

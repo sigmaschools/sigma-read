@@ -56,6 +56,10 @@ const check = (n: string, issuer = ISS) => verifyProfileNote(n, { issuer, keys: 
   assert.equal(gradeFromNote("K"), 0);
   assert.equal(gradeFromNote(undefined), null);
   assert.equal(gradeFromNote("Pre-K"), null);
+  assert.equal(gradeFromNote(" 7 "), 7);
+  assert.equal(gradeFromNote("1e3"), null);
+  assert.equal(gradeFromNote("13"), null);
+  assert.equal(gradeFromNote(3), null, "Compass sends text; anything else is no grade, not a crash");
   console.log("✅ issuer and grade");
 }
 

@@ -22,6 +22,11 @@ export interface CompassStudentNote {
   name: string;
   grade?: string;
   interests?: CompassInterestNote[];
+  /**
+   * Where Compass placed the student in each subject (contract 1.39): a grade, from an outside
+   * test ("test"), Compass's diagnostic ("diagnostic") or the grade an adult gave ("grade")
+   */
+  placements?: { subject: string; grade: string; source: string }[];
   /** The day's goal of the subject SigmaRead runs in (contract 1.11); absent from an older Compass or a subject with no target */
   goal?: CompassGoalNote;
 }
@@ -219,9 +224,11 @@ export function noteKid(note: string): string | undefined {
 }
 
 /** Compass sends grade as text ("5", "K"); SigmaRead keeps a number, K as 0 */
-export function gradeFromNote(grade: string | undefined): number | null {
-  if (!grade) return null;
-  if (/^k$/i.test(grade.trim())) return 0;
-  const n = parseInt(grade, 10);
-  return Number.isFinite(n) && n >= 0 && n <= 12 ? n : null;
+export function gradeFromNote(grade: unknown): number | null {
+  if (typeof grade !== "string") return null;
+  const t = grade.trim();
+  if (/^k$/i.test(t)) return 0;
+  if (!/^[0-9]{1,2}$/.test(t)) return null;
+  const n = Number(t);
+  return n <= 12 ? n : null;
 }
