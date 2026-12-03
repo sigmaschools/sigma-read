@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { levelToLexile, buildLevelReport, buildComprehensionReport, reportJson } from "./compass-report";
-import { SHARED_SKILL_IDS } from "./report-schema";
+import { GRAPH_SKILL_IDS_AT_LEVEL, SHARED_SKILL_IDS } from "./report-schema";
 
 assert.deepEqual([1, 2, 3, 4, 5, 6].map(levelToLexile), [450, 600, 750, 900, 1050, 1200]);
 assert.equal(levelToLexile(0), 450);
@@ -84,6 +84,31 @@ assert.deepEqual(SHARED_SKILL_IDS, {
   connection: null,
 });
 console.log("✅ ratings go under the shared reading skill ids");
+
+// Contract 1.40: a discussion of a level 3 article (where a grade 5 student starts) also rates the grade 5
+// graph skill each rated skill shows; other levels name none
+{
+  const at = (articleLevel: number) => buildComprehensionReport({
+    articleTitle: "x", articleText: "", articleLevel, score: 80, skills: { main_idea: "shown", inference: "partly", connection: "shown", made_up: "shown", vocabulary: "great" },
+    selfAssessment: null, finishedAt: null, levelBefore: null, levelAfter: null, currentLevel: articleLevel,
+  }).skills;
+  const l3 = at(3);
+  assert.equal(l3["reading.informational-key-ideas.summarize-nonfiction"], "shown");
+  assert.equal(l3["reading.informational-key-ideas.infer-and-quote-from-nonfiction"], "partly");
+  assert.equal(l3["reading.informational-key-ideas.main-idea"], "shown", "the shared id stays");
+  assert.ok(!("reading.vocabulary.context-clues-in-grade-5-texts" in l3), "an unknown rating names no graph skill");
+  assert.equal(Object.keys(l3).filter((k) => k.startsWith("reading.")).length, 4);
+  for (const level of [1, 2, 4, 5, 6]) {
+    const ids = Object.keys(at(level)).filter((k) => k.startsWith("reading."));
+    assert.deepEqual(ids.sort(), ["reading.informational-key-ideas.inference", "reading.informational-key-ideas.main-idea"], `level ${level}`);
+  }
+  // Every graph id is a reading skill id of the same area as the shared one
+  for (const [skill, id] of Object.entries(GRAPH_SKILL_IDS_AT_LEVEL[3])) {
+    const shared = SHARED_SKILL_IDS[skill as keyof typeof SHARED_SKILL_IDS] ?? "";
+    assert.ok(id && /^reading\.[a-z-]+\.[a-z0-9-]+$/.test(id) && id.split(".")[1] === shared.split(".")[1], `${skill} -> ${id}`);
+  }
+  console.log("✅ a grade 5 level discussion rates its graph skills");
+}
 
 // Older reports without stored levels: before = after = current level
 const old = buildComprehensionReport({

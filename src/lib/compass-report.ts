@@ -99,7 +99,7 @@ export function buildComprehensionReport(args: {
     article: args.articleTitle,
     words: args.articleText.split(/\s+/).filter(w => w.length > 0).length,
     overall: args.score,
-    skills: withSharedSkillIds(args.skills ?? {}),
+    skills: withSharedSkillIds(args.skills ?? {}, args.articleLevel),
     selfRating: args.selfAssessment,
     finishedAt: args.finishedAt ? args.finishedAt.toISOString() : null,
     articleLexile: levelToLexile(args.articleLevel),

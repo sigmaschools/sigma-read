@@ -26,15 +26,40 @@ export const SHARED_SKILL_IDS: Record<Skill, string | null> = {
   connection: null,
 };
 
+/**
+ * The grade 5 skill of Compass's reading skill graph each rated skill shows, for a discussion of an
+ * article at level 3, the level a grade 5 student starts at (grade-to-level.ts). Compass counts the
+ * rating on the student's skill graph (contract 1.40): mastered once shown on two different days.
+ * Only grade 5 is in the graph so far; other levels name no graph skill.
+ */
+export const GRAPH_SKILL_IDS_AT_LEVEL: Record<number, Partial<Record<Skill, string>>> = {
+  3: {
+    main_idea: "reading.informational-key-ideas.summarize-nonfiction",
+    key_details: "reading.informational-key-ideas.detail-that-supports-a-main-idea",
+    inference: "reading.informational-key-ideas.infer-and-quote-from-nonfiction",
+    vocabulary: "reading.vocabulary.context-clues-in-grade-5-texts",
+    text_structure: "reading.informational-craft.name-the-text-structure",
+    author_purpose: "reading.informational-craft.author-purpose-and-message",
+    text_evidence: "reading.informational-craft.which-evidence-supports-which-point",
+  },
+};
+
 export const SKILL_RATINGS = ["shown", "partly", "not_shown", "not_tested"] as const;
 export type SkillRating = (typeof SKILL_RATINGS)[number];
 
-/** The report's ratings plus each one again under its shared id, for Compass. Unknown skills or ratings get no shared id. */
-export function withSharedSkillIds(skills: Record<string, string>): Record<string, string> {
+/**
+ * The report's ratings plus each one again under its shared id, and under its graph skill when the
+ * article's level has one, for Compass. Unknown skills or ratings get no shared id.
+ */
+export function withSharedSkillIds(skills: Record<string, string>, articleLevel?: number): Record<string, string> {
   const out = { ...skills };
+  const graph = articleLevel !== undefined && Object.hasOwn(GRAPH_SKILL_IDS_AT_LEVEL, articleLevel) ? GRAPH_SKILL_IDS_AT_LEVEL[articleLevel] : {};
   for (const [skill, rating] of Object.entries(skills)) {
+    if (!(SKILL_RATINGS as readonly string[]).includes(rating)) continue;
     const id = Object.hasOwn(SHARED_SKILL_IDS, skill) ? SHARED_SKILL_IDS[skill as Skill] : null;
-    if (id && (SKILL_RATINGS as readonly string[]).includes(rating)) out[id] = rating;
+    if (id) out[id] = rating;
+    const g = Object.hasOwn(graph, skill) ? graph[skill as Skill] : undefined;
+    if (g) out[g] = rating;
   }
   return out;
 }
