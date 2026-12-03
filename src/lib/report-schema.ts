@@ -35,11 +35,10 @@ export const SHARED_SKILL_IDS: Record<Skill, string | null> = {
  */
 export const GRAPH_SKILL_IDS_AT_LEVEL: Record<number, Partial<Record<Skill, string>>> = {
   // Only where the rating asks what the graph skill asks (comprehension-report base.md). Left out:
-  // main_idea ("mostly about" is the topic, not a summary), inference (the graph skill also quotes
-  // the support), text_evidence (backs up the student's own view, not the author's points),
+  // main_idea ("mostly about" is the topic, not a summary), key_details (recalling a fact, where the
+  // graph skill locates and quotes the sentence), inference (the graph skill also quotes the support), text_evidence (backs up the student's own view, not the author's points),
   // vocabulary (a lookup counts, which is not context clues).
   3: {
-    key_details: "reading.informational-key-ideas.find-the-detail-that-answers",
     text_structure: "reading.informational-craft.name-the-text-structure",
     author_purpose: "reading.informational-craft.author-purpose-and-message",
   },

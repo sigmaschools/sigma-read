@@ -97,11 +97,10 @@ console.log("✅ ratings go under the shared reading skill ids");
   }).skills;
   const graphKeys = (r: Record<string, string>) => Object.fromEntries(Object.entries(r).filter(([k]) => k.startsWith("reading.") && !Object.values(SHARED_SKILL_IDS).includes(k)));
   assert.deepEqual(graphKeys(at(3)), {
-    "reading.informational-key-ideas.find-the-detail-that-answers": "shown",
     "reading.informational-craft.name-the-text-structure": "partly",
     "reading.informational-craft.author-purpose-and-message": "not_shown",
   });
-  assert.deepEqual(graphKeys(at(3, { key_details: "great" })), {}, "an unknown rating names no graph skill");
+  assert.deepEqual(graphKeys(at(3, { text_structure: "great" })), {}, "an unknown rating names no graph skill");
   for (const level of [1, 2, 4, 5, 6]) assert.deepEqual(graphKeys(at(level)), {}, `level ${level}`);
   // Level 3 is where a grade 5 student starts
   assert.equal(gradeToReadingLevel(5), 3);
