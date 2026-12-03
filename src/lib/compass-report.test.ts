@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { levelToLexile, buildLevelReport, buildComprehensionReport, reportJson } from "./compass-report";
-import { SHARED_SKILL_IDS } from "./report-schema";
+import { SHARED_SKILL_IDS, GRAPH_SKILL_IDS_AT_LEVEL } from "./report-schema";
 
 assert.deepEqual([1, 2, 3, 4, 5, 6].map(levelToLexile), [450, 600, 750, 900, 1050, 1200]);
 assert.equal(levelToLexile(0), 450);
@@ -101,6 +101,14 @@ console.log("✅ ratings go under the shared reading skill ids");
   });
   assert.deepEqual(graphKeys(at(3, { key_details: "great" })), {}, "an unknown rating names no graph skill");
   for (const level of [1, 2, 4, 5, 6]) assert.deepEqual(graphKeys(at(level)), {}, `level ${level}`);
+  // A skill's graph id is in the same reading area as its shared id
+  const area = (id: string) => id.split(".").slice(0, 2).join(".");
+  for (const [skill, id] of Object.entries(GRAPH_SKILL_IDS_AT_LEVEL[3])) {
+    const shared = SHARED_SKILL_IDS[skill as keyof typeof SHARED_SKILL_IDS];
+    assert.ok(shared && area(id) === area(shared), `${skill}: ${id} vs ${shared}`);
+  }
+  // "not_tested" goes through as it is: Compass counts only shown, partly and not_shown (contract 1.40)
+  assert.equal(at(3, { author_purpose: "not_tested" })["reading.informational-craft.author-purpose-and-message"], "not_tested");
   console.log("✅ a grade 5 level discussion rates the graph skills it asks about");
 }
 
