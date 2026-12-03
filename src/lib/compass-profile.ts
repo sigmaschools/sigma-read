@@ -22,6 +22,11 @@ export interface CompassStudentNote {
   name: string;
   grade?: string;
   interests?: CompassInterestNote[];
+  /**
+   * Where Compass placed the student in each subject (contract 1.28): a grade, from an outside
+   * test ("test"), Compass's diagnostic ("diagnostic") or the grade an adult gave ("grade")
+   */
+  placements?: { subject: string; grade: string; source: string }[];
   /** The day's goal of the subject SigmaRead runs in (contract 1.11); absent from an older Compass or a subject with no target */
   goal?: CompassGoalNote;
 }

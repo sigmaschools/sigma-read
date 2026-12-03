@@ -25,6 +25,19 @@ export function startingGrade(own: number | null, student: CompassStudentNote): 
   return gradeFromNote(student.grade) ?? own;
 }
 
+/**
+ * The grade a new student's first reading level starts from: where Compass placed them in reading
+ * by an outside test or its diagnostic, which measured their reading; else their grade
+ * (startingGrade). A placement that only repeats the grade adds nothing. Only onboarding reads it:
+ * after that the level moves by the student's own reading.
+ */
+export function readingStartGrade(own: number | null, student: CompassStudentNote): number | null {
+  const placed = (Array.isArray(student.placements) ? student.placements : []).find(
+    (p) => p && p.subject === "reading" && (p.source === "test" || p.source === "diagnostic"),
+  );
+  return (placed ? gradeFromNote(placed.grade) : null) ?? startingGrade(own, student);
+}
+
 const NO_NAME = "Student";
 
 /**

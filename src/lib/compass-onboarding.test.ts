@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { personChanges, personFromNote, profileFromNote, startingGrade } from "./compass-onboarding";
+import { personChanges, personFromNote, profileFromNote, readingStartGrade, startingGrade } from "./compass-onboarding";
 
 const student = (labels: string[], grade?: string) => ({
   id: "0b5e3c1a-2f4d-4e6a-9b7c-1d2e3f4a5b6c",
@@ -22,6 +22,18 @@ const student = (labels: string[], grade?: string) => ({
   assert.equal(startingGrade(4, student([])), 4, "a note without a grade keeps the one on the row");
   assert.equal(startingGrade(null, student([])), null);
   console.log("✅ startingGrade");
+}
+
+{
+  const placed = (source: string, grade: string, subject = "reading") => ({ ...student([], "5"), placements: [{ subject, grade, source }] });
+  assert.equal(readingStartGrade(null, placed("test", "3")), 3, "MAP placed this grade 5 student at grade 3 in reading");
+  assert.equal(readingStartGrade(null, placed("diagnostic", "7")), 7);
+  assert.equal(readingStartGrade(null, placed("grade", "4")), 5, "a placement by grade adds nothing to the grade");
+  assert.equal(readingStartGrade(null, placed("test", "2", "math")), 5, "a math placement says nothing about reading");
+  assert.equal(readingStartGrade(null, placed("test", "K")), 0);
+  assert.equal(readingStartGrade(4, student([])), 4, "no placements: the grade, as before");
+  assert.equal(readingStartGrade(null, { ...student([], "5"), placements: "nonsense" as never }), 5, "a malformed field is ignored");
+  console.log("✅ readingStartGrade");
 }
 
 {
