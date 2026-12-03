@@ -30,7 +30,8 @@ export const SHARED_SKILL_IDS: Record<Skill, string | null> = {
  * The grade 5 skill of Compass's reading skill graph each rated skill shows, for a discussion of an
  * article at level 3, the level a grade 5 student starts at (grade-to-level.ts). Compass counts the
  * rating on the student's skill graph (contract 1.40): mastered once shown on two different days.
- * Only grade 5 is in the graph so far; other levels name no graph skill.
+ * Keyed by the article's level, not the student's grade, on purpose: the skill is shown on text of
+ * that grade's difficulty, whoever reads it. Only grade 5 is in the graph so far; other levels name none.
  */
 export const GRAPH_SKILL_IDS_AT_LEVEL: Record<number, Partial<Record<Skill, string>>> = {
   // Only where the rating asks what the graph skill asks (comprehension-report base.md). Left out:

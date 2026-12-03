@@ -116,7 +116,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     const summaryText = `${article.title}: ${article.topic}`;
     await db.update(schema.articles).set({ read: true, summary: summaryText }).where(eq(schema.articles.id, article.id));
     const activeSecs = computeActiveDiscussionSeconds(messages);
-    // The first finish time stays: Compass counts a discussion on the day it finished (contract 1.40)
+    // The first finish time stays: Compass counts a discussion on the day it finished (contract 1.40).
+    // The ISO string cast to timestamp stores UTC wall time, as Drizzle does; now() would follow the
+    // database session's time zone.
     await db.update(schema.readingSessions).set({ completedAt: sql`coalesce(${schema.readingSessions.completedAt}, ${new Date().toISOString()}::timestamp)`, discussionDurationSeconds: activeSecs }).where(eq(schema.readingSessions.id, readingSession.id));
 
     const transcript = messages.map(m => `${m.role === "user" ? "Student" : "AI"}: ${m.content}`).join("\n\n");
