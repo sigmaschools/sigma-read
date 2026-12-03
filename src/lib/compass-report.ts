@@ -99,7 +99,10 @@ export function buildComprehensionReport(args: {
     article: args.articleTitle,
     words: args.articleText.split(/\s+/).filter(w => w.length > 0).length,
     overall: args.score,
-    skills: withSharedSkillIds(args.skills ?? {}),
+    // A graph skill's rating names no graph skill without the time the discussion finished:
+    // Compass dates such a report by when it sees it, so reopening an old discussion on
+    // another day would count the same rating twice.
+    skills: withSharedSkillIds(args.skills ?? {}, args.finishedAt ? args.articleLevel : undefined),
     selfRating: args.selfAssessment,
     finishedAt: args.finishedAt ? args.finishedAt.toISOString() : null,
     articleLexile: levelToLexile(args.articleLevel),
