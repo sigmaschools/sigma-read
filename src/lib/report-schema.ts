@@ -27,27 +27,28 @@ export const SHARED_SKILL_IDS: Record<Skill, string | null> = {
 };
 
 /**
- * The skill of Compass's reading skill graph each rated skill shows, by the article's level: the
- * graph's skill for the top grade that starts at the level (grade-to-level.ts), so level 1 is grade
- * 3, level 2 grade 4 and level 3 grade 5. Compass counts the rating on the student's skill graph
- * (contract 1.40): mastered once shown on two different days. Keyed by the article's level, not the
- * student's grade, on purpose: the skill is shown on text of that grade's difficulty, whoever reads
- * it. Levels 4 to 6 (grades 7 to 9) name none: the graph's skills there analyze how sections build
- * ideas or how an author answers other views, which noticing the organization or saying why the
- * writer chose a detail does not show.
+ * The skill of Compass's reading skill graph each rated skill shows, by the article's level. Compass
+ * counts the rating on the student's skill graph (contract 1.40): mastered once shown on two
+ * different days. Keyed by the article's level, not the student's grade, on purpose: the skill is
+ * shown on text of that difficulty, whoever reads it.
+ * - Level 2 (600L) is grade 2 text: the Common Core text measures put grade 2 at 420L to 650L and
+ *   grade 3 at 520L to 820L ("Lexile Measures and Grade Levels", MetaMetrics, citing CCSS Appendix A,
+ *   read 4 Dec 2026). Grade 2's skills are also the closest to what the ratings ask: naming time
+ *   order or cause and effect, and why the author wrote the text.
+ * - Level 1 names none: its report prompt says not to expect cause and effect or connections
+ *   between ideas (level-expectations-1.md), so a rating there says little about structure.
+ * - Level 3 names grade 5's (contract 1.40, unchanged here).
+ * - Levels 4 to 6 name none: the graph's skills at grades 7 to 9 ask for analysis (how sections build
+ *   ideas, how an author answers other views) that the ratings do not ask for.
  */
 export const GRAPH_SKILL_IDS_AT_LEVEL: Record<number, Partial<Record<Skill, string>>> = {
   // Only where the rating asks what the graph skill asks (comprehension-report base.md). Left out:
   // main_idea ("mostly about" is the topic, not a summary), key_details (recalling a fact, where the
   // graph skill locates and quotes the sentence), inference (the graph skill also quotes the support), text_evidence (backs up the student's own view, not the author's points),
   // vocabulary (a lookup counts, which is not context clues).
-  1: {
-    text_structure: "reading.informational-craft.connections-between-sentences-and-paragraphs",
-    author_purpose: "reading.informational-craft.purpose-and-message-grade-3",
-  },
   2: {
-    text_structure: "reading.informational-craft.describe-the-overall-structure",
-    author_purpose: "reading.informational-craft.purpose-and-message",
+    text_structure: "reading.informational-craft.order-and-cause-effect-patterns",
+    author_purpose: "reading.informational-craft.main-purpose-of-a-text",
   },
   3: {
     text_structure: "reading.informational-craft.name-the-text-structure",
