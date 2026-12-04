@@ -27,17 +27,28 @@ export const SHARED_SKILL_IDS: Record<Skill, string | null> = {
 };
 
 /**
- * The grade 5 skill of Compass's reading skill graph each rated skill shows, for a discussion of an
- * article at level 3, the level a grade 5 student starts at (grade-to-level.ts). Compass counts the
- * rating on the student's skill graph (contract 1.40): mastered once shown on two different days.
- * Keyed by the article's level, not the student's grade, on purpose: the skill is shown on text of
- * that grade's difficulty, whoever reads it. Only grade 5 is in the graph so far; other levels name none.
+ * The skill of Compass's reading skill graph each rated skill shows, by the article's level: the
+ * graph's skill for the top grade that starts at the level (grade-to-level.ts), so level 1 is grade
+ * 3, level 2 grade 4 and level 3 grade 5. Compass counts the rating on the student's skill graph
+ * (contract 1.40): mastered once shown on two different days. Keyed by the article's level, not the
+ * student's grade, on purpose: the skill is shown on text of that grade's difficulty, whoever reads
+ * it. Levels 4 to 6 (grades 7 to 9) name none: the graph's skills there analyze how sections build
+ * ideas or how an author answers other views, which noticing the organization or saying why the
+ * writer chose a detail does not show.
  */
 export const GRAPH_SKILL_IDS_AT_LEVEL: Record<number, Partial<Record<Skill, string>>> = {
   // Only where the rating asks what the graph skill asks (comprehension-report base.md). Left out:
   // main_idea ("mostly about" is the topic, not a summary), key_details (recalling a fact, where the
   // graph skill locates and quotes the sentence), inference (the graph skill also quotes the support), text_evidence (backs up the student's own view, not the author's points),
   // vocabulary (a lookup counts, which is not context clues).
+  1: {
+    text_structure: "reading.informational-craft.connections-between-sentences-and-paragraphs",
+    author_purpose: "reading.informational-craft.purpose-and-message-grade-3",
+  },
+  2: {
+    text_structure: "reading.informational-craft.describe-the-overall-structure",
+    author_purpose: "reading.informational-craft.purpose-and-message",
+  },
   3: {
     text_structure: "reading.informational-craft.name-the-text-structure",
     author_purpose: "reading.informational-craft.author-purpose-and-message",
