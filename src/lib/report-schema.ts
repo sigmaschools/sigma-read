@@ -38,10 +38,18 @@ export const SHARED_SKILL_IDS: Record<Skill, string | null> = {
  * - Level 3 (750L) is grade 3's (520L to 820L; also just inside grade 4's 740L to 940L, and below
  *   grade 5's 830L). It named grade 5's from 3 Dec to 4 Dec 2026. Grade 3's structure skill is
  *   "how sentences and paragraphs connect: compare, cause, sequence", the rating's own examples.
- * - Level 1 names none: its report prompt says not to expect cause and effect or connections
- *   between ideas (level-expectations-1.md), so a rating there says little about structure.
- * - Levels 4 to 6 name none: the graph's skills at grades 7 to 9 ask for analysis (how sections build
- *   ideas, how an author answers other views) that the ratings do not ask for.
+ * - Level 4 (900L) is grade 4's (740L to 940L; grade 3 stops at 820L). Grade 4's skills are
+ *   "describe how a nonfiction text is organized" and "explain why an author wrote a text and its
+ *   message", what the ratings ask.
+ * - Level 5 (1050L) is grade 6's (925L to 1070L; grade 5 stops at 1010L). Only author_purpose
+ *   names a skill (grade 6's "author's point of view or purpose and how it shows"): grade 6's
+ *   structure skill is how one part fits the whole, and the rating asks how the whole is organized.
+ * - Level 1 (450L) names none: the source gives no grade 1 measure, so the text may be below grade 2
+ *   (whose range holds 450L), and its report prompt says not to expect cause and effect or
+ *   connections between ideas (level-expectations-1.md).
+ * - Level 6 (1200L) names none: it is above grade 8's 1185L, the source's last grade.
+ * LEVELS_NAMING_NONE holds each left-out level and rating, and the test checks every level 1 to 6
+ * against this rule.
  */
 export const GRAPH_SKILL_IDS_AT_LEVEL: Record<number, Partial<Record<Skill, string>>> = {
   // Only where the rating asks what the graph skill asks (comprehension-report base.md). Left out:
@@ -56,6 +64,20 @@ export const GRAPH_SKILL_IDS_AT_LEVEL: Record<number, Partial<Record<Skill, stri
     text_structure: "reading.informational-craft.connections-between-sentences-and-paragraphs",
     author_purpose: "reading.informational-craft.purpose-and-message-grade-3",
   },
+  4: {
+    text_structure: "reading.informational-craft.describe-the-overall-structure",
+    author_purpose: "reading.informational-craft.purpose-and-message",
+  },
+  5: {
+    author_purpose: "reading.informational-craft.author-point-of-view-and-purpose",
+  },
+};
+
+/** The levels and ratings above that name no graph skill on purpose (the reasons are above). */
+export const LEVELS_NAMING_NONE: Record<number, Skill[]> = {
+  1: ["text_structure", "author_purpose"],
+  5: ["text_structure"],
+  6: ["text_structure", "author_purpose"],
 };
 
 /**
@@ -67,12 +89,19 @@ export const CCSS_TEXT_MEASURES: Record<number, [number, number]> = {
   2: [420, 650], 3: [520, 820], 4: [740, 940], 5: [830, 1010], 6: [925, 1070], 7: [970, 1120], 8: [1010, 1185],
 };
 
-/** The grade of each graph skill named above, for the test that the table follows CCSS_TEXT_MEASURES. */
+/**
+ * The grade of each graph skill named above, for the test that the table follows CCSS_TEXT_MEASURES.
+ * Copied from Compass's graph (compass-lab main, compass/skillmap/data/subjects/reading/strands/
+ * informational-craft.json, 4 Dec 2026); Compass's own test pins these ids to these grades.
+ */
 export const GRAPH_SKILL_GRADE: Record<string, number> = {
   "reading.informational-craft.order-and-cause-effect-patterns": 2,
   "reading.informational-craft.main-purpose-of-a-text": 2,
   "reading.informational-craft.connections-between-sentences-and-paragraphs": 3,
   "reading.informational-craft.purpose-and-message-grade-3": 3,
+  "reading.informational-craft.describe-the-overall-structure": 4,
+  "reading.informational-craft.purpose-and-message": 4,
+  "reading.informational-craft.author-point-of-view-and-purpose": 6,
 };
 
 export const SKILL_RATINGS = ["shown", "partly", "not_shown", "not_tested"] as const;

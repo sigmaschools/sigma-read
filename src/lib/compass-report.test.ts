@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { levelToLexile, buildLevelReport, buildComprehensionReport, reportJson } from "./compass-report";
-import { SHARED_SKILL_IDS, GRAPH_SKILL_IDS_AT_LEVEL, CCSS_TEXT_MEASURES, GRAPH_SKILL_GRADE } from "./report-schema";
+import { SHARED_SKILL_IDS, GRAPH_SKILL_IDS_AT_LEVEL, CCSS_TEXT_MEASURES, GRAPH_SKILL_GRADE, LEVELS_NAMING_NONE } from "./report-schema";
 
 assert.deepEqual([1, 2, 3, 4, 5, 6].map(levelToLexile), [450, 600, 750, 900, 1050, 1200]);
 assert.equal(levelToLexile(0), 450);
@@ -66,6 +66,7 @@ assert.deepEqual(report.skills, {
   "reading.informational-key-ideas.main-idea": "shown",
   "reading.informational-key-ideas.inference": "partly",
   "reading.informational-craft.text-structure": "not_tested",
+  "reading.informational-craft.describe-the-overall-structure": "not_tested",
 });
 const odd = buildComprehensionReport({
   articleTitle: "x", articleText: "", articleLevel: 2, score: 50, skills: { main_idea: "great", made_up: "shown" }, selfAssessment: null,
@@ -85,9 +86,8 @@ assert.deepEqual(SHARED_SKILL_IDS, {
 });
 console.log("✅ ratings go under the shared reading skill ids");
 
-// Contract 1.40: a discussion of a level 2 or 3 article also rates the grade 2 or grade 3
-// graph skill a rated skill shows, only where the rating asks what the graph skill asks; level 2 names
-// grade 2's, and levels 1 and 4 to 6 none
+// Contract 1.40: a discussion of an article also rates the graph skill a rated skill shows, at
+// the grade of the article's text, only where the rating asks what the graph skill asks
 {
   const all = { main_idea: "shown", key_details: "shown", inference: "shown", vocabulary: "shown", text_structure: "partly", author_purpose: "not_shown", text_evidence: "shown", connection: "shown" };
   let finishedAt: Date | null = new Date("2026-12-01T15:00:00Z");
@@ -106,13 +106,29 @@ console.log("✅ ratings go under the shared reading skill ids");
     "reading.informational-craft.order-and-cause-effect-patterns": "partly",
     "reading.informational-craft.main-purpose-of-a-text": "not_shown",
   });
-  // Level 1's report expects no structure or cause and effect; levels 4 to 6 (grades 7 to 9) ask for analysis
-  for (const level of [1, 4, 5, 6]) assert.deepEqual(graphKeys(at(level)), {}, `level ${level}`);
-  // Each level names the skills of the lowest grade whose CCSS text measure holds its Lexile measure
-  for (const [level, ids] of Object.entries(GRAPH_SKILL_IDS_AT_LEVEL)) {
-    const lexile = levelToLexile(Number(level));
+  // Level 4 (900L) is grade 4 text; level 5 (1050L) is grade 6 text, whose structure skill is one part's fit
+  assert.deepEqual(graphKeys(at(4)), {
+    "reading.informational-craft.describe-the-overall-structure": "partly",
+    "reading.informational-craft.purpose-and-message": "not_shown",
+  });
+  assert.deepEqual(graphKeys(at(5)), { "reading.informational-craft.author-point-of-view-and-purpose": "not_shown" });
+  // Level 1 may be below grade 2 and level 6 is above grade 8: none
+  for (const level of [1, 6]) assert.deepEqual(graphKeys(at(level)), {}, `level ${level}`);
+  // Every level 1 to 6, each of the two ratings: either it names a skill of the lowest grade whose CCSS
+  // text measure holds the level's Lexile measure, or it is listed as naming none on purpose
+  for (let level = 1; level <= 6; level++) {
+    const lexile = levelToLexile(level);
     const grade = Object.entries(CCSS_TEXT_MEASURES).find(([, [lo, hi]]) => lexile >= lo && lexile <= hi)?.[0];
-    for (const id of Object.values(ids)) assert.equal(GRAPH_SKILL_GRADE[id], Number(grade), `level ${level} (${lexile}L): ${id}`);
+    for (const skill of ["text_structure", "author_purpose"] as const) {
+      const id = GRAPH_SKILL_IDS_AT_LEVEL[level]?.[skill];
+      const none = (LEVELS_NAMING_NONE[level] ?? []).includes(skill);
+      assert.ok(Boolean(id) !== none, `level ${level} ${skill}: names a skill or is listed as none, not both`);
+      if (id) assert.equal(GRAPH_SKILL_GRADE[id], Number(grade), `level ${level} (${lexile}L): ${id}`);
+    }
+  }
+  // No other rating names a graph skill at any level
+  for (const ids of Object.values(GRAPH_SKILL_IDS_AT_LEVEL)) {
+    for (const skill of Object.keys(ids)) assert.ok(["text_structure", "author_purpose"].includes(skill), skill);
   }
   const area = (id: string) => id.split(".").slice(0, 2).join(".");
   for (const [level, ids] of Object.entries(GRAPH_SKILL_IDS_AT_LEVEL)) {
@@ -129,7 +145,7 @@ console.log("✅ ratings go under the shared reading skill ids");
   // Without the time it finished (an older discussion), Compass would date it by when it sees it: no graph skill
   finishedAt = null;
   assert.deepEqual(graphKeys(at(3)), {}, "no finishedAt");
-  console.log("✅ a discussion rates the graph skills of its text's grade, at levels 2 and 3");
+  console.log("✅ a discussion rates the graph skills of its text's grade, at every level");
 }
 
 // Older reports without stored levels: before = after = current level
