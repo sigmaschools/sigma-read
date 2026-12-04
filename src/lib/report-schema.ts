@@ -31,13 +31,15 @@ export const SHARED_SKILL_IDS: Record<Skill, string | null> = {
  * counts the rating on the student's skill graph (contract 1.40): mastered once shown on two
  * different days. Keyed by the article's level, not the student's grade, on purpose: the skill is
  * shown on text of that difficulty, whoever reads it.
- * - Level 2 (600L) is grade 2 text: the Common Core text measures put grade 2 at 420L to 650L and
- *   grade 3 at 520L to 820L ("Lexile Measures and Grade Levels", MetaMetrics, citing CCSS Appendix A,
- *   read 4 Dec 2026). Grade 2's skills are also the closest to what the ratings ask: naming time
- *   order or cause and effect, and why the author wrote the text.
+ * The grade is the lowest whose Common Core text measure holds the level's Lexile measure
+ * (CCSS_TEXT_MEASURES below), so a rating never credits a grade the text may be below:
+ * - Level 2 (600L) is grade 2's (420L to 650L; also inside grade 3's 520L to 820L). Grade 2's skills
+ *   also ask what the ratings ask: naming time order or cause and effect, and why the author wrote.
+ * - Level 3 (750L) is grade 3's (520L to 820L; also just inside grade 4's 740L to 940L, and below
+ *   grade 5's 830L). It named grade 5's from 3 Dec to 4 Dec 2026. Grade 3's structure skill is
+ *   "how sentences and paragraphs connect: compare, cause, sequence", the rating's own examples.
  * - Level 1 names none: its report prompt says not to expect cause and effect or connections
  *   between ideas (level-expectations-1.md), so a rating there says little about structure.
- * - Level 3 names grade 5's (contract 1.40, unchanged here).
  * - Levels 4 to 6 name none: the graph's skills at grades 7 to 9 ask for analysis (how sections build
  *   ideas, how an author answers other views) that the ratings do not ask for.
  */
@@ -51,9 +53,26 @@ export const GRAPH_SKILL_IDS_AT_LEVEL: Record<number, Partial<Record<Skill, stri
     author_purpose: "reading.informational-craft.main-purpose-of-a-text",
   },
   3: {
-    text_structure: "reading.informational-craft.name-the-text-structure",
-    author_purpose: "reading.informational-craft.author-purpose-and-message",
+    text_structure: "reading.informational-craft.connections-between-sentences-and-paragraphs",
+    author_purpose: "reading.informational-craft.purpose-and-message-grade-3",
   },
+};
+
+/**
+ * The Common Core text measures in Lexile by grade: "Lexile Measures and Grade Levels" (MetaMetrics),
+ * Table 1, row "2012 CCSS Text Measures", citing CCSS for ELA Appendix A (NGA and CCSSO, 2012),
+ * https://lexile.com/wp-content/uploads/2017/08/T1.4.FAQ_LM-and-Grade-Levels.pdf, read 4 Dec 2026.
+ */
+export const CCSS_TEXT_MEASURES: Record<number, [number, number]> = {
+  2: [420, 650], 3: [520, 820], 4: [740, 940], 5: [830, 1010], 6: [925, 1070], 7: [970, 1120], 8: [1010, 1185],
+};
+
+/** The grade of each graph skill named above, for the test that the table follows CCSS_TEXT_MEASURES. */
+export const GRAPH_SKILL_GRADE: Record<string, number> = {
+  "reading.informational-craft.order-and-cause-effect-patterns": 2,
+  "reading.informational-craft.main-purpose-of-a-text": 2,
+  "reading.informational-craft.connections-between-sentences-and-paragraphs": 3,
+  "reading.informational-craft.purpose-and-message-grade-3": 3,
 };
 
 export const SKILL_RATINGS = ["shown", "partly", "not_shown", "not_tested"] as const;
