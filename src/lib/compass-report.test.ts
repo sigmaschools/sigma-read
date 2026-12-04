@@ -87,7 +87,8 @@ assert.deepEqual(SHARED_SKILL_IDS, {
 console.log("✅ ratings go under the shared reading skill ids");
 
 // Contract 1.40: a discussion of a level 3 article (where a grade 5 student starts) also rates the grade 5
-// graph skill a rated skill shows, only where the rating asks what the graph skill asks; other levels name none
+// graph skill a rated skill shows, only where the rating asks what the graph skill asks; level 2 names
+// grade 2's, and levels 1 and 4 to 6 none
 {
   const all = { main_idea: "shown", key_details: "shown", inference: "shown", vocabulary: "shown", text_structure: "partly", author_purpose: "not_shown", text_evidence: "shown", connection: "shown" };
   let finishedAt: Date | null = new Date("2026-12-01T15:00:00Z");
@@ -101,23 +102,31 @@ console.log("✅ ratings go under the shared reading skill ids");
     "reading.informational-craft.author-purpose-and-message": "not_shown",
   });
   assert.deepEqual(graphKeys(at(3, { text_structure: "great" })), {}, "an unknown rating names no graph skill");
-  for (const level of [1, 2, 4, 5, 6]) assert.deepEqual(graphKeys(at(level)), {}, `level ${level}`);
+  // Level 2 (600L) is grade 2 text, and grade 2's skills ask what the ratings ask
+  assert.deepEqual(graphKeys(at(2)), {
+    "reading.informational-craft.order-and-cause-effect-patterns": "partly",
+    "reading.informational-craft.main-purpose-of-a-text": "not_shown",
+  });
+  // Level 1's report expects no structure or cause and effect; levels 4 to 6 (grades 7 to 9) ask for analysis
+  for (const level of [1, 4, 5, 6]) assert.deepEqual(graphKeys(at(level)), {}, `level ${level}`);
   // Level 3 is where a grade 5 student starts
   assert.equal(gradeToReadingLevel(5), 3);
-  // No graph id is a shared id
-  for (const id of Object.values(GRAPH_SKILL_IDS_AT_LEVEL[3])) assert.ok(!Object.values(SHARED_SKILL_IDS).includes(id), id);
-  // A skill's graph id is in the same reading area as its shared id
   const area = (id: string) => id.split(".").slice(0, 2).join(".");
-  for (const [skill, id] of Object.entries(GRAPH_SKILL_IDS_AT_LEVEL[3])) {
-    const shared = SHARED_SKILL_IDS[skill as keyof typeof SHARED_SKILL_IDS];
-    assert.ok(shared && area(id) === area(shared), `${skill}: ${id} vs ${shared}`);
+  for (const [level, ids] of Object.entries(GRAPH_SKILL_IDS_AT_LEVEL)) {
+    for (const [skill, id] of Object.entries(ids)) {
+      // No graph id is a shared id
+      assert.ok(!Object.values(SHARED_SKILL_IDS).includes(id), id);
+      // A skill's graph id is in the same reading area as its shared id
+      const shared = SHARED_SKILL_IDS[skill as keyof typeof SHARED_SKILL_IDS];
+      assert.ok(shared && area(id) === area(shared), `level ${level} ${skill}: ${id} vs ${shared}`);
+    }
   }
   // "not_tested" goes through as it is: Compass counts only shown, partly and not_shown (contract 1.40)
   assert.equal(at(3, { author_purpose: "not_tested" })["reading.informational-craft.author-purpose-and-message"], "not_tested");
   // Without the time it finished (an older discussion), Compass would date it by when it sees it: no graph skill
   finishedAt = null;
   assert.deepEqual(graphKeys(at(3)), {}, "no finishedAt");
-  console.log("✅ a grade 5 level discussion rates the graph skills it asks about");
+  console.log("✅ a discussion rates the graph skills it asks about, at levels 2 and 3");
 }
 
 // Older reports without stored levels: before = after = current level
