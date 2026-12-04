@@ -11,6 +11,7 @@
  */
 import Anthropic from "@anthropic-ai/sdk";
 import { mkdirSync, writeFileSync } from "node:fs";
+import { targetWordsIn, wantsTargetWords } from "../src/lib/batch/target-words";
 import { writeFromKnowledge, adaptArticleToLevel, BASE_LEVEL, type SourcedTopic } from "../src/lib/batch/article-writer";
 import { TEXT_STRUCTURES } from "../src/lib/batch/text-structure";
 
@@ -29,13 +30,16 @@ async function sample(anthropic: Anthropic, id: (typeof TEXT_STRUCTURES)[number]
   const topic: SourcedTopic = { query: TOPICS[id], type: "interest", sourceUrl: null, sourceText: "", structure: id };
   const base = await writeFromKnowledge(anthropic, topic);
   if (!base) return { asked: id, error: "writer gave no usable answer" };
-  const adapted = level === BASE_LEVEL ? null : await adaptArticleToLevel(anthropic, base.title, base.bodyText, level);
+  const keepWords = wantsTargetWords(level) && base.targetWords.length ? base.targetWords : undefined;
+  const adapted = level === BASE_LEVEL ? null : await adaptArticleToLevel(anthropic, base.title, base.bodyText, level, { keepWords });
+  const body = adapted?.bodyText ?? base.bodyText;
   return {
     asked: id,
     named: base.textStructure,
     interest: TOPICS[id],
     title: adapted?.title ?? base.title,
     body: adapted?.bodyText ?? base.bodyText,
+    targetWords: keepWords ? targetWordsIn(keepWords, body) : level === BASE_LEVEL ? base.targetWords : [],
     words: (adapted?.bodyText ?? base.bodyText).split(/\s+/).filter(Boolean).length,
   };
 }
@@ -48,7 +52,7 @@ async function main() {
   writeFileSync("structure-samples/samples.json", JSON.stringify({ level, results }, null, 2));
   const md = results.map(r => "error" in r
     ? `## ${r.asked}\n\nFailed: ${r.error}\n`
-    : `## ${r.asked} (writer named: ${r.named ?? "none"}; interest: ${r.interest}; L${level}, ${r.words} words)\n\n### ${r.title}\n\n${r.body}\n`).join("\n---\n\n");
+    : `## ${r.asked} (writer named: ${r.named ?? "none"}; interest: ${r.interest}; L${level}, ${r.words} words; words to work out: ${r.targetWords.join(", ") || "none"})\n\n### ${r.title}\n\n${r.body}\n`).join("\n---\n\n");
   writeFileSync("structure-samples/samples.md", `# Text structure samples, level ${level}\n\n${md}`);
   console.log(md);
   if (results.some(r => "error" in r)) process.exitCode = 1;

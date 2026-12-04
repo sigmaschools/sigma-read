@@ -31,6 +31,7 @@ import { pickForFeed } from "../interest-graph/serving";
 import { isIndexPage, isOlderThan } from "./search-filters";
 import { parseSourcePick, type SearchResult } from "./source-pick";
 import { MODELS, requestSettings } from "../models";
+import { storedTargetWords, targetWordsIn, wantsTargetWords } from "./target-words";
 import { BASE_LEVEL, rewriteFromSource as writeBase, writeFromKnowledge as writeUnsourced, adaptArticleToLevel as writeAdaptation, reviseArticle, type BaseArticle, type SourcedTopic } from "./article-writer";
 import { nextStructure, type TextStructure } from "./text-structure";
 import { guidanceForLevel, landOnTarget, measureArticles, pickFitFirst, storedLevel, targetForLevel, type StoredLevel } from "../reading-level";
@@ -88,12 +89,14 @@ async function writeBaseArticle(sourced: SourcedTopic): Promise<(BaseArticle & {
   if (!written) return null;
   if (topic.structure && written.textStructure !== topic.structure) console.log(`     🧱 Asked for ${topic.structure}, the writer used ${written.textStructure ?? "one it didn't name"}`);
   // Measured (and rewritten once, if far off) before the content check, so the check reads the text that is stored
-  const { article, level } = await toTarget(written, BASE_LEVEL, guidance);
+  const { article, level } = await toTarget(written, BASE_LEVEL, guidance, written.targetWords);
+  const targetWords = targetWordsIn(written.targetWords, article.bodyText);
+  if (written.targetWords.length > targetWords.length) console.log(`     🔤 The level rewrite dropped ${written.targetWords.filter(w => !targetWords.includes(w)).join(", ")}`);
   if (!topic.sourceUrl) {
     const kept = await filterSources([{ url: `knowledge:${topic.query}`, text: `${article.title}\n\n${article.bodyText}`, whole: true }]);
     if (kept.length === 0) { console.log(`     🚫 Article written from knowledge failed the content check: "${article.title}"`); return null; }
   }
-  return { ...article, level };
+  return { ...article, targetWords, level };
 }
 /**
  * The structure the next base article is asked for (text-structure.ts): the least used among the
@@ -108,12 +111,14 @@ async function structureForNextArticle(): Promise<TextStructure | undefined> {
     return undefined;
   }
 }
-async function adaptArticleToLevel(title: string, body: string, level: number) {
+/** Adapts a base article to a level; at Levels 3 to 6 it keeps the base article's target words, and returns those still in the text */
+async function adaptArticleToLevel(title: string, body: string, level: number, baseWords: string[] | null | undefined) {
   const guidance = (await guidanceForLevel(level))?.summary;
-  const adapted = await writeAdaptation(tracked(anthropic, "batch_adapt"), title, body, level, { guidance });
+  const keepWords = wantsTargetWords(level) && baseWords?.length ? baseWords : undefined;
+  const adapted = await writeAdaptation(tracked(anthropic, "batch_adapt"), title, body, level, { guidance, keepWords });
   if (!adapted) return null;
-  const { article, level: measured } = await toTarget(adapted, level, guidance);
-  return { ...article, level: measured };
+  const { article, level: measured } = await toTarget(adapted, level, guidance, keepWords);
+  return { ...article, targetWords: keepWords ? targetWordsIn(keepWords, article.bodyText) : [], level: measured };
 }
 /**
  * Compass's reading-level measure (src/lib/reading-level.ts): measure the finished article against
@@ -121,13 +126,13 @@ async function adaptArticleToLevel(title: string, body: string, level: number) {
  * two. The title is kept. When Compass doesn't answer, the article goes on as written, unmeasured,
  * and measureUnmeasured picks it up on a later run.
  */
-async function toTarget<T extends { title: string; bodyText: string }>(article: T, level: number, guidance: string | undefined): Promise<{ article: T; level: StoredLevel }> {
+async function toTarget<T extends { title: string; bodyText: string }>(article: T, level: number, guidance: string | undefined, keepWords?: string[]): Promise<{ article: T; level: StoredLevel }> {
   const result = await landOnTarget({
     level,
     article,
     rewrite: async (advice, first) => {
       console.log(`     📏 L${level} measured ${first.level}L for a ${targetForLevel(level)}L target; rewriting once`);
-      const revised = await reviseArticle(tracked(anthropic, "batch_revise"), article.title, article.bodyText, advice, { guidance });
+      const revised = await reviseArticle(tracked(anthropic, "batch_revise"), article.title, article.bodyText, advice, { guidance, keepWords: keepWords?.length ? keepWords : undefined });
       return revised ? { ...article, bodyText: revised.bodyText } : null;
     },
   }).catch(e => {
@@ -1073,7 +1078,7 @@ async function flagExpiredArticles() {
 async function backfillAdaptations(levelsNeeded: Set<number>): Promise<number> {
   console.log("\n🔧 Checking for incomplete level coverage...\n");
   const allBases = await sql`
-    SELECT ac.id, ac.topic, ac.title, ac.body_text, ac.sources, ac.category, ac.generated_date,
+    SELECT ac.id, ac.topic, ac.title, ac.body_text, ac.sources, ac.category, ac.generated_date, ac.target_words,
       (SELECT array_agg(DISTINCT reading_level ORDER BY reading_level) FROM article_cache WHERE base_article_id = ac.id OR id = ac.id) as levels
     FROM article_cache ac WHERE base_article_id IS NULL AND flagged = false AND generated_date >= CURRENT_DATE - INTERVAL '7 days'
   `;
@@ -1085,10 +1090,10 @@ async function backfillAdaptations(levelsNeeded: Set<number>): Promise<number> {
   await runPool(tasks, ADAPT_CONCURRENCY, async ({ base, level }) => {
     checkTime("backfill");
     console.log(`  🔧 Backfilling ${base.topic} → L${level}`);
-    const adapted = await adaptArticleToLevel(base.title, base.body_text, level);
+    const adapted = await adaptArticleToLevel(base.title, base.body_text, level, base.target_words);
     if (adapted) {
-      await sql`INSERT INTO article_cache (title, topic, body_text, reading_level, sources, estimated_read_time, category, base_article_id, generated_date, measured_level, level_model_version, level_reliable)
-        VALUES (${adapted.title}, ${base.topic}, ${adapted.bodyText}, ${level}, ${JSON.stringify(base.sources || [])}, ${adapted.estimatedReadTime}, ${base.category}, ${base.id}, ${base.generated_date}, ${adapted.level.measuredLevel}, ${adapted.level.levelModelVersion}, ${adapted.level.levelReliable})`;
+      await sql`INSERT INTO article_cache (title, topic, body_text, reading_level, sources, estimated_read_time, category, base_article_id, generated_date, measured_level, level_model_version, level_reliable, target_words)
+        VALUES (${adapted.title}, ${base.topic}, ${adapted.bodyText}, ${level}, ${JSON.stringify(base.sources || [])}, ${adapted.estimatedReadTime}, ${base.category}, ${base.id}, ${base.generated_date}, ${adapted.level.measuredLevel}, ${adapted.level.levelModelVersion}, ${adapted.level.levelReliable}, ${storedTargetWords(adapted.targetWords)}::jsonb)`;
       backfilled++;
     }
   });
@@ -1206,15 +1211,15 @@ async function runSteps(result: BatchResult, logStats: boolean) {
   const groups: ArticlePlan[][] = [...(newsPlans.length > 0 ? [newsPlans] : []), ...topicPlans.map(p => [p])];
   const total = groups.length;
 
-  async function adaptToLevels(base: { id: number; title: string; topic: string; bodyText: string; sources: string[]; category: string }) {
+  async function adaptToLevels(base: { id: number; title: string; topic: string; bodyText: string; sources: string[]; category: string; targetWords: string[] }) {
     const tasks = [...levelsNeeded].filter(level => level !== BASE_LEVEL).map(level => ({ base, level }));
     await runPool(tasks, ADAPT_CONCURRENCY, async ({ base, level }) => {
       checkTime("adapt");
-      const adapted = await adaptArticleToLevel(base.title, base.bodyText, level);
+      const adapted = await adaptArticleToLevel(base.title, base.bodyText, level, base.targetWords);
       if (adapted) {
         await sql`
-          INSERT INTO article_cache (title, topic, body_text, reading_level, sources, estimated_read_time, category, base_article_id, generated_date, measured_level, level_model_version, level_reliable)
-          VALUES (${adapted.title}, ${base.topic}, ${adapted.bodyText}, ${level}, ${JSON.stringify(base.sources)}, ${adapted.estimatedReadTime}, ${base.category}, ${base.id}, ${today}, ${adapted.level.measuredLevel}, ${adapted.level.levelModelVersion}, ${adapted.level.levelReliable})
+          INSERT INTO article_cache (title, topic, body_text, reading_level, sources, estimated_read_time, category, base_article_id, generated_date, measured_level, level_model_version, level_reliable, target_words)
+          VALUES (${adapted.title}, ${base.topic}, ${adapted.bodyText}, ${level}, ${JSON.stringify(base.sources)}, ${adapted.estimatedReadTime}, ${base.category}, ${base.id}, ${today}, ${adapted.level.measuredLevel}, ${adapted.level.levelModelVersion}, ${adapted.level.levelReliable}, ${storedTargetWords(adapted.targetWords)}::jsonb)
         `;
         result.adaptations++;
         console.log(`     📐 L${level}`);
@@ -1232,18 +1237,18 @@ async function runSteps(result: BatchResult, logStats: boolean) {
     if (blockedSet.has(article.topic.toLowerCase())) { console.log(`     🚫 Blocked topic`); return false; }
 
     const [inserted] = await sql`
-      INSERT INTO article_cache (title, topic, body_text, reading_level, sources, estimated_read_time, category, generated_date, headline_source, source_url, review_note, measured_level, level_model_version, level_reliable, text_structure)
-      VALUES (${article.title}, ${article.topic}, ${article.bodyText}, ${BASE_LEVEL}, ${JSON.stringify(article.sources)}, ${article.estimatedReadTime}, ${article.category}, ${today}, ${t.sourceUrl}, ${t.sourceUrl}, ${t.sourceUrl ? null : UNSOURCED_NOTE}, ${article.level.measuredLevel}, ${article.level.levelModelVersion}, ${article.level.levelReliable}, ${article.textStructure})
+      INSERT INTO article_cache (title, topic, body_text, reading_level, sources, estimated_read_time, category, generated_date, headline_source, source_url, review_note, measured_level, level_model_version, level_reliable, text_structure, target_words)
+      VALUES (${article.title}, ${article.topic}, ${article.bodyText}, ${BASE_LEVEL}, ${JSON.stringify(article.sources)}, ${article.estimatedReadTime}, ${article.category}, ${today}, ${t.sourceUrl}, ${t.sourceUrl}, ${t.sourceUrl ? null : UNSOURCED_NOTE}, ${article.level.measuredLevel}, ${article.level.levelModelVersion}, ${article.level.levelReliable}, ${article.textStructure}, ${storedTargetWords(article.targetWords)}::jsonb)
       RETURNING id
     `;
     result.baseArticles++;
     written++;
-    console.log(`     ✅ "${article.title}" (${t.sourceUrl ? `source: ${t.sourceUrl.substring(0, 50)}...` : "from knowledge, marked for review"}; structure: ${article.textStructure ?? "not named"})`);
+    console.log(`     ✅ "${article.title}" (${t.sourceUrl ? `source: ${t.sourceUrl.substring(0, 50)}...` : "from knowledge, marked for review"}; structure: ${article.textStructure ?? "not named"}; words to work out: ${article.targetWords.join(", ") || "none"})`);
     // The interest the batch searched for is the article's main topic; the rewrite's own tag is a fallback
     await quietly(tagCacheArticle(inserted.id, t.type === "news" ? [article.topic] : [t.query, article.topic], { client: anthropic }), "article tagging");
     await writeNotesFor(inserted.id, article.title, article.bodyText);
     await sql`INSERT INTO generated_topics (topic, category, generated_date, query) VALUES (${article.topic}, ${article.category}, ${today}, ${t.query ?? null})`;
-    await adaptToLevels({ id: inserted.id, title: article.title, topic: article.topic, bodyText: article.bodyText, sources: article.sources, category: article.category });
+    await adaptToLevels({ id: inserted.id, title: article.title, topic: article.topic, bodyText: article.bodyText, sources: article.sources, category: article.category, targetWords: article.targetWords });
     return true;
   }
 
@@ -1333,8 +1338,8 @@ export async function writeInterestArticle(interest: string, level: number): Pro
     if (blocked.length > 0) return null;
 
     const [base] = await sql`
-      INSERT INTO article_cache (title, topic, body_text, reading_level, sources, estimated_read_time, category, generated_date, headline_source, source_url, review_note, measured_level, level_model_version, level_reliable, text_structure)
-      VALUES (${article.title}, ${article.topic}, ${article.bodyText}, ${BASE_LEVEL}, ${JSON.stringify(article.sources)}, ${article.estimatedReadTime}, ${article.category}, ${today}, ${sourced.sourceUrl}, ${sourced.sourceUrl}, ${sourced.sourceUrl ? null : UNSOURCED_NOTE}, ${article.level.measuredLevel}, ${article.level.levelModelVersion}, ${article.level.levelReliable}, ${article.textStructure})
+      INSERT INTO article_cache (title, topic, body_text, reading_level, sources, estimated_read_time, category, generated_date, headline_source, source_url, review_note, measured_level, level_model_version, level_reliable, text_structure, target_words)
+      VALUES (${article.title}, ${article.topic}, ${article.bodyText}, ${BASE_LEVEL}, ${JSON.stringify(article.sources)}, ${article.estimatedReadTime}, ${article.category}, ${today}, ${sourced.sourceUrl}, ${sourced.sourceUrl}, ${sourced.sourceUrl ? null : UNSOURCED_NOTE}, ${article.level.measuredLevel}, ${article.level.levelModelVersion}, ${article.level.levelReliable}, ${article.textStructure}, ${storedTargetWords(article.targetWords)}::jsonb)
       RETURNING id
     `;
     await quietly(tagCacheArticle(base.id, [interest, article.topic], { client: anthropic }), "article tagging");
@@ -1362,11 +1367,11 @@ async function atLevel(baseId: number, level: number): Promise<number | null> {
   if (hit) return hit.id as number;
   const [base] = await sql`SELECT * FROM article_cache WHERE id = ${baseId} AND flagged = false`;
   if (!base) return null;
-  const adapted = await adaptArticleToLevel(base.title, base.body_text, level);
+  const adapted = await adaptArticleToLevel(base.title, base.body_text, level, base.target_words);
   if (!adapted?.bodyText) return null;
   const [row] = await sql`
-    INSERT INTO article_cache (title, topic, body_text, reading_level, sources, estimated_read_time, category, base_article_id, generated_date, measured_level, level_model_version, level_reliable)
-    VALUES (${adapted.title}, ${base.topic}, ${adapted.bodyText}, ${level}, ${JSON.stringify(base.sources || [])}, ${adapted.estimatedReadTime}, ${base.category}, ${baseId}, ${base.generated_date}, ${adapted.level.measuredLevel}, ${adapted.level.levelModelVersion}, ${adapted.level.levelReliable})
+    INSERT INTO article_cache (title, topic, body_text, reading_level, sources, estimated_read_time, category, base_article_id, generated_date, measured_level, level_model_version, level_reliable, target_words)
+    VALUES (${adapted.title}, ${base.topic}, ${adapted.bodyText}, ${level}, ${JSON.stringify(base.sources || [])}, ${adapted.estimatedReadTime}, ${base.category}, ${baseId}, ${base.generated_date}, ${adapted.level.measuredLevel}, ${adapted.level.levelModelVersion}, ${adapted.level.levelReliable}, ${storedTargetWords(adapted.targetWords)}::jsonb)
     RETURNING id
   `;
   return row.id as number;
