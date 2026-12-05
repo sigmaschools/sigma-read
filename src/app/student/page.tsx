@@ -28,7 +28,8 @@ function deviceZone(): string {
 
 /** The quiet line under a card's summary: what it's about */
 function articleTopic(article: Article) {
-  return article.category === "tutorial" ? "Welcome" : article.topic;
+  if (article.category === "tutorial") return "Welcome";
+  return article.category === "news" ? "" : article.topic;
 }
 
 function articleSummary(text: string, title: string): string {

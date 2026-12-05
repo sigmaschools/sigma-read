@@ -181,7 +181,7 @@ export default function ReaderPage() {
 
       {/* Feedback modal — no escape, must click Yes or No → transitions to conversation */}
       {showFeedbackModal && (
-        <div className="fixed inset-0 bg-[rgba(15,15,20,0.28)] z-50 flex items-center justify-center p-5">
+        <div role="dialog" aria-modal="true" aria-label="Did you like this article?" className="fixed inset-0 bg-[rgba(15,15,20,0.28)] z-50 flex items-center justify-center p-5">
           <div className="bg-[var(--surface)] rounded-2xl shadow-xl px-6 py-7 max-w-[360px] w-full text-center animate-fade-in">
             {transitioning ? (
               <div className="flex flex-col items-center gap-4 py-2 animate-fade-in">

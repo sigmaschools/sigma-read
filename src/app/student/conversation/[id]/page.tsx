@@ -36,6 +36,8 @@ export default function ConversationPage() {
   const [article, setArticle] = useState<ArticleData | null>(null);
   const [coachingFeedback, setCoachingFeedback] = useState<string | null>(null);
   const [feedbackSecondsLeft, setFeedbackSecondsLeft] = useState<number | null>(null);
+  // The wrap-up window waits while the last answer's points rise above the bar, so they are seen
+  const [wrapOpen, setWrapOpen] = useState(false);
   // Compass reads this hidden block when the discussion ends (app contract 2.2)
   const [compassReport, setCompassReport] = useState<object | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -46,10 +48,18 @@ export default function ConversationPage() {
 
   // Coaching feedback countdown timer
   useEffect(() => {
-    if (feedbackSecondsLeft === null || feedbackSecondsLeft <= 0) return;
+    if (!wrapOpen || feedbackSecondsLeft === null || feedbackSecondsLeft <= 0) return;
     const timer = setTimeout(() => setFeedbackSecondsLeft(feedbackSecondsLeft - 1), 1000);
     return () => clearTimeout(timer);
-  }, [feedbackSecondsLeft]);
+  }, [feedbackSecondsLeft, wrapOpen]);
+
+  // Open the wrap-up window when the discussion ends: at once, or after the last points have risen
+  useEffect(() => {
+    if (!complete || wrapOpen) return;
+    const lastPopFresh = pop !== null && Date.now() - pop.key < 2600;
+    const timer = setTimeout(() => setWrapOpen(true), lastPopFresh ? 2600 - (Date.now() - pop.key) : 0);
+    return () => clearTimeout(timer);
+  }, [complete, wrapOpen, pop]);
 
   // Load article data
   useEffect(() => {
@@ -274,8 +284,8 @@ export default function ConversationPage() {
       </div>
 
       {/* The discussion is over: "What you did well" and the self-check, in a window over it (owner, 5 Dec 2026) */}
-      {complete && (
-        <div className="fixed inset-0 z-50 bg-[rgba(15,15,20,0.28)] flex items-center justify-center p-3 sm:p-5">
+      {complete && wrapOpen && (
+        <div role="dialog" aria-modal="true" aria-label="What you did well" className="fixed inset-0 z-50 bg-[rgba(15,15,20,0.28)] flex items-center justify-center p-3 sm:p-5">
           <div className="bg-[var(--surface)] rounded-2xl shadow-xl w-full max-w-[560px] max-h-full overflow-y-auto px-3 py-[18px] sm:px-6 sm:py-6 animate-fade-in">
             {coachingFeedback && (
               <div className="bg-[var(--green-soft)] rounded-xl px-4 py-3.5 text-[16px] leading-relaxed space-y-3">
@@ -296,7 +306,7 @@ export default function ConversationPage() {
               <div className="text-center">
                 <p className={`text-[16px] font-semibold mb-3 ${coachingFeedback ? "mt-5" : "mt-1"}`}>How well do you think you understood this article?</p>
                 {/* All four in one row at every size (owner, 5 Dec 2026), all one colour so none looks like the "right" answer */}
-                <div className={`grid grid-cols-4 gap-1.5 sm:gap-2 ${feedbackSecondsLeft != null && feedbackSecondsLeft > 0 ? "opacity-40 pointer-events-none" : ""}`}>
+                <div className={`grid grid-cols-4 gap-1.5 sm:gap-2 ${feedbackSecondsLeft != null && feedbackSecondsLeft > 0 ? "opacity-40" : ""}`}>
                   {[
                     { value: "really_well", label: "Really well" },
                     { value: "pretty_well", label: "Pretty well" },
@@ -306,7 +316,8 @@ export default function ConversationPage() {
                     <button
                       key={opt.value}
                       onClick={() => handleSelfAssess(opt.value)}
-                      className="min-h-12 px-0.5 sm:px-2 text-sm sm:text-[15px] font-semibold whitespace-nowrap border border-[var(--border)] rounded-full hover:border-[var(--accent)] transition"
+                      disabled={feedbackSecondsLeft != null && feedbackSecondsLeft > 0}
+                      className="min-h-12 px-0.5 sm:px-2 text-[13px] min-[360px]:text-sm sm:text-[15px] font-semibold whitespace-nowrap border border-[var(--border)] rounded-full hover:border-[var(--accent)] transition"
                     >
                       {opt.label}
                     </button>
