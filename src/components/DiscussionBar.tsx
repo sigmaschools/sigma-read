@@ -19,12 +19,12 @@ export function DiscussionBar({ progress, answerPoints, pop }: {
   pop: { points: number; key: number } | null;
 }) {
   const fill = Math.max(0, Math.min(100, progress));
-  const color = fill >= 100 ? "#22c55e" : fill >= 50 ? "#86efac" : answerPoints ? "#93c5fd" : "#d1d5db";
   const tier = pop ? answerTier(pop.points) : "quiet";
 
   return (
     <div className="mt-3">
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-2.5 text-[13px] font-semibold text-[var(--muted)]">
+      <span className="flex-shrink-0">Discussion</span>
       <div className="relative flex-1">
         {pop && tier !== "quiet" && (
           <span
@@ -39,17 +39,18 @@ export function DiscussionBar({ progress, answerPoints, pop }: {
         )}
         {/* The track glows as a good answer lands; the fill keeps its own slide */}
         {pop && tier !== "quiet" && <div key={`glow-${pop.key}`} className={`${tier === "great" ? "bar-glow-great" : "bar-glow"} pointer-events-none absolute inset-0 rounded-full`} />}
-        <div className={`${answerPoints ? "h-3" : "h-1.5"} bg-gray-200 rounded-full overflow-hidden`}>
+        {/* Compass's progress line, in green (owner, 5 Dec 2026) */}
+        <div className={`${answerPoints ? "h-2.5" : "h-2"} bg-[var(--track)] rounded-full overflow-hidden`}>
           <div
-            className="h-full rounded-full transition-all duration-500 ease-out"
-            style={{ width: `${fill}%`, backgroundColor: color }}
+            className="h-full rounded-full transition-all duration-500 ease-out bg-[var(--green)]"
+            style={{ width: `${fill}%` }}
           />
         </div>
       </div>
-      <span className="text-xs font-medium text-gray-400 tracking-wide flex-shrink-0">DONE</span>
+      <span className="flex-shrink-0">Done</span>
     </div>
     {answerPoints && (
-      <p className="mt-1.5 text-xs text-[var(--muted)]">{ANSWER_POINTS_HINT}</p>
+      <p className="mt-1.5 text-[13px] text-[var(--muted)]">{ANSWER_POINTS_HINT}</p>
     )}
     </div>
   );

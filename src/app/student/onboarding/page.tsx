@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { SigmaMark } from "@/components/SigmaMark";
 
 interface Message {
   role: "user" | "assistant";
@@ -16,9 +17,9 @@ interface StarterProgress {
 
 /** The tutorial: shown after the interest chat, while the first articles are found or written */
 const tutorialCards = [
-  { emoji: "📚", title: "Articles picked for you", body: "Every day you'll get articles about things you like." },
-  { emoji: "💬", title: "Then chat about it", body: "After you read, you'll chat with Sigma about it. It's not a test. The article stays open." },
-  { emoji: "✨", title: "That's it", body: "Read three articles a day and talk about each one with Sigma." },
+  { icon: "M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z", title: "Articles picked for you", body: "Every day you'll get articles about things you like." },
+  { icon: "M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v6a2.5 2.5 0 0 1-2.5 2.5H11l-4 4v-4A2 2 0 0 1 5 13z", title: "Then chat about it", body: "After you read, you'll chat with Sigma about it. It's not a test. The article stays open." },
+  { icon: "M5 12.5l4.5 4.5L19 7.5", title: "That's it", body: "Read three articles a day and talk about each one with Sigma." },
 ];
 
 /** Tap-to-add ideas for students who aren't sure what to say */
@@ -167,20 +168,20 @@ function OnboardingPage() {
     }
 
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen px-6">
-        <div className="max-w-sm w-full text-center">
-          <div className="text-5xl mb-6">{card.emoji}</div>
-          <h1 className="text-2xl font-semibold mb-3">{card.title}</h1>
-          <p className="text-[var(--muted)] text-[16px] leading-relaxed mb-10">{card.body}</p>
-
+      <div className="flex items-center justify-center min-h-screen px-5 py-10 bg-[var(--page)]">
+        <div className="w-full max-w-[460px] bg-[var(--surface)] border border-[var(--quiet-line)] rounded-[18px] px-6 py-8 sm:px-8 text-center">
+          <div className="w-16 h-16 rounded-full bg-[var(--accent-soft)] flex items-center justify-center mx-auto mb-5" aria-hidden="true">
+            <svg viewBox="0 0 24 24" className="w-[30px] h-[30px]" fill="none" stroke="var(--accent)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={card.icon} /></svg>
+          </div>
+          <h1 className="text-2xl font-semibold mb-2">{card.title}</h1>
+          <p className="text-[var(--quiet-ink)] text-[16px] leading-relaxed mb-7">{card.body}</p>
           <button
             onClick={advance}
             disabled={waiting}
-            className="w-full py-3 bg-[var(--accent)] text-white text-[15px] font-medium rounded-xl hover:bg-[var(--accent-hover)] transition disabled:opacity-60"
+            className="w-full min-h-11 py-3 bg-[var(--accent)] text-white text-[15px] font-semibold rounded-full hover:bg-[var(--accent-hover)] transition disabled:opacity-60"
           >
             {!last ? "Next" : isDemo ? "Back to my articles" : waiting ? "Getting your articles ready…" : "Show me my articles"}
           </button>
-
           {waiting && (
             <p className="text-sm text-[var(--muted)] mt-3 flex items-center justify-center gap-2">
               <span className="w-3.5 h-3.5 border-2 border-[var(--accent)] border-t-transparent rounded-full animate-spin" />
@@ -191,12 +192,12 @@ function OnboardingPage() {
           )}
 
           {/* Progress dots */}
-          <div className="flex justify-center gap-2 mt-6">
+          <div className="flex justify-center gap-1.5 mt-5">
             {tutorialCards.map((_, i) => (
               <div
                 key={i}
-                className={`w-2 h-2 rounded-full transition-all ${
-                  i === cardStep ? "bg-[var(--accent)]" : "bg-[var(--border)]"
+                className={`h-[7px] rounded-full transition-all ${
+                  i === cardStep ? "w-5 bg-[var(--accent)]" : "w-[7px] bg-[var(--border)]"
                 }`}
               />
             ))}
@@ -216,28 +217,32 @@ function OnboardingPage() {
   const offered = lastSigma.includes("Pick any that sound good");
   const showIdeas = messages.length > 0 && (messages.length === 1 || stuck || offered) && !loading && !chatDone;
   return (
-    <div className="flex flex-col h-screen max-w-2xl mx-auto">
-      <div className="flex-1 overflow-y-auto px-6 py-6 space-y-4">
+    <div className="flex flex-col h-screen">
+      <div className="flex-1 overflow-y-auto"><div className="max-w-[680px] mx-auto px-4 py-6 sm:px-6 space-y-3.5">
         {messages.map((msg, i) => (
-          <div key={i} className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
-            <div
-              className={`max-w-[80%] px-4 py-2.5 rounded-2xl text-[15px] leading-relaxed ${
-                msg.role === "user"
-                  ? "bg-[var(--accent)] text-white rounded-br-md"
-                  : "bg-[var(--surface)] border border-[var(--border)] text-[var(--fg)] rounded-bl-md"
-              }`}
-            >
-              {msg.content}
+          msg.role === "user" ? (
+            <div key={i} className="flex justify-end">
+              <div className="max-w-[85%] px-3.5 py-2.5 rounded-2xl rounded-tr-md text-[16px] leading-relaxed bg-[var(--accent)] text-white">
+                {msg.content}
+              </div>
             </div>
-          </div>
+          ) : (
+            <div key={i} className="flex gap-2.5 items-start max-w-[88%]">
+              <SigmaMark />
+              <div className="px-3.5 py-2.5 rounded-2xl rounded-tl-md text-[16px] leading-relaxed bg-[var(--track)] text-[var(--fg)]">
+                {msg.content}
+              </div>
+            </div>
+          )
         ))}
         {loading && (
-          <div className="flex justify-start">
-            <div className="px-4 py-2.5 bg-[var(--surface)] border border-[var(--border)] rounded-2xl rounded-bl-md">
+          <div className="flex gap-2.5 items-start">
+            <SigmaMark />
+            <div className="px-4 py-3.5 bg-[var(--track)] rounded-2xl rounded-tl-md">
               <div className="flex gap-1">
-                <span className="w-2 h-2 bg-[var(--muted)] rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
-                <span className="w-2 h-2 bg-[var(--muted)] rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
-                <span className="w-2 h-2 bg-[var(--muted)] rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
+                <span className="w-1.5 h-1.5 bg-[var(--muted)] rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
+                <span className="w-1.5 h-1.5 bg-[var(--muted)] rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
+                <span className="w-1.5 h-1.5 bg-[var(--muted)] rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
               </div>
             </div>
           </div>
@@ -256,12 +261,12 @@ function OnboardingPage() {
           </div>
         )}
         <div ref={bottomRef} />
-      </div>
+      </div></div>
 
-      <div className="px-6 py-4 border-t border-[var(--border)]">
+      <div className="px-4 pt-3 pb-4 sm:px-6 border-t border-[var(--border)]"><div className="max-w-[632px] mx-auto">
         {showIdeas && (
           <div className="mb-3">
-            <p className="text-xs text-[var(--muted)] mb-2">Not sure? Tap a few:</p>
+            <p className="text-[13px] text-[var(--muted)] mb-2">Not sure? Tap a few:</p>
             <div className="flex flex-wrap gap-2">
               {topicIdeas.map(topic => {
                 const picked = input.toLowerCase().split(",").map(p => p.trim()).includes(topic.toLowerCase());
@@ -269,7 +274,7 @@ function OnboardingPage() {
                   <button
                     key={topic}
                     onClick={() => addTopic(topic)}
-                    className={`text-sm px-3 py-1.5 rounded-full border transition ${
+                    className={`min-h-9 text-sm font-semibold px-3.5 py-1.5 rounded-full border transition ${
                       picked
                         ? "bg-[var(--accent)] text-white border-[var(--accent)]"
                         : "border-[var(--border)] text-[var(--fg)] hover:border-[var(--accent)]"
@@ -286,32 +291,33 @@ function OnboardingPage() {
           // The student reads Sigma's wrap-up, then moves on when ready
           <button
             onClick={() => setPhase("cards")}
-            className="w-full py-3 bg-[var(--accent)] text-white text-[15px] font-medium rounded-xl hover:bg-[var(--accent-hover)] transition"
+            className="w-full min-h-11 py-3 bg-[var(--accent)] text-white text-[15px] font-semibold rounded-full hover:bg-[var(--accent-hover)] transition"
           >
             Next: see how SigmaRead works
           </button>
         ) : (
-        <div className="flex gap-2">
+        <div className="flex gap-2 items-center">
           <input
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleSend()}
             placeholder="Type what you like…"
-            className="flex-1 px-4 py-2.5 border border-[var(--border)] rounded-xl text-[15px] outline-none focus:border-[var(--accent)] transition"
+            className="flex-1 min-w-0 px-4 py-2.5 min-h-[46px] border border-[var(--border)] rounded-full text-[16px] outline-none focus:border-[var(--accent)] transition"
             disabled={loading || chatDone || messages.length === 0}
             autoFocus
           />
           <button
             onClick={handleSend}
             disabled={loading || chatDone || messages.length === 0 || !input.trim()}
-            className="px-5 py-2.5 bg-[var(--accent)] text-white text-sm font-medium rounded-xl hover:bg-[var(--accent-hover)] transition disabled:opacity-40"
+            aria-label="Send"
+            className="w-[46px] h-[46px] flex-shrink-0 rounded-full bg-[var(--accent)] flex items-center justify-center hover:bg-[var(--accent-hover)] transition disabled:opacity-40"
           >
-            Send
+            <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
           </button>
         </div>
         )}
-      </div>
+      </div></div>
     </div>
   );
 }

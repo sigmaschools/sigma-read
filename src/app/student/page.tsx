@@ -26,11 +26,10 @@ function deviceZone(): string {
   }
 }
 
-function categoryLabel(article: Article) {
+/** The quiet line under a card's summary: what it's about */
+function articleTopic(article: Article) {
   if (article.category === "tutorial") return "Welcome";
-  if (article.category === "news") return "News";
-  if (article.category === "interest") return "For You";
-  return "Explore";
+  return article.category === "news" ? "" : article.topic;
 }
 
 function articleSummary(text: string, title: string): string {
@@ -61,13 +60,6 @@ function articleSummary(text: string, title: string): string {
   }
 
   return result.trim() || clean.slice(0, 180);
-}
-
-function categoryStyle(article: Article) {
-  if (article.category === "tutorial") return "text-amber-600";
-  if (article.category === "news") return "text-blue-600";
-  if (article.category === "interest") return "text-violet-600";
-  return "text-emerald-600";
 }
 
 export default function StudentHome() {
@@ -166,63 +158,69 @@ export default function StudentHome() {
     );
   }
 
-  return (
-    <div className="min-h-screen">
-      <main className="max-w-2xl mx-auto px-6 py-8">
-        <div className="mb-8">
-          <h2 className="text-xl font-semibold">Hey {userName?.split(" ")[0]} 👋</h2>
-          {totalRead === 0 && !goalReached && (
-            <p className="text-sm text-[var(--muted)] mt-1">Pick an article below to get started.</p>
-          )}
-        </div>
+  const pill = "px-4 py-2 text-[15px] font-semibold bg-[var(--surface)] border border-[var(--border)] rounded-full hover:border-[var(--accent)] transition";
+  const row = "flex items-center gap-2.5 w-full text-left px-4 py-3 text-[15px] font-semibold border border-[var(--quiet-line)] rounded-xl";
+  const check = (
+    <span className="w-[22px] h-[22px] rounded-full bg-[var(--green)] flex items-center justify-center flex-shrink-0" aria-hidden="true">
+      <svg viewBox="0 0 24 24" className="w-[13px] h-[13px]" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+    </span>
+  );
 
-        {/* Goal Completion Experience */}
-        {goalReached && completedToday.length >= dailyGoal && (
-          <div className="mb-8 animate-fade-in">
-            {/* Summary Card */}
-            <div className="p-6 bg-[var(--surface)] border border-[var(--accent)]/30 rounded-xl mb-4">
-              <p className="text-lg font-semibold text-[var(--fg)] mb-2">Nice work today! 🎉</p>
-              <p className="text-sm text-[var(--muted)] mb-4">
-                Today you explored {completedToday.map(c => c.title).slice(0, 3).join(", ")}
-                {completedToday.length > 3 ? ` and ${completedToday.length - 3} more` : ""}.
-              </p>
+  // The day's end: one card on Compass's soft page, a question at a time, then the end screen
+  if (goalReached && completedToday.length >= dailyGoal) {
+    const asking = showFavoritePick || showGoalChat || showRating || showCheckin;
+    return (
+      <div className="min-h-screen flex items-center justify-center px-5 py-10 bg-[var(--page)]">
+        {/* The day's end screen: Compass's doneWhen matches #finished and closes Sigma Read (app contract 2.1) */}
+        <div id={asking ? undefined : "finished"} className="w-full max-w-[460px] bg-[var(--surface)] border border-[var(--quiet-line)] rounded-[18px] px-6 py-8 sm:px-8 text-center animate-fade-in">
+          <div className="w-14 h-14 rounded-full bg-[var(--green)] flex items-center justify-center mx-auto mb-4" aria-hidden="true">
+            <svg viewBox="0 0 24 24" className="w-7 h-7" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+          </div>
+          <h1 className="text-2xl font-semibold mb-1.5">{asking ? "Nice reading today" : "Done for today"}</h1>
+          <p className="text-[16px] text-[var(--quiet-ink)] mb-5">
+            {asking
+              ? `You read ${completedToday.length} ${completedToday.length === 1 ? "article" : "articles"} today.`
+              : "See you tomorrow."}
+          </p>
 
-              {/* Favorite Pick */}
-              {showFavoritePick && !favoritePicked && (
-                <div className="mb-4">
-                  <p className="text-sm font-medium text-[var(--fg)] mb-2">What was your favorite article today?</p>
-                  <div className="space-y-2">
-                    {completedToday.map((c) => (
-                      <button
-                        key={c.id}
-                        onClick={async () => {
-                          await fetch("/api/articles/favorite", {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({ articleId: c.id }),
-                          });
-                          setFavoritePicked(true);
-                          setShowFavoritePick(false);
-                          if (checkinTopics.length > 0) setShowCheckin(true);
-                          else setShowGoalChat(true);
-                        }}
-                        className="block w-full text-left px-4 py-2.5 text-sm bg-white border border-[var(--border)] rounded-lg hover:border-[var(--accent)] hover:text-[var(--accent)] transition"
-                      >
-                        {c.title}
-                      </button>
-                    ))}
-                  </div>
+          <div className="text-left">
+            {/* Favorite Pick */}
+            {showFavoritePick && !favoritePicked && (
+              <div>
+                <p className="text-[15px] font-semibold mb-2.5">Which one was your favorite?</p>
+                <div className="space-y-2">
+                  {completedToday.map((c) => (
+                    <button
+                      key={c.id}
+                      onClick={async () => {
+                        await fetch("/api/articles/favorite", {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({ articleId: c.id }),
+                        });
+                        setFavoritePicked(true);
+                        setShowFavoritePick(false);
+                        if (checkinTopics.length > 0) setShowCheckin(true);
+                        else setShowGoalChat(true);
+                      }}
+                      className={`${row} hover:border-[var(--accent)] transition`}
+                    >
+                      {c.title}
+                    </button>
+                  ))}
                 </div>
-              )}
+              </div>
+            )}
 
-              {/* Still into these? */}
-              {showCheckin && (
-                <div className="mb-4 animate-fade-in">
-                  <p className="text-sm font-medium text-[var(--fg)] mb-2">Still into these?</p>
-                  <div className="space-y-2">
-                    {checkinTopics.filter(t => !checkinAnswers[t.slug]).map((t) => (
-                      <div key={t.slug} className="flex items-center gap-2 flex-wrap">
-                        <span className="text-sm text-[var(--fg)] mr-auto">{t.label}</span>
+            {/* Still into these? */}
+            {showCheckin && (
+              <div className="animate-fade-in">
+                <p className="text-[15px] font-semibold mb-2.5">Still into these?</p>
+                <div className="space-y-3">
+                  {checkinTopics.filter(t => !checkinAnswers[t.slug]).map((t) => (
+                    <div key={t.slug}>
+                      <p className="text-[15px] mb-1.5">{t.label}</p>
+                      <div className="flex gap-2 flex-wrap">
                         {[
                           { label: "Still love it", value: "keep" },
                           { label: "Not as much", value: "less" },
@@ -235,166 +233,181 @@ export default function StudentHome() {
                               setCheckinAnswers(next);
                               if (checkinTopics.every(c => next[c.slug])) saveCheckin(next);
                             }}
-                            className="px-3 py-1.5 text-xs bg-white border border-[var(--border)] rounded-lg hover:border-[var(--accent)] hover:text-[var(--accent)] transition"
+                            className="px-3.5 py-1.5 text-sm font-semibold bg-[var(--surface)] border border-[var(--border)] rounded-full hover:border-[var(--accent)] transition"
                           >
                             {opt.label}
                           </button>
                         ))}
                       </div>
-                    ))}
-                  </div>
+                    </div>
+                  ))}
+                </div>
+                <button
+                  onClick={() => saveCheckin(checkinAnswers)}
+                  className="mt-3 text-sm font-semibold text-[var(--muted)] hover:text-[var(--fg)]"
+                >
+                  Skip
+                </button>
+              </div>
+            )}
+
+            {/* Post-goal Chat */}
+            {showGoalChat && (
+              <div className="animate-fade-in">
+                <p className="text-[15px] font-semibold mb-2.5">Is there anything you want to read about tomorrow?</p>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={goalChatInput}
+                    onChange={(e) => setGoalChatInput(e.target.value)}
+                    placeholder="Tell us a topic…"
+                    className="flex-1 min-w-0 px-4 py-2.5 text-[16px] border border-[var(--border)] rounded-full focus:outline-none focus:border-[var(--accent)]"
+                    onKeyDown={async (e) => {
+                      if (e.key === "Enter" && goalChatInput.trim()) {
+                        await fetch("/api/articles/feed-event", {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({ eventType: "interest_suggestion", metadata: { text: goalChatInput } }),
+                        });
+                        setShowGoalChat(false);
+                      }
+                    }}
+                  />
                   <button
-                    onClick={() => saveCheckin(checkinAnswers)}
-                    className="mt-2 text-xs text-[var(--muted)] hover:text-[var(--fg)]"
+                    onClick={async () => {
+                      if (goalChatInput.trim()) {
+                        await fetch("/api/articles/feed-event", {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({ eventType: "interest_suggestion", metadata: { text: goalChatInput } }),
+                        });
+                      }
+                      setShowGoalChat(false);
+                    }}
+                    className="px-5 py-2.5 text-[15px] font-semibold bg-[var(--accent)] text-white rounded-full hover:bg-[var(--accent-hover)] transition"
                   >
-                    Skip
+                    {goalChatInput.trim() ? "Send" : "Skip"}
                   </button>
                 </div>
-              )}
+              </div>
+            )}
 
-              {/* Post-goal Chat */}
-              {showGoalChat && (
-                <div className="mb-4 animate-fade-in">
-                  <p className="text-sm text-[var(--fg)] mb-2">Is there anything you want to read about tomorrow?</p>
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      value={goalChatInput}
-                      onChange={(e) => setGoalChatInput(e.target.value)}
-                      placeholder="Tell us a topic..."
-                      className="flex-1 px-3 py-2 text-sm border border-[var(--border)] rounded-lg focus:outline-none focus:border-[var(--accent)]"
-                      onKeyDown={async (e) => {
-                        if (e.key === "Enter" && goalChatInput.trim()) {
-                          await fetch("/api/articles/feed-event", {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({ eventType: "interest_suggestion", metadata: { text: goalChatInput } }),
-                          });
-                          setShowGoalChat(false);
-                        }
-                      }}
-                    />
+            {/* Rating prompt (every 20 sessions) */}
+            {showRating && !ratingSubmitted && !showFavoritePick && !showGoalChat && !showCheckin && (
+              <div className="animate-fade-in">
+                <p className="text-[15px] font-semibold mb-2.5">How are the articles we&apos;re picking for you?</p>
+                <div className="flex gap-2 flex-wrap">
+                  {[
+                    { label: "Love them", value: "love" },
+                    { label: "They're okay", value: "okay" },
+                    { label: "Not great", value: "not_great" },
+                    { label: "Bad", value: "bad" },
+                  ].map((opt) => (
                     <button
+                      key={opt.value}
                       onClick={async () => {
-                        if (goalChatInput.trim()) {
-                          await fetch("/api/articles/feed-event", {
+                        if (opt.value === "not_great" || opt.value === "bad") {
+                          const feedback = prompt("What can we do better?");
+                          await fetch("/api/articles/rate", {
                             method: "POST",
                             headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({ eventType: "interest_suggestion", metadata: { text: goalChatInput } }),
+                            body: JSON.stringify({ rating: opt.value, feedbackText: feedback }),
+                          });
+                        } else {
+                          await fetch("/api/articles/rate", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ rating: opt.value }),
                           });
                         }
-                        setShowGoalChat(false);
+                        setRatingSubmitted(true);
+                        setShowRating(false);
                       }}
-                      className="px-4 py-2 text-sm bg-[var(--accent)] text-white rounded-lg hover:opacity-90 transition"
+                      className={pill}
                     >
-                      {goalChatInput.trim() ? "Send" : "Skip"}
+                      {opt.label}
                     </button>
-                  </div>
+                  ))}
                 </div>
-              )}
+              </div>
+            )}
 
-              {/* Rating prompt (every 20 sessions) */}
-              {showRating && !ratingSubmitted && !showFavoritePick && !showGoalChat && !showCheckin && (
-                <div className="mb-4 animate-fade-in">
-                  <p className="text-sm font-medium text-[var(--fg)] mb-2">How are the articles we&apos;re picking for you?</p>
-                  <div className="flex gap-2 flex-wrap">
-                    {[
-                      { label: "Love them", value: "love", color: "bg-emerald-500" },
-                      { label: "They're okay", value: "okay", color: "bg-blue-500" },
-                      { label: "Not great", value: "not_great", color: "bg-amber-500" },
-                      { label: "Bad", value: "bad", color: "bg-red-500" },
-                    ].map((opt) => (
-                      <button
-                        key={opt.value}
-                        onClick={async () => {
-                          if (opt.value === "not_great" || opt.value === "bad") {
-                            const feedback = prompt("What can we do better?");
-                            await fetch("/api/articles/rate", {
-                              method: "POST",
-                              headers: { "Content-Type": "application/json" },
-                              body: JSON.stringify({ rating: opt.value, feedbackText: feedback }),
-                            });
-                          } else {
-                            await fetch("/api/articles/rate", {
-                              method: "POST",
-                              headers: { "Content-Type": "application/json" },
-                              body: JSON.stringify({ rating: opt.value }),
-                            });
-                          }
-                          setRatingSubmitted(true);
-                          setShowRating(false);
-                        }}
-                        className={`px-3 py-1.5 text-sm text-white rounded-lg ${opt.color} hover:opacity-90 transition`}
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Closing message */}
-              {/* The day's end screen: Compass's doneWhen matches #finished and closes Sigma Read (app contract 2.1) */}
-              {!showFavoritePick && !showGoalChat && !showRating && !showCheckin && (
-                <p id="finished" className="text-sm text-[var(--muted)]">See you tomorrow ✌️</p>
-              )}
-            </div>
-
+            {/* The end: what they read today */}
+            {!asking && (
+              <div className="space-y-2">
+                {completedToday.map((c) => (
+                  <div key={c.id} className={row}>{check}{c.title}</div>
+                ))}
+              </div>
+            )}
           </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen">
+      <main className="max-w-[760px] mx-auto px-5 py-6 sm:px-7 sm:py-9">
+        <h1 className="text-[26px] font-semibold leading-tight">Hi {userName?.split(" ")[0]}</h1>
+        {totalRead === 0 && (
+          <p className="text-[15px] text-[var(--quiet-ink)] mt-1">Pick an article below to get started.</p>
         )}
+
+        {/* The day's goal, as Compass draws it: a violet line, green when met */}
+        <div className="mt-6">
+          <div className="flex justify-between items-baseline text-sm font-semibold mb-2.5">
+            <span>Today&apos;s reading</span>
+            <span className="tabular-nums">{completedToday.length} <span className="font-medium text-[var(--muted)]">of {dailyGoal}</span></span>
+          </div>
+          <div className="h-2 rounded-full bg-[var(--track)] overflow-hidden">
+            <div
+              className={`h-full rounded-full transition-all duration-500 ${completedToday.length >= dailyGoal ? "bg-[var(--green)]" : "bg-[var(--accent)]"}`}
+              style={{ width: `${Math.min(100, (completedToday.length / Math.max(1, dailyGoal)) * 100)}%` }}
+            />
+          </div>
+        </div>
 
         {/* Available Articles: only until the day's goal is reached. Then the day is done and Compass
             moves on, so the student reads a book or does something else instead of more articles. */}
         {!goalReached && visible.length > 0 && (
           <>
-            <div className="mb-3">
-              <h2 className="text-sm font-medium text-[var(--muted)] uppercase tracking-wider">Choose an Article</h2>
-            </div>
-
-            <div className="space-y-2">
+            <h2 className="text-sm font-semibold text-[var(--muted)] mt-8 mb-3">Pick an article</h2>
+            {/* One column at every size (owner, 5 Dec 2026) */}
+            <div className="space-y-3">
               {visible.map((article) => (
                 <Link
                   key={article.id}
                   href={`/student/read/${article.id}`}
-                  className="block p-4 bg-[var(--surface)] border border-[var(--border)] rounded-xl hover:border-[var(--accent)] transition group min-h-[120px]"
+                  className="block px-[18px] py-4 bg-[var(--surface)] border border-[var(--quiet-line)] rounded-xl hover:border-[var(--accent)] hover:shadow-[0_4px_16px_rgba(124,92,252,0.12)] transition"
                 >
-                  <div>
-                    <h3 className="font-medium text-[15px] group-hover:text-[var(--accent)] transition line-clamp-1">{article.title}</h3>
-                    <p className="text-sm text-[var(--muted)] mt-1.5 line-clamp-2">{articleSummary(article.bodyText, article.title)}</p>
-                    <p className="text-xs text-[var(--muted)] mt-1.5">
-                      <span className={`font-medium ${categoryStyle(article)}`}>{categoryLabel(article)}</span>
-                      {article.category !== "news" && article.topic ? ` · ${article.topic}` : ""}
-                      {" · "}{article.estimatedReadTime} min read
-                    </p>
-                  </div>
+                  <h3 className="font-semibold text-[17px] leading-snug">{article.title}</h3>
+                  <p className="text-sm text-[var(--quiet-ink)] mt-1 line-clamp-2">{articleSummary(article.bodyText, article.title)}</p>
+                  <p className="text-[13px] text-[var(--muted)] mt-2">
+                    {articleTopic(article)}{articleTopic(article) ? " · " : ""}{article.estimatedReadTime} min
+                  </p>
                 </Link>
               ))}
             </div>
-
-            
           </>
         )}
 
-        {/* Completed today — only show after first completion and before goal reached */}
+        {/* Read today, like Compass's finished subjects: a dashed card with a green check */}
         {completedToday.length > 0 && !goalReached && (
-          <div className="mt-8">
-            <h2 className="text-sm font-medium text-[var(--muted)] uppercase tracking-wider mb-3">
-              Today&apos;s Reading Goal · {completedToday.length}/{dailyGoal}
-            </h2>
-            <div className="space-y-2">
+          <>
+            <h2 className="text-sm font-semibold text-[var(--muted)] mt-8 mb-3">Read today</h2>
+            <div className="space-y-3">
               {completedToday.map((completed, i) => (
                 <div
                   key={i}
-                  className="p-4 bg-[var(--surface)] border border-[var(--accent)]/30 rounded-xl flex items-center gap-3"
+                  className="px-[18px] py-4 bg-[var(--done-bg)] border border-dashed border-[var(--quiet-line)] rounded-xl flex items-center gap-2.5"
                 >
-                  <div className="w-7 h-7 rounded-full bg-[var(--accent)] text-white flex items-center justify-center text-sm flex-shrink-0">
-                    ✓
-                  </div>
-                  <p className="text-[15px] font-medium text-[var(--fg)]">{completed.title}</p>
+                  {check}
+                  <p className="text-[17px] font-semibold text-[var(--muted)]">{completed.title}</p>
                 </div>
               ))}
             </div>
-          </div>
+          </>
         )}
       </main>
     </div>

@@ -6,6 +6,7 @@ import { CompassReport, LEVEL_CHANGED_EVENT } from "@/components/CompassReport";
 import { ArticleBody } from "@/components/ArticleBody";
 import { chatTurn } from "@/lib/chat-stream";
 import { DiscussionBar } from "@/components/DiscussionBar";
+import { SigmaMark } from "@/components/SigmaMark";
 
 interface Message {
   role: "user" | "assistant";
@@ -35,6 +36,8 @@ export default function ConversationPage() {
   const [article, setArticle] = useState<ArticleData | null>(null);
   const [coachingFeedback, setCoachingFeedback] = useState<string | null>(null);
   const [feedbackSecondsLeft, setFeedbackSecondsLeft] = useState<number | null>(null);
+  // The wrap-up window waits while the last answer's points rise above the bar, so they are seen
+  const [wrapOpen, setWrapOpen] = useState(false);
   // Compass reads this hidden block when the discussion ends (app contract 2.2)
   const [compassReport, setCompassReport] = useState<object | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -45,10 +48,18 @@ export default function ConversationPage() {
 
   // Coaching feedback countdown timer
   useEffect(() => {
-    if (feedbackSecondsLeft === null || feedbackSecondsLeft <= 0) return;
+    if (!wrapOpen || feedbackSecondsLeft === null || feedbackSecondsLeft <= 0) return;
     const timer = setTimeout(() => setFeedbackSecondsLeft(feedbackSecondsLeft - 1), 1000);
     return () => clearTimeout(timer);
-  }, [feedbackSecondsLeft]);
+  }, [feedbackSecondsLeft, wrapOpen]);
+
+  // Open the wrap-up window when the discussion ends: at once, or after the last points have risen
+  useEffect(() => {
+    if (!complete || wrapOpen) return;
+    const lastPopFresh = pop !== null && Date.now() - pop.key < 2600;
+    const timer = setTimeout(() => setWrapOpen(true), lastPopFresh ? 2600 - (Date.now() - pop.key) : 0);
+    return () => clearTimeout(timer);
+  }, [complete, wrapOpen, pop]);
 
   // Load article data
   useEffect(() => {
@@ -178,17 +189,7 @@ export default function ConversationPage() {
   return (
     <div className="flex flex-col h-screen">
       <CompassReport report={compassReport} />
-      {/* Full-width header */}
-      <header className="px-6 py-3 border-b border-[var(--border)] flex items-center justify-between bg-white">
-        <div className="flex items-center gap-3">
-          <button onClick={() => router.push("/student")} className="text-sm text-[var(--muted)] hover:text-[var(--fg)] transition">
-            ← Back
-          </button>
-          <div>
-            <h1 className="text-lg font-semibold tracking-tight">Let&apos;s discuss</h1>
-          </div>
-        </div>
-      </header>
+      {/* No bar of our own: Compass's bar above already says where the student is and has the X */}
 
       {/* Two-column layout */}
       <div className="flex flex-1 min-h-0">
@@ -198,130 +199,143 @@ export default function ConversationPage() {
             {/* From 700 wide (tablets, open folding phones, computers): the article stays on the
                 left while the student answers on the right. It shares the width evenly until
                 there is room for its full 580. */}
-            <div className="hidden min-[700px]:flex w-1/2 lg:w-[580px] border-r border-[var(--border)] flex-col bg-[#fafafa] flex-shrink-0">
-              <div className="flex-1 overflow-y-auto px-5 py-6 lg:px-8 lg:py-8">
-                <h2 className="text-xl font-semibold mb-1 leading-snug">{article.title}</h2>
-                <p className="text-xs text-[var(--muted)] mb-6 uppercase tracking-wider">{article.topic}</p>
+            <div className="hidden min-[700px]:flex w-1/2 lg:w-[580px] border-r border-[var(--border)] flex-col bg-[var(--page)] flex-shrink-0">
+              <div className="flex-1 overflow-y-auto px-6 py-7 lg:px-8 lg:py-8">
+                <h2 className="text-[21px] font-semibold mb-1 leading-snug">{article.title}</h2>
+                <p className="text-[13px] text-[var(--muted)] mb-5">{article.topic}</p>
                 {renderArticleBody(article.bodyText)}
               </div>
             </div>
-            {/* A phone held upright is too narrow for two columns: button + bottom drawer */}
-            <MobileArticleDrawer article={article} renderBody={renderArticleBody} />
           </>
         )}
 
         {/* Chat column */}
-        <div className="flex-1 flex flex-col min-w-0 max-w-2xl mx-auto w-full">
-          <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-6 space-y-4">
-            {messages.filter((msg) => msg.content !== "I just finished reading the article." && msg.type !== "coaching").map((msg, i) => (
-              <div key={i} className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
-                <div
-                  className={`max-w-[85%] px-4 py-2.5 rounded-2xl text-[15px] leading-relaxed ${
-                    msg.role === "user"
-                      ? "bg-[var(--accent)] text-white rounded-br-md"
-                      : "bg-[var(--surface)] border border-[var(--border)] text-[var(--fg)] rounded-bl-md"
-                  }`}
-                >
-                  {msg.content}
-                </div>
-              </div>
-            ))}
-            {loading && !complete && messages[messages.length - 1]?.role !== "assistant" && (
-              <div className="flex justify-start">
-                <div className="px-4 py-2.5 bg-[var(--surface)] border border-[var(--border)] rounded-2xl rounded-bl-md">
-                  <div className="flex gap-1">
-                    <span className="w-2 h-2 bg-[var(--muted)] rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
-                    <span className="w-2 h-2 bg-[var(--muted)] rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
-                    <span className="w-2 h-2 bg-[var(--muted)] rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
-                  </div>
-                </div>
-              </div>
-            )}
-            <div ref={bottomRef} />
-          </div>
-
-          <div className="px-4 py-4 sm:px-6 border-t border-[var(--border)]">
-            {complete ? (
-              <div className="space-y-4">
-                {coachingFeedback && (
-                  <div className="flex justify-start">
-                    <div className="max-w-[85%] px-4 py-3 rounded-2xl text-[15px] leading-relaxed bg-[var(--surface)] border border-[var(--border)] text-[var(--fg)] rounded-bl-md space-y-3">
-                      {coachingFeedback.split(/\n\n+/).map((section, i) => {
-                        const lines = section.trim().split('\n');
-                        const header = lines[0];
-                        const body = lines.slice(1).join('\n').trim();
-                        return (
-                          <div key={i}>
-                            {i > 0 && <hr className="border-[var(--border)] mb-3" />}
-                            <p className="font-semibold text-[14px] mb-1 text-[var(--accent)]">{header}</p>
-                            <p>{body}</p>
-                          </div>
-                        );
-                      })}
+        <div className="flex-1 flex flex-col min-w-0">
+          {/* A phone held upright is too narrow for two columns: an Article button above the chat opens it from the bottom */}
+          {article && <MobileArticleDrawer article={article} renderBody={renderArticleBody} />}
+          <div className="flex-1 overflow-y-auto">
+            <div className="max-w-[680px] mx-auto w-full px-4 py-5 min-[700px]:pt-6 sm:px-6 space-y-3.5">
+              {messages.filter((msg) => msg.content !== "I just finished reading the article." && msg.type !== "coaching").map((msg, i) => (
+                msg.role === "user" ? (
+                  <div key={i} className="flex justify-end">
+                    <div className="max-w-[85%] px-3.5 py-2.5 rounded-2xl rounded-tr-md text-[16px] leading-relaxed bg-[var(--accent)] text-white">
+                      {msg.content}
                     </div>
-                  </div>
-                )}
-                {!selfAssessment ? (
-                  <div className="text-center">
-                    <p className="text-[15px] font-medium text-[var(--fg)] mb-4">How well do you think you understood this article?</p>
-                    <div className={`flex gap-3 justify-center flex-wrap ${feedbackSecondsLeft != null && feedbackSecondsLeft > 0 ? "opacity-40 pointer-events-none" : ""}`}>
-                      {[
-                        { value: "really_well", label: "Really well", bg: "bg-green-500 hover:bg-green-600" },
-                        { value: "pretty_well", label: "Pretty well", bg: "bg-blue-500 hover:bg-blue-600" },
-                        { value: "not_sure", label: "Not sure", bg: "bg-amber-500 hover:bg-amber-600" },
-                        { value: "lost", label: "I was lost", bg: "bg-red-400 hover:bg-red-500" },
-                      ].map((opt) => (
-                        <button
-                          key={opt.value}
-                          onClick={() => handleSelfAssess(opt.value)}
-                          className={`px-5 py-2.5 text-sm font-medium text-white rounded-xl shadow-sm transition ${opt.bg}`}
-                        >
-                          {opt.label}
-                        </button>
-                      ))}
-                    </div>
-                    {feedbackSecondsLeft != null && feedbackSecondsLeft > 0 ? (
-                      <p className="text-xs text-[var(--muted)] mt-3">Take a moment to read your feedback ({feedbackSecondsLeft}s)</p>
-                    ) : (
-                      <p className="text-xs text-[var(--muted)] mt-3">Click to finish</p>
-                    )}
                   </div>
                 ) : (
-                  <div className="text-center py-2">
-                    <p className="text-sm font-medium text-[var(--fg)]">Thanks! 👍</p>
-                    <p className="text-xs text-[var(--muted)] mt-1">Taking you back…</p>
+                  <div key={i} className="flex gap-2.5 items-start max-w-[88%]">
+                    <SigmaMark />
+                    <div className="px-3.5 py-2.5 rounded-2xl rounded-tl-md text-[16px] leading-relaxed bg-[var(--track)] text-[var(--fg)]">
+                      {msg.content}
+                    </div>
                   </div>
+                )
+              ))}
+              {loading && !complete && messages[messages.length - 1]?.role !== "assistant" && (
+                <div className="flex gap-2.5 items-start">
+                  <SigmaMark />
+                  <div className="px-4 py-3.5 bg-[var(--track)] rounded-2xl rounded-tl-md">
+                    <div className="flex gap-1">
+                      <span className="w-1.5 h-1.5 bg-[var(--muted)] rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
+                      <span className="w-1.5 h-1.5 bg-[var(--muted)] rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
+                      <span className="w-1.5 h-1.5 bg-[var(--muted)] rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
+                    </div>
+                  </div>
+                </div>
+              )}
+              <div ref={bottomRef} />
+            </div>
+          </div>
+
+          {(!complete || answerPoints) && (
+            <div className="px-4 pt-3 pb-4 sm:px-6 border-t border-[var(--border)]">
+              <div className="max-w-[632px] mx-auto">
+                {/* With answer points the bar stays in place when the discussion ends, so the last fill is seen */}
+                {answerPoints && <DiscussionBar progress={progressScore} answerPoints pop={pop} />}
+                {!complete && (
+                  <>
+                    {!answerPoints && <DiscussionBar progress={progressScore} answerPoints={false} pop={null} />}
+                    <div className="flex gap-2 items-center mt-3">
+                      <input
+                        type="text"
+                        value={input}
+                        onChange={(e) => setInput(e.target.value)}
+                        onKeyDown={(e) => e.key === "Enter" && handleSend()}
+                        placeholder="Type your answer…"
+                        className="flex-1 min-w-0 px-4 py-2.5 min-h-[46px] border border-[var(--border)] rounded-full text-[16px] outline-none focus:border-[var(--accent)] transition"
+                        disabled={loading}
+                        autoFocus
+                      />
+                      <button
+                        onClick={handleSend}
+                        disabled={loading || !input.trim()}
+                        aria-label="Send"
+                        className="w-[46px] h-[46px] flex-shrink-0 rounded-full bg-[var(--accent)] flex items-center justify-center hover:bg-[var(--accent-hover)] transition disabled:opacity-40"
+                      >
+                        <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* The discussion is over: "What you did well" and the self-check, in a window over it (owner, 5 Dec 2026) */}
+      {complete && wrapOpen && (
+        <div role="dialog" aria-modal="true" aria-label="What you did well" className="fixed inset-0 z-50 bg-[rgba(15,15,20,0.28)] flex items-center justify-center p-3 sm:p-5">
+          <div className="bg-[var(--surface)] rounded-2xl shadow-xl w-full max-w-[560px] max-h-full overflow-y-auto px-3 py-[18px] sm:px-6 sm:py-6 animate-fade-in">
+            {coachingFeedback && (
+              <div className="bg-[var(--green-soft)] rounded-xl px-4 py-3.5 text-[16px] leading-relaxed space-y-3">
+                {coachingFeedback.split(/\n\n+/).map((section, i) => {
+                  const lines = section.trim().split('\n');
+                  const header = lines[0];
+                  const body = lines.slice(1).join('\n').trim();
+                  return (
+                    <div key={i}>
+                      <p className="font-semibold text-sm text-[var(--green-ink)] mb-0.5">{header}</p>
+                      <p>{body}</p>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+            {!selfAssessment ? (
+              <div className="text-center">
+                <p className={`text-[16px] font-semibold mb-3 ${coachingFeedback ? "mt-5" : "mt-1"}`}>How well do you think you understood this article?</p>
+                {/* All four in one row at every size (owner, 5 Dec 2026), all one colour so none looks like the "right" answer */}
+                <div className={`grid grid-cols-4 gap-1.5 sm:gap-2 ${feedbackSecondsLeft != null && feedbackSecondsLeft > 0 ? "opacity-40" : ""}`}>
+                  {[
+                    { value: "really_well", label: "Really well" },
+                    { value: "pretty_well", label: "Pretty well" },
+                    { value: "not_sure", label: "Not sure" },
+                    { value: "lost", label: "I was lost" },
+                  ].map((opt) => (
+                    <button
+                      key={opt.value}
+                      onClick={() => handleSelfAssess(opt.value)}
+                      disabled={feedbackSecondsLeft != null && feedbackSecondsLeft > 0}
+                      className="min-h-12 px-0.5 sm:px-2 text-[13px] min-[360px]:text-sm sm:text-[15px] font-semibold whitespace-nowrap border border-[var(--border)] rounded-full hover:border-[var(--accent)] transition"
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+                {feedbackSecondsLeft != null && feedbackSecondsLeft > 0 && (
+                  <p className="text-[13px] text-[var(--muted)] mt-3">Take a moment to read your feedback ({feedbackSecondsLeft}s)</p>
                 )}
               </div>
             ) : (
-              <>
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    value={input}
-                    onChange={(e) => setInput(e.target.value)}
-                    onKeyDown={(e) => e.key === "Enter" && handleSend()}
-                    placeholder="Type your response…"
-                    className="flex-1 min-w-0 px-4 py-2.5 border border-[var(--border)] rounded-xl text-[15px] outline-none focus:border-[var(--accent)] transition"
-                    disabled={loading}
-                    autoFocus
-                  />
-                  <button
-                    onClick={handleSend}
-                    disabled={loading || !input.trim()}
-                    className="px-5 py-2.5 bg-[var(--accent)] text-white text-sm font-medium rounded-xl hover:bg-[var(--accent-hover)] transition disabled:opacity-40"
-                  >
-                    Send
-                  </button>
-                </div>
-                {!answerPoints && <DiscussionBar progress={progressScore} answerPoints={false} pop={null} />}
-              </>
+              <div className="text-center pt-5 pb-1">
+                <p className="text-[16px] font-semibold">Thanks!</p>
+                <p className="text-[13px] text-[var(--muted)] mt-1">Taking you back…</p>
+              </div>
             )}
-            {/* With answer points the bar stays in place when the discussion ends, so the last fill is seen */}
-            {answerPoints && <DiscussionBar progress={progressScore} answerPoints pop={pop} />}
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
@@ -331,27 +345,24 @@ function MobileArticleDrawer({ article, renderBody }: { article: ArticleData; re
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="min-[700px]:hidden">
+    <div className="min-[700px]:hidden flex justify-center pt-2.5 pb-2 border-b border-[var(--border)]">
       <button
         onClick={() => setOpen(true)}
-        className="fixed bottom-24 left-4 z-40 px-3 py-2 bg-white border border-[var(--border)] rounded-xl shadow-md text-sm text-[var(--muted)] hover:text-[var(--fg)] transition"
+        className="min-h-9 px-4 bg-[var(--surface)] border border-[var(--border)] rounded-full text-[15px] font-semibold"
       >
-        📖 Article
+        Article
       </button>
       {open && (
         <div className="fixed inset-0 z-50 flex flex-col">
-          <div className="flex-1 bg-black/30" onClick={() => setOpen(false)} />
-          <div className="bg-white rounded-t-2xl shadow-lg flex flex-col" style={{ height: "65vh" }}>
-            <div className="flex justify-center pt-2 pb-1">
-              <div className="w-10 h-1 rounded-full bg-gray-300" />
-            </div>
-            <div className="px-5 py-2 border-b border-[var(--border)] flex items-center justify-between">
-              <h2 className="text-sm font-semibold">Article</h2>
-              <button onClick={() => setOpen(false)} className="text-[var(--muted)] hover:text-[var(--fg)] text-lg transition">×</button>
+          <div className="flex-1 bg-[rgba(15,15,20,0.28)]" onClick={() => setOpen(false)} />
+          <div className="bg-[var(--surface)] rounded-t-[18px] shadow-lg flex flex-col" style={{ height: "72vh" }}>
+            <div className="px-5 py-2.5 border-b border-[var(--border)] flex items-center justify-between">
+              <h2 className="text-[15px] font-semibold">Article</h2>
+              <button onClick={() => setOpen(false)} className="min-h-9 px-4 text-[15px] font-semibold border border-[var(--border)] rounded-full">Close</button>
             </div>
             <div className="flex-1 overflow-y-auto px-5 py-4">
-              <h3 className="text-lg font-semibold mb-1">{article.title}</h3>
-              <p className="text-xs text-[var(--muted)] mb-5">{article.topic}</p>
+              <h3 className="text-[21px] font-semibold leading-snug mb-1">{article.title}</h3>
+              <p className="text-[13px] text-[var(--muted)] mb-5">{article.topic}</p>
               {renderBody(article.bodyText)}
             </div>
           </div>
