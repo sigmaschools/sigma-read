@@ -91,7 +91,7 @@ export const CCSS_TEXT_MEASURES: Record<number, [number, number]> = {
 
 /**
  * The grade of each graph skill named above, for the test that the table follows CCSS_TEXT_MEASURES.
- * Copied from Compass's graph (compass-lab main, compass/skillmap/data/subjects/reading/strands/
+ * Copied from Compass's graph (compass-lab main, compass/knowledgegraph/data/subjects/reading/strands/
  * informational-craft.json, 4 Dec 2026); Compass's own test pins these ids to these grades.
  */
 export const GRAPH_SKILL_GRADE: Record<string, number> = {
