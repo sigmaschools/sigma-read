@@ -21,7 +21,7 @@ export default function ReaderPage() {
   const { id } = useParams();
   const router = useRouter();
   const [article, setArticle] = useState<Article | null>(null);
-  const [fontSize, setFontSize] = useState(18);
+  const [fontSize, setFontSize] = useState(19);
   const [liked, setLiked] = useState<boolean | null>(null);
   const [definition, setDefinition] = useState<{ word: string; text: string } | null>(null);
   const [defLoading, setDefLoading] = useState(false);
@@ -120,36 +120,26 @@ export default function ReaderPage() {
     );
   }
 
-  return (
-    <div className="min-h-screen bg-white">
-      {/* Top bar */}
-      <header className="sticky top-0 bg-white/95 backdrop-blur border-b border-[var(--border)] px-6 py-3 flex items-center justify-between z-10">
-        <button onClick={() => router.push("/student")} className="text-sm text-[var(--muted)] hover:text-[var(--fg)] transition">
-          ← Back
-        </button>
-        <div className="flex items-center gap-3">
-          <span className="text-xs text-[var(--muted)]">{article.estimatedReadTime} min read</span>
-          <div className="flex items-center gap-1 border border-[var(--border)] rounded-lg overflow-hidden">
-            <button
-              onClick={() => setFontSize((s) => Math.max(14, s - 2))}
-              className="px-2 py-1 text-xs hover:bg-[var(--surface-hover)] transition"
-            >
-              A−
-            </button>
-            <button
-              onClick={() => setFontSize((s) => Math.min(24, s + 2))}
-              className="px-2 py-1 text-xs hover:bg-[var(--surface-hover)] transition"
-            >
-              A+
-            </button>
-          </div>
-        </div>
-      </header>
+  const waiting = secondsLeft === null || secondsLeft > 0;
 
-      {/* Article */}
-      <article className="max-w-[640px] mx-auto px-6 py-10" onClick={handleWordClick}>
-        <h1 className="text-3xl font-semibold tracking-tight mb-2">{article.title}</h1>
-        <p className="text-sm text-[var(--muted)] mb-8">{article.topic}</p>
+  return (
+    <div className="min-h-screen">
+      {/* No bar of our own: Compass's bar above already names Reading and has the X */}
+      <article className="max-w-[704px] mx-auto px-5 pt-5 pb-8 sm:px-8 sm:pt-7" onClick={handleWordClick}>
+        <div className="flex items-center justify-between mb-5">
+          <button onClick={() => router.push("/student")} className="min-h-9 text-[15px] font-semibold text-[var(--quiet-ink)] hover:text-[var(--fg)] transition">
+            ‹ Articles
+          </button>
+          <button
+            onClick={() => setFontSize((s) => (s >= 23 ? 17 : s + 2))}
+            aria-label="Text size"
+            className="min-h-9 px-4 text-[15px] font-semibold border border-[var(--border)] rounded-full hover:border-[var(--accent)] transition"
+          >
+            Aa
+          </button>
+        </div>
+        <h1 className="text-[26px] sm:text-[30px] leading-tight font-semibold mb-2 [text-wrap:balance]">{article.title}</h1>
+        <p className="text-sm text-[var(--muted)] mb-7">{article.topic}{article.topic ? " · " : ""}{article.estimatedReadTime} min</p>
         <div className="reader-body" style={{ fontSize: `${fontSize}px` }}>
           <ArticleBody text={article.bodyText} tappable />
         </div>
@@ -158,12 +148,12 @@ export default function ReaderPage() {
           <div className="mt-8 pt-4 border-t border-[var(--border)]">
             <button
               onClick={() => setShowSources(!showSources)}
-              className="text-xs text-[var(--muted)] hover:text-[var(--fg)] transition"
+              className="text-[13px] font-semibold text-[var(--muted)] hover:text-[var(--fg)] transition"
             >
               {showSources ? "Hide sources ▾" : "Sources ▸"}
             </button>
             {showSources && (
-              <p className="text-xs text-[var(--muted)] mt-2">
+              <p className="text-[13px] text-[var(--muted)] mt-2">
                 {article.sources.join(", ")}
               </p>
             )}
@@ -171,34 +161,35 @@ export default function ReaderPage() {
         )}
 
         {/* Done reading button */}
-        <div className="mt-12 flex flex-col items-center gap-4 pb-4">
+        <div className="mt-10 pt-7 border-t border-[var(--border)] flex flex-col items-center gap-2 pb-4">
           <button
             onClick={() => setShowFeedbackModal(true)}
-            disabled={secondsLeft === null || secondsLeft > 0}
-            className={`px-10 py-3.5 rounded-xl text-[15px] font-medium transition shadow-sm ${
-              secondsLeft === null || secondsLeft > 0
-                ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+            disabled={waiting}
+            className={`min-h-11 px-7 py-3 rounded-full text-[15px] font-semibold transition ${
+              waiting
+                ? "bg-[var(--track)] text-[var(--muted)] cursor-not-allowed"
                 : "bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)]"
             }`}
           >
             {secondsLeft !== null && secondsLeft > 0
-              ? `Done reading (${Math.floor(secondsLeft / 60)}:${String(secondsLeft % 60).padStart(2, "0")})`
+              ? `Keep reading · ${Math.floor(secondsLeft / 60)}:${String(secondsLeft % 60).padStart(2, "0")}`
               : <>I&apos;m done reading</>}
           </button>
+          <p className="text-[13px] text-[var(--muted)]">Tap any word to see what it means.</p>
         </div>
       </article>
 
       {/* Feedback modal — no escape, must click Yes or No → transitions to conversation */}
       {showFeedbackModal && (
-        <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl shadow-xl p-8 max-w-sm w-full text-center animate-scale-in">
+        <div className="fixed inset-0 bg-[rgba(15,15,20,0.28)] z-50 flex items-center justify-center p-5">
+          <div className="bg-[var(--surface)] rounded-2xl shadow-xl px-6 py-7 max-w-[360px] w-full text-center animate-fade-in">
             {transitioning ? (
-              <div className="flex flex-col items-center gap-4 py-4 animate-fade-in">
-                <div className="w-14 h-14 rounded-full flex items-center justify-center bg-[var(--accent)] text-white text-2xl animate-scale-in">
-                  💬
+              <div className="flex flex-col items-center gap-4 py-2 animate-fade-in">
+                <div className="w-14 h-14 rounded-full flex items-center justify-center bg-[var(--accent-soft)]" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" className="w-7 h-7" fill="none" stroke="var(--accent)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v6a2.5 2.5 0 0 1-2.5 2.5H11l-4 4v-4A2 2 0 0 1 5 13z" /></svg>
                 </div>
-                <p className="text-[15px] text-[var(--fg)] font-medium">Let&apos;s discuss what you read</p>
-                <div className="flex gap-1.5 mt-1">
+                <p className="text-[16px] font-semibold">Let&apos;s discuss what you read</p>
+                <div className="flex gap-1.5">
                   <span className="w-2 h-2 bg-[var(--accent)] rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
                   <span className="w-2 h-2 bg-[var(--accent)] rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
                   <span className="w-2 h-2 bg-[var(--accent)] rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
@@ -206,19 +197,19 @@ export default function ReaderPage() {
               </div>
             ) : (
               <>
-                <p className="text-lg font-semibold mb-6">Did you enjoy this article?</p>
-                <div className="flex gap-4 justify-center">
+                <p className="text-xl font-semibold mb-5">Did you like this article?</p>
+                <div className="flex gap-2.5">
                   <button
                     onClick={() => handleFeedback(true)}
-                    className="px-8 py-3 rounded-xl text-[15px] font-medium transition bg-green-500 text-white hover:bg-green-600 shadow-sm"
+                    className="flex-1 min-h-11 py-2.5 rounded-full text-[15px] font-semibold border border-[var(--border)] hover:border-[var(--accent)] transition"
                   >
                     Yes
                   </button>
                   <button
                     onClick={() => handleFeedback(false)}
-                    className="px-8 py-3 rounded-xl text-[15px] font-medium transition bg-red-400 text-white hover:bg-red-500 shadow-sm"
+                    className="flex-1 min-h-11 py-2.5 rounded-full text-[15px] font-semibold border border-[var(--border)] hover:border-[var(--accent)] transition"
                   >
-                    No
+                    Not really
                   </button>
                 </div>
               </>
@@ -227,19 +218,21 @@ export default function ReaderPage() {
         </div>
       )}
 
-      {/* Definition popover */}
+      {/* Definition card */}
       {definition && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 bg-[var(--fg)] text-white px-5 py-3 rounded-2xl shadow-lg max-w-sm z-50">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <span className="font-semibold">{definition.word}</span>
-              {defLoading ? (
-                <p className="text-sm text-gray-300 mt-1">Looking up…</p>
-              ) : (
-                <p className="text-sm text-gray-200 mt-1">{definition.text}</p>
-              )}
+        <div className="fixed inset-x-0 bottom-0 p-4 flex justify-center z-40 pointer-events-none">
+          <div className="pointer-events-auto bg-[var(--surface)] border border-[var(--quiet-line)] rounded-2xl shadow-[0_12px_40px_rgba(0,0,0,0.14)] px-[18px] py-4 max-w-[520px] w-full animate-fade-in">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <span className="text-[17px] font-semibold">{definition.word}</span>
+                {defLoading ? (
+                  <p className="text-[15px] text-[var(--muted)] mt-1">Looking up…</p>
+                ) : (
+                  <p className="text-[15px] text-[var(--quiet-ink)] mt-1">{definition.text}</p>
+                )}
+              </div>
+              <button onClick={() => setDefinition(null)} aria-label="Close" className="w-9 h-9 -mr-2 -mt-1.5 flex-shrink-0 rounded-full text-[var(--quiet-ink)] hover:bg-[var(--track)] text-lg">×</button>
             </div>
-            <button onClick={() => setDefinition(null)} className="text-gray-400 hover:text-white text-lg">×</button>
           </div>
         </div>
       )}
