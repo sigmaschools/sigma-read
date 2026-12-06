@@ -94,6 +94,7 @@ export const articleCache = pgTable("article_cache", {
   guideNotes: jsonb("guide_notes").$type<GuideNotes>(), // Sigma's prep notes, written once on the base article (src/lib/tutor/guide-notes.ts)
   reviewNote: text("review_note"), // why an admin should look at this article (written without a source page); null = nothing to check
   textStructure: text("text_structure"), // how a base article is organized (src/lib/batch/text-structure.ts), as its writer named it; null on adaptations and older articles
+  targetWords: jsonb("target_words").$type<string[]>(), // words to work out from the text at Levels 3 to 6 (src/lib/batch/target-words.ts), as found in this article's own text; null below Level 3 and on older articles
   // Compass's reading-level measure of the body (src/lib/reading-level.ts): an estimate on an approximate
   // Lexile scale, the model version that made it, and whether Compass called it reliable. All null = not measured yet
   measuredLevel: integer("measured_level"),
