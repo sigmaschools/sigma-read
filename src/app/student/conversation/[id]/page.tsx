@@ -218,7 +218,7 @@ export default function ConversationPage() {
               {messages.filter((msg) => msg.content !== "I just finished reading the article." && msg.type !== "coaching").map((msg, i) => (
                 msg.role === "user" ? (
                   <div key={i} className="flex justify-end">
-                    <div className="max-w-[85%] px-3.5 py-2.5 rounded-2xl rounded-tr-md text-[16px] leading-relaxed bg-[var(--accent)] text-white">
+                    <div className="max-w-[85%] px-3.5 py-2.5 rounded-2xl rounded-tr-md text-[16px] leading-relaxed bg-[var(--accent)] text-[var(--c-accent-ink)]">
                       {msg.content}
                     </div>
                   </div>

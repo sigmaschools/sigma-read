@@ -202,7 +202,7 @@ export default function AdminArticlesPage() {
         <button
           onClick={() => { resetFilters(); setTab("queue"); }}
           className={`px-4 py-2 text-sm font-medium rounded-lg transition ${
-            tab === "queue" ? "bg-gray-900 text-white" : "text-[var(--muted)] hover:bg-gray-100"
+            tab === "queue" ? "bg-[var(--fg)] text-[var(--c-accent-ink)]" : "text-[var(--muted)] hover:bg-[var(--c-quiet)]"
           }`}
         >
           Queue · {queueTotal}
@@ -210,7 +210,7 @@ export default function AdminArticlesPage() {
         <button
           onClick={() => { resetFilters(); setTab("library"); }}
           className={`px-4 py-2 text-sm font-medium rounded-lg transition ${
-            tab === "library" ? "bg-gray-900 text-white" : "text-[var(--muted)] hover:bg-gray-100"
+            tab === "library" ? "bg-[var(--fg)] text-[var(--c-accent-ink)]" : "text-[var(--muted)] hover:bg-[var(--c-quiet)]"
           }`}
         >
           Library · {libraryTotal}
@@ -226,7 +226,7 @@ export default function AdminArticlesPage() {
             onClick={() => setCategory(c)}
             className={`px-3 py-1.5 text-xs font-medium rounded-full border transition ${
               category === c
-                ? "border-[var(--fg)] bg-[var(--fg)] text-white"
+                ? "border-[var(--fg)] bg-[var(--fg)] text-[var(--c-accent-ink)]"
                 : "border-[var(--border)] text-[var(--muted)] hover:border-[var(--fg)] hover:text-[var(--fg)]"
             }`}
           >
@@ -243,7 +243,7 @@ export default function AdminArticlesPage() {
             onClick={() => setLevel(l)}
             className={`px-3 py-1.5 text-xs font-medium rounded-full border transition ${
               level === l
-                ? "border-[var(--fg)] bg-[var(--fg)] text-white"
+                ? "border-[var(--fg)] bg-[var(--fg)] text-[var(--c-accent-ink)]"
                 : "border-[var(--border)] text-[var(--muted)] hover:border-[var(--fg)] hover:text-[var(--fg)]"
             }`}
           >
@@ -261,7 +261,7 @@ export default function AdminArticlesPage() {
                 onClick={() => setFlagged(f)}
                 className={`px-3 py-1.5 text-xs font-medium rounded-full border transition ${
                   flagged === f
-                    ? "border-[var(--fg)] bg-[var(--fg)] text-white"
+                    ? "border-[var(--fg)] bg-[var(--fg)] text-[var(--c-accent-ink)]"
                     : "border-[var(--border)] text-[var(--muted)] hover:border-[var(--fg)] hover:text-[var(--fg)]"
                 }`}
               >
@@ -285,7 +285,7 @@ export default function AdminArticlesPage() {
                 onClick={() => setReadFilter(r.value)}
                 className={`px-3 py-1.5 text-xs font-medium rounded-full border transition ${
                   readFilter === r.value
-                    ? "border-[var(--fg)] bg-[var(--fg)] text-white"
+                    ? "border-[var(--fg)] bg-[var(--fg)] text-[var(--c-accent-ink)]"
                     : "border-[var(--border)] text-[var(--muted)] hover:border-[var(--fg)] hover:text-[var(--fg)]"
                 }`}
               >
@@ -302,7 +302,7 @@ export default function AdminArticlesPage() {
             <select
               value={studentFilter}
               onChange={e => setStudentFilter(e.target.value)}
-              className="text-xs border border-[var(--border)] rounded-lg px-3 py-1.5 bg-white text-[var(--fg)]"
+              className="text-xs border border-[var(--border)] rounded-lg px-3 py-1.5 bg-[var(--surface)] text-[var(--fg)]"
             >
               <option value="all">All students</option>
               {students.map(s => (
@@ -325,7 +325,7 @@ export default function AdminArticlesPage() {
               queueRows.map((row, i) => (
                 <div
                   key={row.id}
-                  className={`flex items-center hover:bg-gray-50 transition cursor-pointer ${row.flagged ? "opacity-40" : ""} ${i < queueRows.length - 1 ? "border-b border-[var(--border)]" : ""}`}
+                  className={`flex items-center hover:bg-[var(--c-page)] transition cursor-pointer ${row.flagged ? "opacity-40" : ""} ${i < queueRows.length - 1 ? "border-b border-[var(--border)]" : ""}`}
                   style={{ borderLeft: `3px solid ${catColor(row.category)}` }}
                   onClick={() => openPreview(row.id)}
                 >
@@ -346,7 +346,7 @@ export default function AdminArticlesPage() {
                           key={lv.id}
                           onClick={(e) => { e.stopPropagation(); openPreview(lv.id); }}
                           title={lv.measured ? `Measured ${lv.measured}` : "Not measured yet"}
-                          className="px-2 py-0.5 text-xs font-medium rounded border border-[var(--border)] text-[var(--fg)] bg-white hover:border-[var(--accent)] hover:text-[var(--accent)] transition"
+                          className="px-2 py-0.5 text-xs font-medium rounded border border-[var(--border)] text-[var(--fg)] bg-[var(--surface)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition"
                         >
                           L{lv.level}
                         </button>
@@ -357,11 +357,11 @@ export default function AdminArticlesPage() {
                         ? new Date(row.generatedDate + "T12:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" })
                         : new Date(row.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
                     </span>
-                    {row.reviewNote && <button onClick={e => markReviewed(e, row)} className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 hover:bg-amber-100" title={`${row.reviewNote} Click when you have checked them.`}>check facts</button>}
-                    {row.flagged && <span className="text-[10px] text-red-400">blocked</span>}
+                    {row.reviewNote && <button onClick={e => markReviewed(e, row)} className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-[var(--c-warn-soft)] text-[var(--c-warn)] hover:bg-[var(--c-warn-soft)]" title={`${row.reviewNote} Click when you have checked them.`}>check facts</button>}
+                    {row.flagged && <span className="text-[10px] text-[var(--c-miss)]">blocked</span>}
                     <button
                       onClick={(e) => handleFlagClick(e, row)}
-                      className={`p-1.5 transition ${row.flagged ? "text-green-600 hover:text-green-800" : "text-[var(--muted)] hover:text-red-500"}`}
+                      className={`p-1.5 transition ${row.flagged ? "text-[var(--c-good)] hover:text-[var(--c-good)]" : "text-[var(--muted)] hover:text-[var(--c-miss)]"}`}
                       title={row.flagged ? "Unblock" : "Block"}
                     >
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -369,7 +369,7 @@ export default function AdminArticlesPage() {
                       </svg>
                     </button>
                     {row.sourceUrl && (
-                      <a href={row.sourceUrl} target="_blank" rel="noopener" onClick={e => e.stopPropagation()} className="text-[var(--muted)] hover:text-blue-500 transition">
+                      <a href={row.sourceUrl} target="_blank" rel="noopener" onClick={e => e.stopPropagation()} className="text-[var(--muted)] hover:text-[var(--c-focus)] transition">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                           <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /><polyline points="15 3 21 3 21 9" /><line x1="10" y1="14" x2="21" y2="3" />
                         </svg>
@@ -386,7 +386,7 @@ export default function AdminArticlesPage() {
               libraryRows.map((row, i) => (
                 <div
                   key={row.id}
-                  className={`flex items-center hover:bg-gray-50 transition cursor-pointer ${i < libraryRows.length - 1 ? "border-b border-[var(--border)]" : ""}`}
+                  className={`flex items-center hover:bg-[var(--c-page)] transition cursor-pointer ${i < libraryRows.length - 1 ? "border-b border-[var(--border)]" : ""}`}
                   style={{ borderLeft: `3px solid ${catColor(row.category || "general")}` }}
                   onClick={() => openPreview(row.id)}
                 >
@@ -396,13 +396,13 @@ export default function AdminArticlesPage() {
                   </div>
                   <div className="flex items-center gap-3 pr-5 shrink-0">
                     <span className="text-xs text-[var(--muted)]">{row.studentName}</span>
-                    <span className="text-xs font-medium text-[var(--muted)] bg-gray-100 px-1.5 py-0.5 rounded">
+                    <span className="text-xs font-medium text-[var(--muted)] bg-[var(--c-quiet)] px-1.5 py-0.5 rounded">
                       L{row.readingLevel}
                     </span>
                     {row.read ? (
-                      <span className="text-green-500 text-xs" title="Read">✓</span>
+                      <span className="text-[var(--c-good)] text-xs" title="Read">✓</span>
                     ) : (
-                      <span className="w-2 h-2 rounded-full bg-gray-300" title="Unread" />
+                      <span className="w-2 h-2 rounded-full bg-[var(--c-line-strong)]" title="Unread" />
                     )}
                     {row.liked === true && <span title="Liked" className="text-xs">👍</span>}
                     {row.liked === false && <span title="Disliked" className="text-xs">👎</span>}
@@ -443,7 +443,7 @@ export default function AdminArticlesPage() {
                   onClick={() => goToPage(p)}
                   className={`px-3 py-1.5 text-xs rounded-lg border transition ${
                     page === p
-                      ? "border-[var(--fg)] bg-[var(--fg)] text-white"
+                      ? "border-[var(--fg)] bg-[var(--fg)] text-[var(--c-accent-ink)]"
                       : "border-[var(--border)] text-[var(--muted)] hover:text-[var(--fg)]"
                   }`}
                 >
@@ -465,7 +465,7 @@ export default function AdminArticlesPage() {
       {/* Flag confirmation modal */}
       {flagConfirm && (
         <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" onClick={() => setFlagConfirm(null)}>
-          <div className="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6" onClick={e => e.stopPropagation()}>
+          <div className="bg-[var(--surface)] rounded-2xl shadow-xl max-w-sm w-full p-6" onClick={e => e.stopPropagation()}>
             <h2 className="text-lg font-semibold mb-3">
               {flagConfirm.flagged ? "Unblock Article" : "Block Article"}
             </h2>
@@ -487,14 +487,14 @@ export default function AdminArticlesPage() {
             <div className="flex gap-3">
               <button
                 onClick={() => setFlagConfirm(null)}
-                className="flex-1 px-4 py-2 text-sm rounded-lg border border-[var(--border)] text-[var(--fg)] hover:bg-gray-50 transition"
+                className="flex-1 px-4 py-2 text-sm rounded-lg border border-[var(--border)] text-[var(--fg)] hover:bg-[var(--c-page)] transition"
               >
                 Cancel
               </button>
               <button
                 onClick={confirmFlag}
-                className={`flex-1 px-4 py-2 text-sm rounded-lg text-white transition ${
-                  flagConfirm.flagged ? "bg-green-600 hover:bg-green-700" : "bg-red-500 hover:bg-red-600"
+                className={`flex-1 px-4 py-2 text-sm rounded-lg text-[var(--c-accent-ink)] transition ${
+                  flagConfirm.flagged ? "bg-[var(--c-good)] hover:bg-[var(--c-good)]" : "bg-[var(--c-miss)] hover:bg-[var(--c-miss)]"
                 }`}
               >
                 {flagConfirm.flagged ? "Unblock" : "Block"}
@@ -507,9 +507,9 @@ export default function AdminArticlesPage() {
       {/* Article preview modal */}
       {preview && (
         <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" onClick={() => setPreview(null)}>
-          <div className="bg-white rounded-2xl shadow-xl max-w-[700px] w-full max-h-[90vh] flex flex-col" onClick={e => e.stopPropagation()}>
-            <div className="sticky top-0 bg-white/95 backdrop-blur border-b border-[var(--border)] px-6 py-3 flex items-center justify-between rounded-t-2xl z-10">
-              <span className="text-xs text-[var(--muted)] bg-gray-100 px-2 py-0.5 rounded">Level {preview.readingLevel}</span>
+          <div className="bg-[var(--surface)] rounded-2xl shadow-xl max-w-[700px] w-full max-h-[90vh] flex flex-col" onClick={e => e.stopPropagation()}>
+            <div className="sticky top-0 bg-[var(--surface)]/95 backdrop-blur border-b border-[var(--border)] px-6 py-3 flex items-center justify-between rounded-t-2xl z-10">
+              <span className="text-xs text-[var(--muted)] bg-[var(--c-quiet)] px-2 py-0.5 rounded">Level {preview.readingLevel}</span>
               <button onClick={() => setPreview(null)} className="text-sm text-[var(--muted)] hover:text-[var(--fg)] transition">Close ×</button>
             </div>
             <div className="flex-1 overflow-y-auto">
@@ -523,7 +523,7 @@ export default function AdminArticlesPage() {
                   <div className="mt-8 pt-4 border-t border-[var(--border)]">
                     <p className="text-xs text-[var(--muted)] mb-2">Sources</p>
                     {preview.sources.map((s, i) => (
-                      <a key={i} href={s} target="_blank" rel="noopener" className="block text-xs text-blue-600 hover:underline truncate">{s}</a>
+                      <a key={i} href={s} target="_blank" rel="noopener" className="block text-xs text-[var(--c-focus)] hover:underline truncate">{s}</a>
                     ))}
                   </div>
                 )}

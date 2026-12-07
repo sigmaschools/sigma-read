@@ -1,43 +1,61 @@
 @import "tailwindcss";
 
-:root {
-  --bg: #fafafa;
-  --fg: #111;
-  --muted: #6b7280;
-  --border: #e5e7eb;
-  --accent: #2563eb;
-  --accent-hover: #1d4ed8;
-  --surface: #fff;
-  --surface-hover: #f9fafb;
-  --danger: #dc2626;
-  --success: #16a34a;
-  --warning: #ca8a04;
-  --great: #d97706; /* the best answers' points on the discussion bar */
+/* Colours, typefaces and shapes come from Compass's design tokens (src/design/tokens.css, a copy
+   of compass/design/ in the Compass repository; update it by copying). Student pages are light
+   only; admin pages follow the device or the admin's choice (data-adaptive-theme and data-theme
+   on <html>, set in admin/layout.tsx). */
+
+/* Tailwind's theme reads the same tokens, so a utility class and a var() agree. */
+@theme inline {
+  --font-sans: var(--c-font-ui);
+  --font-serif: var(--c-font-reading);
+  --color-ink: var(--c-ink);
+  --color-muted: var(--c-muted);
+  --color-page: var(--c-page);
+  --color-surface: var(--c-surface);
+  --color-quiet: var(--c-quiet);
+  --color-line: var(--c-line);
+  --color-accent: var(--c-accent);
+  --color-accent-ink: var(--c-accent-ink);
+  --color-good: var(--c-good);
+  --color-good-soft: var(--c-good-soft);
+  --color-warn: var(--c-warn);
+  --color-warn-soft: var(--c-warn-soft);
+  --color-miss: var(--c-miss);
+  --color-miss-soft: var(--c-miss-soft);
+  --color-focus: var(--c-focus);
 }
 
-/* Student pages wear Compass's own student design (compass-lab shell.css): Jost, white pages,
-   one violet, green for done, thin grey card lines. Light only, whatever the device says
-   (owner, 5 Dec 2026). Admin pages keep the tokens above. */
+/* The names the pages already use, each read from one token. */
+:root {
+  --bg: var(--c-page);
+  --fg: var(--c-ink);
+  --muted: var(--c-muted);
+  --border: var(--c-line);
+  --accent: var(--c-accent);
+  --accent-hover: var(--c-accent-hover);
+  --accent-soft: var(--c-accent-soft);
+  --surface: var(--c-surface);
+  --surface-hover: var(--c-quiet);
+  --danger: var(--c-miss);
+  --success: var(--c-good);
+  --warning: var(--c-warn);
+  --great: var(--c-warn); /* the best answers' points on the discussion bar */
+}
+
+/* Student pages: white, obsidian, green for done, thin grey card lines, light only whatever the
+   device says. */
 .student-ui {
   color-scheme: light;
-  --bg: #fff;
-  --fg: #1a1a1a;
-  --muted: #767676;
-  --border: #e8e8e8;
-  --accent: #7c5cfc;
-  --accent-hover: #6b4bf0;
-  --accent-soft: #efeaff;
-  --surface: #fff;
-  --surface-hover: #fafafb;
-  --page: #fafafb;
-  --track: #f1f0f4;
-  --quiet-line: #e3e3e7;
-  --quiet-ink: #5f5f68;
-  --done-bg: #fafafa;
-  --green: #22c55e;
-  --green-soft: #e6f6ec;
-  --green-ink: #1b8a47;
-  --great: #d98a0b;
+  --bg: var(--c-bg);
+  --page: var(--c-page);
+  --track: var(--c-track);
+  --quiet-line: var(--c-quiet-line);
+  --quiet-ink: var(--c-quiet-ink);
+  --done-bg: var(--c-page);
+  --green: var(--c-good-bar);
+  --green-soft: var(--c-good-soft);
+  --green-ink: var(--c-good);
   min-height: 100vh;
   background: var(--bg);
   color: var(--fg);
@@ -58,7 +76,7 @@
 * { box-sizing: border-box; }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif;
+  font-family: var(--c-font-ui);
   background: var(--bg);
   color: var(--fg);
   -webkit-font-smoothing: antialiased;
@@ -66,15 +84,15 @@ body {
 
 /* Typography */
 .reader-body {
-  font-family: 'Georgia', 'Times New Roman', serif;
+  font-family: var(--c-font-reading);
   font-size: 1.125rem;
   line-height: 1.8;
-  color: #1a1a1a;
+  color: var(--fg);
   max-width: 640px;
 }
 
 .reader-body h2, .reader-body h3 {
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+  font-family: var(--c-font-ui);
   margin-top: 2rem;
   margin-bottom: 0.75rem;
 }
@@ -154,3 +172,9 @@ body {
   .points-rise, .points-rise-great { animation: points-fade 2.2s ease-out forwards; transform: translate(-50%, -8px); }
   .bar-glow, .bar-glow-great { animation: none; }
 }
+
+/* A student's primary button: the obsidian pill with Compass's bevel, pressing down 1px */
+.student-ui button.bg-\[var\(--accent\)\] {
+  box-shadow: inset 0 -2px 0 rgba(255, 255, 255, 0.09), 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+.student-ui button.bg-\[var\(--accent\)\]:active:not(:disabled) { transform: translateY(1px); }

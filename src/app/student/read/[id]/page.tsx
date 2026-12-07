@@ -168,7 +168,7 @@ export default function ReaderPage() {
             className={`min-h-11 px-7 py-3 rounded-full text-[15px] font-semibold transition ${
               waiting
                 ? "bg-[var(--track)] text-[var(--muted)] cursor-not-allowed"
-                : "bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)]"
+                : "bg-[var(--accent)] text-[var(--c-accent-ink)] hover:bg-[var(--accent-hover)]"
             }`}
           >
             {secondsLeft !== null && secondsLeft > 0

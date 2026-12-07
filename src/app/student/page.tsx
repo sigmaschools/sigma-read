@@ -284,7 +284,7 @@ export default function StudentHome() {
                       }
                       setShowGoalChat(false);
                     }}
-                    className="px-5 py-2.5 text-[15px] font-semibold bg-[var(--accent)] text-white rounded-full hover:bg-[var(--accent-hover)] transition"
+                    className="px-5 py-2.5 text-[15px] font-semibold bg-[var(--accent)] text-[var(--c-accent-ink)] rounded-full hover:bg-[var(--accent-hover)] transition"
                   >
                     {goalChatInput.trim() ? "Send" : "Skip"}
                   </button>

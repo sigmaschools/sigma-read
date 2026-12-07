@@ -178,7 +178,7 @@ function OnboardingPage() {
           <button
             onClick={advance}
             disabled={waiting}
-            className="w-full min-h-11 py-3 bg-[var(--accent)] text-white text-[15px] font-semibold rounded-full hover:bg-[var(--accent-hover)] transition disabled:opacity-60"
+            className="w-full min-h-11 py-3 bg-[var(--accent)] text-[var(--c-accent-ink)] text-[15px] font-semibold rounded-full hover:bg-[var(--accent-hover)] transition disabled:opacity-60"
           >
             {!last ? "Next" : isDemo ? "Back to my articles" : waiting ? "Getting your articles ready…" : "Show me my articles"}
           </button>
@@ -222,7 +222,7 @@ function OnboardingPage() {
         {messages.map((msg, i) => (
           msg.role === "user" ? (
             <div key={i} className="flex justify-end">
-              <div className="max-w-[85%] px-3.5 py-2.5 rounded-2xl rounded-tr-md text-[16px] leading-relaxed bg-[var(--accent)] text-white">
+              <div className="max-w-[85%] px-3.5 py-2.5 rounded-2xl rounded-tr-md text-[16px] leading-relaxed bg-[var(--accent)] text-[var(--c-accent-ink)]">
                 {msg.content}
               </div>
             </div>
@@ -276,7 +276,7 @@ function OnboardingPage() {
                     onClick={() => addTopic(topic)}
                     className={`min-h-9 text-sm font-semibold px-3.5 py-1.5 rounded-full border transition ${
                       picked
-                        ? "bg-[var(--accent)] text-white border-[var(--accent)]"
+                        ? "bg-[var(--accent)] text-[var(--c-accent-ink)] border-[var(--accent)]"
                         : "border-[var(--border)] text-[var(--fg)] hover:border-[var(--accent)]"
                     }`}
                   >
@@ -291,7 +291,7 @@ function OnboardingPage() {
           // The student reads Sigma's wrap-up, then moves on when ready
           <button
             onClick={() => setPhase("cards")}
-            className="w-full min-h-11 py-3 bg-[var(--accent)] text-white text-[15px] font-semibold rounded-full hover:bg-[var(--accent-hover)] transition"
+            className="w-full min-h-11 py-3 bg-[var(--accent)] text-[var(--c-accent-ink)] text-[15px] font-semibold rounded-full hover:bg-[var(--accent-hover)] transition"
           >
             Next: see how SigmaRead works
           </button>

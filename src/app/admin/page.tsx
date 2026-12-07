@@ -25,8 +25,8 @@ interface BatchRun {
 }
 
 const BATCH_STATUS_COLORS: Record<string, string> = {
-  complete: "bg-green-50 text-green-700", partial: "bg-amber-50 text-amber-700",
-  running: "bg-blue-50 text-blue-700", failed: "bg-red-50 text-red-700",
+  complete: "bg-[var(--c-good-soft)] text-[var(--c-good)]", partial: "bg-[var(--c-warn-soft)] text-[var(--c-warn)]",
+  running: "bg-[var(--c-accent-soft)] text-[var(--c-focus)]", failed: "bg-[var(--c-miss-soft)] text-[var(--c-miss)]",
 };
 
 interface AdminAction {
@@ -92,10 +92,10 @@ export default function AdminDashboard() {
 
       {/* Alerts */}
       {alerts.length > 0 && (
-        <div className="mb-6 p-4 bg-amber-50 border border-amber-200 rounded-xl">
-          <p className="text-sm font-medium text-amber-800 mb-1">⚠️ Alerts</p>
+        <div className="mb-6 p-4 bg-[var(--c-warn-soft)] border border-[var(--c-warn)]/30 rounded-xl">
+          <p className="text-sm font-medium text-[var(--c-warn)] mb-1">⚠️ Alerts</p>
           {alerts.map((a, i) => (
-            <p key={i} className="text-sm text-amber-700">{a}</p>
+            <p key={i} className="text-sm text-[var(--c-warn)]">{a}</p>
           ))}
         </div>
       )}
@@ -113,7 +113,7 @@ export default function AdminDashboard() {
             value={stats.lastBatchDate ? new Date(stats.lastBatchDate).toLocaleDateString() : "Never"}
             sub={stats.lastBatchDate ? new Date(stats.lastBatchDate).toLocaleTimeString() : undefined}
           />
-          <Card label="Alerts" value={alerts.length} color={alerts.length > 0 ? "text-amber-600" : "text-green-600"} />
+          <Card label="Alerts" value={alerts.length} color={alerts.length > 0 ? "text-[var(--c-warn)]" : "text-[var(--c-good)]"} />
         </div>
       )}
 
@@ -139,7 +139,7 @@ export default function AdminDashboard() {
                 <tr key={run.runDate} className="border-b border-[var(--border)] last:border-0">
                   <td className="px-4 py-3 whitespace-nowrap">{run.runDate}</td>
                   <td className="px-4 py-3">
-                    <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${BATCH_STATUS_COLORS[run.status] ?? "bg-gray-100"}`}>{run.status}</span>
+                    <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${BATCH_STATUS_COLORS[run.status] ?? "bg-[var(--c-quiet)]"}`}>{run.status}</span>
                   </td>
                   <td className="px-4 py-3">{run.attempts}</td>
                   <td className="px-4 py-3 text-xs text-[var(--muted)]">
