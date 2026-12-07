@@ -230,7 +230,7 @@ export default function AdminContentPage() {
               <button
                 onClick={confirmFlag}
                 className={`flex-1 px-4 py-2 text-sm rounded-lg text-[var(--c-accent-ink)] transition ${
-                  flagConfirm.flagged ? "bg-[var(--c-good)] hover:bg-[var(--c-good)]" : "bg-[var(--c-miss)] hover:bg-[var(--c-miss)]"
+                  flagConfirm.flagged ? "bg-[var(--c-good)] hover:opacity-90" : "bg-[var(--c-miss)] hover:opacity-90"
                 }`}
               >
                 {flagConfirm.flagged ? "Unblock" : "Block"}
@@ -257,7 +257,7 @@ export default function AdminContentPage() {
                   {topic.flagged && <span className="text-xs text-[var(--c-miss)]">blocked</span>}
                   <button
                     onClick={(e) => handleFlagClick(e, topic)}
-                    className={`p-1.5 transition ${topic.flagged ? "text-[var(--c-good)] hover:text-[var(--c-good)]" : "text-[var(--muted)] hover:text-[var(--c-miss)]"}`}
+                    className={`p-1.5 transition ${topic.flagged ? "text-[var(--c-good)] hover:opacity-80" : "text-[var(--muted)] hover:text-[var(--c-miss)]"}`}
                     title={topic.flagged ? "Unblock topic" : "Block topic"}
                   >
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

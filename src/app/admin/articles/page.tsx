@@ -357,11 +357,11 @@ export default function AdminArticlesPage() {
                         ? new Date(row.generatedDate + "T12:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" })
                         : new Date(row.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
                     </span>
-                    {row.reviewNote && <button onClick={e => markReviewed(e, row)} className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-[var(--c-warn-soft)] text-[var(--c-warn)] hover:bg-[var(--c-warn-soft)]" title={`${row.reviewNote} Click when you have checked them.`}>check facts</button>}
+                    {row.reviewNote && <button onClick={e => markReviewed(e, row)} className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-[var(--c-warn-soft)] text-[var(--c-warn)] hover:bg-[color-mix(in_srgb,var(--c-warn)_18%,transparent)]" title={`${row.reviewNote} Click when you have checked them.`}>check facts</button>}
                     {row.flagged && <span className="text-[10px] text-[var(--c-miss)]">blocked</span>}
                     <button
                       onClick={(e) => handleFlagClick(e, row)}
-                      className={`p-1.5 transition ${row.flagged ? "text-[var(--c-good)] hover:text-[var(--c-good)]" : "text-[var(--muted)] hover:text-[var(--c-miss)]"}`}
+                      className={`p-1.5 transition ${row.flagged ? "text-[var(--c-good)] hover:opacity-80" : "text-[var(--muted)] hover:text-[var(--c-miss)]"}`}
                       title={row.flagged ? "Unblock" : "Block"}
                     >
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -494,7 +494,7 @@ export default function AdminArticlesPage() {
               <button
                 onClick={confirmFlag}
                 className={`flex-1 px-4 py-2 text-sm rounded-lg text-[var(--c-accent-ink)] transition ${
-                  flagConfirm.flagged ? "bg-[var(--c-good)] hover:bg-[var(--c-good)]" : "bg-[var(--c-miss)] hover:bg-[var(--c-miss)]"
+                  flagConfirm.flagged ? "bg-[var(--c-good)] hover:opacity-90" : "bg-[var(--c-miss)] hover:opacity-90"
                 }`}
               >
                 {flagConfirm.flagged ? "Unblock" : "Block"}
