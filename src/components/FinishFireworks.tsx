@@ -7,8 +7,8 @@ import { useEffect, useRef } from "react";
 // the rule is in docs/conversation-design.md, "Finishing an article").
 // Three rockets rise near the card's sides, each pops into a ring of small
 // square sparks that drift down and fade: about two seconds, once, no sound.
-// The bursts sit a fixed distance from the card's edges so they stay clear of
-// the tick in the middle, and are smaller on a narrow card. Motion runs on the
+// The bursts sit beside the tick and heading in the middle, and are smaller
+// on a narrow card so they still fit there. Motion runs on the
 // clock, not the frame count, so a 120 Hz iPad shows the same two seconds.
 // Nothing at all for anyone whose device asks for less motion. Clicks pass
 // through.
@@ -56,11 +56,18 @@ export function startFireworks(canvas: HTMLCanvasElement, win: FireworksWindow):
   const sparks: Spark[] = [];
   const size = 3;
   const shots = 3;
-  // A spark travels about speed / (1 - 0.96) before it stops: about 40 px, less on a phone.
-  const scale = w < 440 ? 0.7 : 1;
-  const edge = 70 * scale;
-  // Left, right, then one more just inside one of them.
-  const inner = edge + (w < 440 ? 14 : 34);
+  // The heading ("Article finished!", about 165 px) sits in the middle, so
+  // each side has half the card less 84 px of heading and an 8 px margin. A
+  // burst there takes twice its reach plus its 6 px wobble and 3 px spark on
+  // each side. A spark travels at most 1.8 / (1 - 0.96) = 45 px; on a narrow
+  // card the bursts shrink so they still fit beside the heading.
+  const side = w / 2 - 92;
+  const pad = 9;
+  const reach = Math.min(45, Math.max(18, side / 2 - pad));
+  const scale = reach / 45;
+  // Left, right, then one more as far in as still clears the heading.
+  const edge = reach + pad;
+  const inner = Math.max(edge, side - reach - pad);
   const third = Math.random() < 0.5 ? inner : w - inner;
   const lanes = [edge, w - edge, third];
   const timers: unknown[] = [];
@@ -132,11 +139,7 @@ export function startFireworks(canvas: HTMLCanvasElement, win: FireworksWindow):
     }
     ctx.globalAlpha = 1;
     const launching = now - started < shots * 260;
-    if (launching || rockets.length > 0 || sparks.length > 0) {
-      frame = win.requestAnimationFrame(tick);
-    } else {
-      ctx.clearRect(0, 0, w, h);
-    }
+    if (launching || rockets.length > 0 || sparks.length > 0) frame = win.requestAnimationFrame(tick);
   };
   frame = win.requestAnimationFrame(tick);
   return () => {

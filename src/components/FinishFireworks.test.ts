@@ -19,16 +19,26 @@ const defined: Record<string, string> = { "--c-good-bar": " #22c55e", "--c-focus
 assert.deepEqual(sparkColors((n) => defined[n] ?? ""), ["#22c55e", "#2563eb"]);
 console.log("✅ fireworks skip undefined colours");
 
-// A fake browser that counts what the fireworks ask of it and lets the test run its frames.
-function fakeBrowser(reduceMotion: boolean, width = 560) {
-  const seen = { getContext: 0, frames: 0, cancelled: [] as number[], timersCleared: 0, rects: [] as { x: number; y: number }[] };
+// A fake browser on one clock: frames come every 1000/hz ms, launch timers fire
+// when due, and every drawn square is mapped through the canvas transform into
+// device pixels, so a missing pixel-density scale shows up as misplaced sparks.
+type Opts = { reduceMotion?: boolean; width?: number; height?: number; hz?: number; firstFrameEarlyMs?: number; timersFirst?: boolean; colors?: boolean };
+function fakeBrowser(o: Opts = {}) {
+  const { reduceMotion = false, width = 560, height = 160, hz = 60, firstFrameEarlyMs = 0, timersFirst = false, colors = true } = o;
+  const seen = { getContext: 0, frames: 0, cancelled: [] as number[], timersCleared: 0, rects: [] as { x: number; y: number }[], end: 0 };
+  let clock = 0;
   let pending: ((now: number) => void) | null = null;
-  const timeouts: (() => void)[] = [];
+  const timers: { at: number; cb: () => void; done: boolean }[] = [];
+  let t = { a: 1, d: 1, e: 0, f: 0 };
   const ctx = {
-    setTransform() {},
+    setTransform(a: number, _b: number, _c: number, d: number, e: number, f: number) {
+      t = { a, d, e, f };
+    },
     clearRect() {},
-    fillRect(x: number, y: number) {
-      seen.rects.push({ x, y });
+    fillRect(x: number, y: number, rw: number, rh: number) {
+      // Both corners, in device pixels.
+      seen.rects.push({ x: t.a * x + t.e, y: t.d * y + t.f });
+      seen.rects.push({ x: t.a * (x + rw) + t.e, y: t.d * (y + rh) + t.f });
     },
     globalAlpha: 1,
     fillStyle: "",
@@ -36,7 +46,7 @@ function fakeBrowser(reduceMotion: boolean, width = 560) {
   const canvas = {
     width: 0,
     height: 0,
-    getBoundingClientRect: () => ({ width, height: 160 }),
+    getBoundingClientRect: () => ({ width, height }),
     getContext: () => {
       seen.getContext++;
       return ctx;
@@ -45,7 +55,7 @@ function fakeBrowser(reduceMotion: boolean, width = 560) {
   const win: FireworksWindow = {
     matchMedia: (q) => ({ matches: reduceMotion && q === "(prefers-reduced-motion: reduce)" }),
     devicePixelRatio: 2,
-    getComputedStyle: () => ({ getPropertyValue: (n: string) => (n === "--c-good-bar" ? "#22c55e" : n === "--c-focus" ? "#2563eb" : "") }),
+    getComputedStyle: () => ({ getPropertyValue: (n: string) => (!colors ? "" : n === "--c-good-bar" ? "#22c55e" : n === "--c-focus" ? "#2563eb" : "") }),
     requestAnimationFrame: (cb) => {
       seen.frames++;
       pending = cb;
@@ -54,34 +64,48 @@ function fakeBrowser(reduceMotion: boolean, width = 560) {
     cancelAnimationFrame: (id) => {
       seen.cancelled.push(id);
     },
-    setTimeout: (cb) => {
-      timeouts.push(cb);
-      return timeouts.length;
+    setTimeout: (cb, ms) => {
+      timers.push({ at: clock + ms, cb, done: false });
+      return timers.length;
     },
     clearTimeout: () => {
       seen.timersCleared++;
     },
-    performance: { now: () => 0 },
+    performance: { now: () => clock },
   };
-  // Launch every rocket, then run frames at 60 a second until the animation stops asking.
+  const fireDue = () => {
+    for (const tm of timers) {
+      if (!tm.done && tm.at <= clock) {
+        tm.done = true;
+        tm.cb();
+      }
+    }
+  };
   const runToEnd = () => {
-    timeouts.forEach((t) => t());
-    let now = 0;
+    const step = 1000 / hz;
+    let first = true;
     let guard = 0;
-    while (pending && guard++ < 1000) {
+    while (pending && guard++ < 5000) {
+      clock += step;
+      // Unless asked otherwise, the frame runs before any timer due at the same
+      // moment, as a browser may paint before even a zero-delay timer fires.
+      if (timersFirst) fireDue();
       const cb = pending;
       pending = null;
-      now += 1000 / 60;
-      cb(now);
+      // A browser may stamp the first frame a little before the start time.
+      cb(first ? clock - step - firstFrameEarlyMs : clock);
+      first = false;
+      fireDue();
     }
-    return { now, guard };
+    seen.end = clock;
+    return guard;
   };
   return { canvas, win, seen, runToEnd };
 }
 
 // Nothing moves, and nothing is drawn, for a student whose device asks for less motion.
 {
-  const b = fakeBrowser(true);
+  const b = fakeBrowser({ reduceMotion: true });
   const stop = startFireworks(b.canvas, b.win);
   stop();
   assert.equal(b.seen.getContext, 0, "reduced motion: the canvas is never drawn on");
@@ -89,26 +113,49 @@ function fakeBrowser(reduceMotion: boolean, width = 560) {
 }
 console.log("✅ fireworks respect reduced motion");
 
-// Otherwise they play once, end on their own in about two seconds, and draw within the canvas.
-{
-  const b = fakeBrowser(false);
+// A card with no size yet, or a page without the colours, draws nothing rather than something wrong.
+for (const o of [{ width: 0 }, { colors: false }]) {
+  const b = fakeBrowser(o);
+  startFireworks(b.canvas, b.win);
+  assert.equal(b.seen.frames, 0, `nothing scheduled for ${JSON.stringify(o)}`);
+}
+console.log("✅ fireworks skip a card with no size or no colours");
+
+// They play once, end on their own in about two seconds whatever the screen's
+// frame rate, and every spark lands inside the canvas in device pixels.
+const durations: number[] = [];
+for (const hz of [60, 120]) {
+  const b = fakeBrowser({ hz });
   startFireworks(b.canvas, b.win);
   assert.equal(b.seen.getContext, 1);
-  assert.equal(b.seen.frames, 1, "one frame is scheduled at the start");
-  assert.equal(b.canvas.width, 1120, "the canvas is drawn at the screen's pixel density");
-  const { now, guard } = b.runToEnd();
-  assert.ok(guard < 1000, "the animation stops by itself");
-  assert.ok(now > 1200 && now < 3000, `it lasts about two seconds (${Math.round(now)} ms)`);
-  assert.ok(b.seen.rects.length > 100, "sparks were drawn");
+  assert.equal(b.canvas.width, 1120, "the canvas is sized at the screen's pixel density");
+  assert.ok(b.runToEnd() < 5000, "the animation stops by itself");
+  assert.ok(b.seen.end > 1700 && b.seen.end < 2600, `${hz} Hz: lasts about two seconds (${Math.round(b.seen.end)} ms)`);
+  durations.push(b.seen.end);
+  assert.ok(b.seen.rects.length > 200, "sparks were drawn");
+  const right = Math.max(...b.seen.rects.map((r) => r.x));
+  assert.ok(right > 1120 * 0.75, "sparks reach the right side of the canvas, not only its top-left quarter");
   for (const r of b.seen.rects) {
-    assert.ok(r.y >= 0 && r.y <= 160, "sparks stay inside the canvas's height");
+    assert.ok(r.x >= 0 && r.x <= 1120 && r.y >= 0 && r.y <= 320, `spark inside the canvas (${r.x}, ${r.y})`);
   }
 }
-console.log("✅ fireworks play once and end");
+assert.ok(Math.abs(durations[0] - durations[1]) < 150, `60 Hz and 120 Hz run about as long (${durations.map(Math.round)})`);
+console.log("✅ fireworks play once, at any frame rate, inside the canvas");
+
+// A first frame stamped before the start never runs the animation backwards.
+{
+  const b = fakeBrowser({ firstFrameEarlyMs: 30, timersFirst: true });
+  startFireworks(b.canvas, b.win);
+  b.runToEnd();
+  // Rockets start three quarters down (120 px, 240 device px) and only rise until they burst.
+  const firstRocket = b.seen.rects[1];
+  assert.ok(firstRocket.y <= (120 + 6) * 2, `the first rocket did not move down (${firstRocket.y})`);
+}
+console.log("✅ fireworks survive an early first frame");
 
 // Stopping early (the card closes mid-burst) cancels the next frame and every launch timer.
 {
-  const b = fakeBrowser(false);
+  const b = fakeBrowser();
   const stop = startFireworks(b.canvas, b.win);
   stop();
   assert.deepEqual(b.seen.cancelled, [1]);
@@ -116,15 +163,20 @@ console.log("✅ fireworks play once and end");
 }
 console.log("✅ fireworks stop when the card goes away");
 
-// On a phone-width card the sparks keep clear of the middle, where the tick and the heading are.
-{
-  const b = fakeBrowser(false, 369);
-  startFireworks(b.canvas, b.win);
-  b.runToEnd();
-  const middle = b.seen.rects.filter((r) => r.x > 105 && r.x < 264);
-  assert.equal(middle.length, 0, "no spark crosses the heading on a 369 px card");
+// At every card width from a small phone to the iPad, no spark crosses the
+// heading ("Article finished!" is 165 px wide in the middle).
+for (let width = 296; width <= 560; width += 8) {
+  for (let run = 0; run < 20; run++) {
+    const b = fakeBrowser({ width });
+    startFireworks(b.canvas, b.win);
+    b.runToEnd();
+    const left = (width / 2 - 83) * 2;
+    const right = (width / 2 + 83) * 2;
+    const crossing = b.seen.rects.filter((r) => r.x > left && r.x < right);
+    assert.equal(crossing.length, 0, `no spark crosses the heading on a ${width} px card`);
+  }
 }
-console.log("✅ fireworks keep clear of the heading on a phone");
+console.log("✅ fireworks keep clear of the heading at every card width");
 
 // The finish card: colour-coded rating buttons and plain feedback text under a green heading (owner, 7 Dec 2026).
 const page = readFileSync(join(__dirname, "..", "app", "student", "conversation", "[id]", "page.tsx"), "utf8");
