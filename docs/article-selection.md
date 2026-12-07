@@ -68,7 +68,7 @@ Every article must pass the **"why did we pick this?" test**. The answer is eith
 | **News** | ~25% | Current events, kid-friendly, factually significant |
 | **Explore** | ~15% | Topics outside the student's stated interests, designed to expand their world |
 
-Category labels appear on article cards: News (blue), For You (violet), Explore (green).
+Category labels appear on the admin pages' article lists: News (blue), For You (the reading violet), Explore (green), each from the Compass design tokens.
 
 ### Domain Balance
 

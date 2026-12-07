@@ -121,7 +121,7 @@ export default function AdminContentPage() {
   }
 
   const catColor = (cat: string) =>
-    cat === "news" ? "#3b82f6" : cat === "interest" ? "#7c3aed" : "#22c55e";
+    cat === "news" ? "var(--c-focus)" : cat === "interest" ? "var(--c-sub-reading)" : "var(--c-sub-science)";
   const catLabel = (cat: string) =>
     cat === "general" ? "Explore" : cat.charAt(0).toUpperCase() + cat.slice(1);
   const catDescription = (cat: string) => {
@@ -328,7 +328,7 @@ export default function AdminContentPage() {
                           <span
                             key={cat}
                             className="text-[10px] font-medium px-1.5 py-0.5 rounded"
-                            style={{ backgroundColor: catColor(cat) + "20", color: catColor(cat) }}
+                            style={{ backgroundColor: `color-mix(in srgb, ${catColor(cat)} 12%, transparent)`, color: catColor(cat) }}
                           >
                             {catLabel(cat)} {cnt}
                           </span>

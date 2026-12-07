@@ -274,7 +274,7 @@ function OnboardingPage() {
                   <button
                     key={topic}
                     onClick={() => addTopic(topic)}
-                    className={`min-h-9 text-sm font-semibold px-3.5 py-1.5 rounded-full border transition ${
+                    className={`min-h-11 text-sm font-semibold px-3.5 py-1.5 rounded-full border transition ${
                       picked
                         ? "bg-[var(--accent)] text-[var(--c-accent-ink)] border-[var(--accent)]"
                         : "border-[var(--border)] text-[var(--fg)] hover:border-[var(--accent)]"

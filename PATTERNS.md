@@ -134,12 +134,6 @@ export default function StudentPageName() {
 
   return (
     <div className="min-h-screen">
-      {/* Sticky top bar */}
-      <header className="sticky top-0 z-10 bg-white/80 backdrop-blur-sm border-b border-[var(--border)] px-6 py-3 flex items-center justify-between">
-        <span className="text-sm font-semibold tracking-tight">SigmaRead</span>
-        <span className="text-sm text-[var(--muted)]">{studentName}</span>
-      </header>
-
       {/* Content */}
       <main className="max-w-2xl mx-auto px-6 py-8">
         {/* Page content */}
@@ -150,10 +144,10 @@ export default function StudentPageName() {
 ```
 
 **Rules:**
-- Student pages: sticky top bar (SigmaRead + name), no sidebar
+- Student pages: no top bar (Compass shows its own), no sidebar; light only (the `student-ui` wrapper in `student/layout.tsx`)
 - Content centered with max-w-2xl
 - Loading state = centered muted text
-- Use CSS variables: `--fg`, `--muted`, `--accent`, `--border`, `--surface`
+- Colours only from tokens: `--fg`, `--muted`, `--accent`, `--border`, `--surface` or any `--c-*` from `src/design/tokens.css`, never a fixed Tailwind colour (`bg-white`, `text-gray-500`, `bg-green-500`), so admin pages work in dark. Text on the accent is `text-[var(--c-accent-ink)]`. Buttons are pills at least 44px tall (`min-h-11 rounded-full`). Guidelines: `compass/docs/design/README.md` in the Compass repository
 - All student pages are "use client"
 
 ---
@@ -214,9 +208,9 @@ export default function GuidePageName() {
 ## Article Card
 
 ```tsx
-<div className="bg-white rounded-xl border border-[var(--border)] p-5 hover:shadow-sm transition min-h-[120px]">
+<div className="bg-[var(--surface)] rounded-xl border border-[var(--border)] p-5 hover:shadow-sm transition min-h-[120px]">
   <div className="flex items-center gap-2 mb-2">
-    <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-blue-50 text-blue-600">
+    <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-[var(--c-quiet)] text-[var(--c-quiet-ink)]">
       {category}
     </span>
     <span className="text-xs text-[var(--muted)]">{readingTime} min</span>
@@ -226,10 +220,7 @@ export default function GuidePageName() {
 </div>
 ```
 
-**Category colors:**
-- News: `bg-blue-50 text-blue-600`
-- For You: `bg-violet-50 text-violet-600`
-- Explore: `bg-green-50 text-green-600`
+**Category colours** (admin only; student cards show no category colour): News `var(--c-focus)`, For You `var(--c-sub-reading)`, Explore `var(--c-sub-science)`, with a faint `color-mix(in srgb, <colour> 12%, transparent)` background.
 
 ---
 
@@ -246,7 +237,7 @@ function showToast(message: string) {
 
 // In JSX:
 {toast && (
-  <div className="fixed bottom-6 left-1/2 -translate-x-1/2 bg-[var(--fg)] text-white text-sm px-4 py-2 rounded-full animate-fade-in z-50">
+  <div className="fixed bottom-6 left-1/2 -translate-x-1/2 bg-[var(--fg)] text-[var(--c-accent-ink)] text-sm px-4 py-2 rounded-full animate-fade-in z-50">
     {toast}
   </div>
 )}
@@ -258,10 +249,10 @@ function showToast(message: string) {
 
 ```tsx
 const options = [
-  { label: "I got it", value: 4, color: "bg-green-500" },
-  { label: "Mostly got it", value: 3, color: "bg-blue-500" },
-  { label: "Kind of", value: 2, color: "bg-amber-500" },
-  { label: "Not really", value: 1, color: "bg-red-400" },
+  { label: "I got it", value: 4, color: "bg-[var(--c-good)]" },
+  { label: "Mostly got it", value: 3, color: "bg-[var(--c-focus)]" },
+  { label: "Kind of", value: 2, color: "bg-[var(--c-warn)]" },
+  { label: "Not really", value: 1, color: "bg-[var(--c-miss)]" },
 ];
 
 // Render as full-width stacked buttons:
@@ -269,7 +260,7 @@ const options = [
   <button
     key={opt.value}
     onClick={() => handleAssess(opt.value)}
-    className={`w-full py-3 ${opt.color} text-white font-medium rounded-xl text-[15px]`}
+    className={`w-full py-3 ${opt.color} text-[var(--c-accent-ink)] font-medium rounded-full min-h-11 text-[15px]`}
   >
     {opt.label}
   </button>

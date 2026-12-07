@@ -32,25 +32,42 @@ function fakeRoot() {
 }
 
 {
-  // The inline script does what applyAdminTheme does, for each stored value
+  // The head script: on an admin page it does what applyAdminTheme does for each stored value;
+  // on any other page it takes both attributes off, whatever was there
+  const run = (pathname: string, stored: string | null, r: HTMLElement) => {
+    const store = { getItem: (k: string) => (k === STORAGE_KEY ? stored : null) };
+    new Function("document", "localStorage", "location", INLINE_SCRIPT)({ documentElement: r }, store, { pathname });
+  };
   for (const stored of [null, "light", "dark", "nonsense"]) {
     const r = fakeRoot();
-    const store = { getItem: (k: string) => (k === STORAGE_KEY ? stored : null) };
-    new Function("document", "localStorage", INLINE_SCRIPT)({ documentElement: r }, store);
+    run("/admin/students", stored, r);
     const want = fakeRoot();
     applyAdminTheme(want, readChoice(stored));
-    assert.deepEqual([...r.attrs.entries()].sort(), [...want.attrs.entries()].sort(), `stored ${stored}`);
+    assert.deepEqual([...r.attrs.entries()].sort(), [...want.attrs.entries()].sort(), `admin, stored ${stored}`);
+
+    const s = fakeRoot();
+    applyAdminTheme(s, "dark");
+    run("/student", stored, s);
+    assert.equal(s.attrs.size, 0, `a student page carries neither attribute, stored ${stored}`);
   }
 }
 
 {
-  // Student pages stay light: the stylesheet gives .student-ui color-scheme light, and nothing
-  // outside the admin pages sets the adaptive attribute.
-  const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
-  assert.match(css, /\.student-ui \{\s*color-scheme: light;/);
-  assert.doesNotMatch(css, /--[a-z-]+:\s*#/, "no page colour is a raw hex: each reads a token");
+  // Student pages stay light. tokens.css is light unless <html> carries data-adaptive-theme or
+  // data-theme, and the student layout clears both before paint on every move into it.
   const tokens = readFileSync(new URL("../design/tokens.css", import.meta.url), "utf8");
-  assert.match(tokens, /:root\[data-adaptive-theme\]/);
+  const darkSelectors = [...tokens.matchAll(/^\s*(:root[^{]*)\{/gm)].map(m => m[1].trim()).filter(sel => sel !== ":root");
+  assert.ok(darkSelectors.length > 0);
+  for (const sel of darkSelectors) assert.match(sel, /data-(adaptive-theme|theme)/, `${sel} needs an attribute the student page never has`);
+  const layout = readFileSync(new URL("../app/student/layout.tsx", import.meta.url), "utf8");
+  assert.match(layout, /<StudentTheme \/>/, "the student layout renders the guard");
+  const guard = readFileSync(new URL("../components/StudentTheme.tsx", import.meta.url), "utf8");
+  assert.match(guard, /useLayoutEffect\(\(\) => clearAdminTheme\(document\.documentElement\)/, "the guard clears before paint");
+  const shell = readFileSync(new URL("../components/AdminShell.tsx", import.meta.url), "utf8");
+  assert.match(shell, /useLayoutEffect\(\(\) => \{[\s\S]*?return \(\) => clearAdminTheme/, "leaving the admin pages clears before paint");
+
+  const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
+  assert.doesNotMatch(css, /--[a-z-]+:\s*#/, "no page colour is a raw hex: each reads a token");
   for (const name of css.matchAll(/var\((--c-[a-z0-9-]+)/g)) {
     assert.ok(tokens.includes(`${name[1]}:`), `${name[1]} is defined in tokens.css`);
   }

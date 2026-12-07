@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useLayoutEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import { applyAdminTheme, CHOICES, clearAdminTheme, readChoice, STORAGE_KEY, type ThemeChoice } from "@/lib/admin-theme";
@@ -22,9 +22,9 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   const pathname = usePathname();
   const [theme, setTheme] = useState<ThemeChoice>("auto");
 
-  // The inline script in admin/layout.tsx set this already; this keeps it after a move between
-  // pages, and leaving the admin pages takes it off so a student page is light again
-  useEffect(() => {
+  // The script in the root layout set this already on a full load; this sets it after a move from
+  // another page, and leaving the admin pages takes it off, both before the next paint
+  useLayoutEffect(() => {
     let stored: string | null = null;
     try { stored = localStorage.getItem(STORAGE_KEY); } catch {}
     const choice = readChoice(stored);

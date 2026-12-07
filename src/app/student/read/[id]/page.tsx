@@ -127,13 +127,13 @@ export default function ReaderPage() {
       {/* No bar of our own: Compass's bar above already names Reading and has the X */}
       <article className="max-w-[704px] mx-auto px-5 pt-5 pb-8 sm:px-8 sm:pt-7" onClick={handleWordClick}>
         <div className="flex items-center justify-between mb-5">
-          <button onClick={() => router.push("/student")} className="min-h-9 text-[15px] font-semibold text-[var(--quiet-ink)] hover:text-[var(--fg)] transition">
+          <button onClick={() => router.push("/student")} className="min-h-11 text-[15px] font-semibold text-[var(--quiet-ink)] hover:text-[var(--fg)] transition">
             ‹ Articles
           </button>
           <button
             onClick={() => setFontSize((s) => (s >= 23 ? 17 : s + 2))}
             aria-label="Text size"
-            className="min-h-9 px-4 text-[15px] font-semibold border border-[var(--border)] rounded-full hover:border-[var(--accent)] transition"
+            className="min-h-11 px-4 text-[15px] font-semibold border border-[var(--border)] rounded-full hover:border-[var(--accent)] transition"
           >
             Aa
           </button>
@@ -231,7 +231,7 @@ export default function ReaderPage() {
                   <p className="text-[15px] text-[var(--quiet-ink)] mt-1">{definition.text}</p>
                 )}
               </div>
-              <button onClick={() => setDefinition(null)} aria-label="Close" className="w-9 h-9 -mr-2 -mt-1.5 flex-shrink-0 rounded-full text-[var(--quiet-ink)] hover:bg-[var(--track)] text-lg">×</button>
+              <button onClick={() => setDefinition(null)} aria-label="Close" className="w-11 h-11 -mr-2.5 -mt-2 flex-shrink-0 rounded-full text-[var(--quiet-ink)] hover:bg-[var(--track)] text-lg">×</button>
             </div>
           </div>
         </div>

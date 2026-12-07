@@ -52,7 +52,7 @@ interface FlagConfirm {
 }
 
 const catColor = (cat: string) =>
-  cat === "news" ? "#3b82f6" : cat === "interest" ? "#7c3aed" : "#22c55e";
+  cat === "news" ? "var(--c-focus)" : cat === "interest" ? "var(--c-sub-reading)" : "var(--c-sub-science)";
 const catLabel = (cat: string) =>
   cat === "general" ? "Explore" : cat.charAt(0).toUpperCase() + cat.slice(1);
 
@@ -336,7 +336,7 @@ export default function AdminArticlesPage() {
                   <div className="flex items-center gap-3 pr-5 shrink-0">
                     <span
                       className="text-[10px] font-medium px-1.5 py-0.5 rounded"
-                      style={{ backgroundColor: catColor(row.category) + "20", color: catColor(row.category) }}
+                      style={{ backgroundColor: `color-mix(in srgb, ${catColor(row.category)} 12%, transparent)`, color: catColor(row.category) }}
                     >
                       {catLabel(row.category)}
                     </span>
