@@ -218,7 +218,7 @@ export default function ConversationPage() {
               {messages.filter((msg) => msg.content !== "I just finished reading the article." && msg.type !== "coaching").map((msg, i) => (
                 msg.role === "user" ? (
                   <div key={i} className="flex justify-end">
-                    <div className="max-w-[85%] px-3.5 py-2.5 rounded-2xl rounded-tr-md text-[16px] leading-relaxed bg-[var(--accent)] text-white">
+                    <div className="max-w-[85%] px-3.5 py-2.5 rounded-2xl rounded-tr-md text-[16px] leading-relaxed bg-[var(--accent)] text-[var(--c-accent-ink)]">
                       {msg.content}
                     </div>
                   </div>
@@ -348,7 +348,7 @@ function MobileArticleDrawer({ article, renderBody }: { article: ArticleData; re
     <div className="min-[700px]:hidden flex justify-center pt-2.5 pb-2 border-b border-[var(--border)]">
       <button
         onClick={() => setOpen(true)}
-        className="min-h-9 px-4 bg-[var(--surface)] border border-[var(--border)] rounded-full text-[15px] font-semibold"
+        className="min-h-11 px-4 bg-[var(--surface)] border border-[var(--border)] rounded-full text-[15px] font-semibold"
       >
         Article
       </button>
@@ -358,7 +358,7 @@ function MobileArticleDrawer({ article, renderBody }: { article: ArticleData; re
           <div className="bg-[var(--surface)] rounded-t-[18px] shadow-lg flex flex-col" style={{ height: "72vh" }}>
             <div className="px-5 py-2.5 border-b border-[var(--border)] flex items-center justify-between">
               <h2 className="text-[15px] font-semibold">Article</h2>
-              <button onClick={() => setOpen(false)} className="min-h-9 px-4 text-[15px] font-semibold border border-[var(--border)] rounded-full">Close</button>
+              <button onClick={() => setOpen(false)} className="min-h-11 px-4 text-[15px] font-semibold border border-[var(--border)] rounded-full">Close</button>
             </div>
             <div className="flex-1 overflow-y-auto px-5 py-4">
               <h3 className="text-[21px] font-semibold leading-snug mb-1">{article.title}</h3>

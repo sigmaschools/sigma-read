@@ -153,7 +153,7 @@ export default function AdminMetricsPage() {
             <div key={s.level} className="flex items-center justify-between py-1">
               <span className="text-sm">L{s.level}</span>
               <div className="flex items-center gap-2">
-                <div className="w-24 h-2 bg-gray-100 rounded-full overflow-hidden">
+                <div className="w-24 h-2 bg-[var(--c-accent-soft)] rounded-full overflow-hidden">
                   <div className="h-full bg-[var(--accent)] rounded-full" style={{ width: `${s.avgScore}%` }} />
                 </div>
                 <span className="text-sm font-semibold w-8 text-right">{s.avgScore}</span>
@@ -168,9 +168,9 @@ export default function AdminMetricsPage() {
           <p className="text-xs text-[var(--muted)] uppercase tracking-wider mb-3">Self-Assessment Accuracy</p>
           {metrics.selfAssessment.total > 0 ? (
             <div className="space-y-2">
-              <Bar label="Accurate" value={metrics.selfAssessment.accurate} total={metrics.selfAssessment.total} color="bg-green-500" />
-              <Bar label="Overconfident" value={metrics.selfAssessment.overconfident} total={metrics.selfAssessment.total} color="bg-amber-500" />
-              <Bar label="Underconfident" value={metrics.selfAssessment.underconfident} total={metrics.selfAssessment.total} color="bg-blue-500" />
+              <Bar label="Accurate" value={metrics.selfAssessment.accurate} total={metrics.selfAssessment.total} color="bg-[var(--c-good-bar)]" />
+              <Bar label="Overconfident" value={metrics.selfAssessment.overconfident} total={metrics.selfAssessment.total} color="bg-[var(--c-warn)]" />
+              <Bar label="Underconfident" value={metrics.selfAssessment.underconfident} total={metrics.selfAssessment.total} color="bg-[var(--c-focus)]" />
             </div>
           ) : (
             <p className="text-sm text-[var(--muted)]">No data yet.</p>
@@ -200,7 +200,7 @@ function Bar({ label, value, total, color }: { label: string; value: number; tot
         <span>{label}</span>
         <span>{pct}% ({value})</span>
       </div>
-      <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+      <div className="h-2 bg-[var(--c-accent-soft)] rounded-full overflow-hidden">
         <div className={`h-full ${color} rounded-full`} style={{ width: `${pct}%` }} />
       </div>
     </div>

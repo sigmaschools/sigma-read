@@ -98,7 +98,7 @@ export default function ScoreZoneChart({ scores }: ScoreZoneChartProps) {
 
         {/* Raw score dots */}
         {scores.map((s, i) => (
-          <circle key={i} cx={toX(i)} cy={toY(s)} r="3.5" fill={dotColor(s)} stroke="white" strokeWidth="1.5" />
+          <circle key={i} cx={toX(i)} cy={toY(s)} r="3.5" fill={dotColor(s)} style={{ stroke: "var(--c-surface)" }} strokeWidth="1.5" />
         ))}
       </svg>
       <p className="text-xs text-[var(--muted)] italic mt-2">

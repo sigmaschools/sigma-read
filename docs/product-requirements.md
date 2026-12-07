@@ -92,7 +92,7 @@ Level adjusts gradually over time using the **Gradual Mix** system — probe art
 - Article cards show: title (1 line), 2-sentence summary (140-180 chars), category label + topic + read time
 - Card heights are consistent (min-h-120px, title clamp-1, summary clamp-2)
 - **Daily reading goal (0/3)**: hidden until first article completed today, then shows completed article titles with ✓ checkmarks. No blank placeholder slots.
-- Category labels: News (blue text), For You (violet), Explore (green) — text only, no badges
+- Category labels: shown on the admin pages only (News blue, For You violet, Explore green, from the Compass design tokens); student cards show the topic and reading time
 - If cache is exhausted, "Show me different articles" shows a friendly message
 
 ### Reader

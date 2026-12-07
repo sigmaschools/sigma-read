@@ -284,7 +284,7 @@ export default function StudentHome() {
                       }
                       setShowGoalChat(false);
                     }}
-                    className="px-5 py-2.5 text-[15px] font-semibold bg-[var(--accent)] text-white rounded-full hover:bg-[var(--accent-hover)] transition"
+                    className="px-5 py-2.5 text-[15px] font-semibold bg-[var(--accent)] text-[var(--c-accent-ink)] rounded-full hover:bg-[var(--accent-hover)] transition"
                   >
                     {goalChatInput.trim() ? "Send" : "Skip"}
                   </button>
@@ -379,7 +379,7 @@ export default function StudentHome() {
                 <Link
                   key={article.id}
                   href={`/student/read/${article.id}`}
-                  className="block px-[18px] py-4 bg-[var(--surface)] border border-[var(--quiet-line)] rounded-xl hover:border-[var(--accent)] hover:shadow-[0_4px_16px_rgba(124,92,252,0.12)] transition"
+                  className="block px-[18px] py-4 bg-[var(--surface)] border border-[var(--quiet-line)] rounded-xl hover:border-[var(--accent)] hover:shadow-[0_4px_16px_var(--c-shadow-strong)] transition"
                 >
                   <h3 className="font-semibold text-[17px] leading-snug">{article.title}</h3>
                   <p className="text-sm text-[var(--quiet-ink)] mt-1 line-clamp-2">{articleSummary(article.bodyText, article.title)}</p>

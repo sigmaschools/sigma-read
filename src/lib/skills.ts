@@ -23,8 +23,8 @@ export const SKILL_RATING_LABELS: Record<string, string> = {
 };
 
 export const SKILL_COLORS: Record<string, string> = {
-  shown: "bg-green-50 text-green-700", partly: "bg-amber-50 text-amber-700",
-  not_shown: "bg-red-50 text-red-700", not_tested: "bg-gray-100 text-gray-500",
+  shown: "bg-[var(--c-good-soft)] text-[var(--c-good)]", partly: "bg-[var(--c-warn-soft)] text-[var(--c-warn)]",
+  not_shown: "bg-[var(--c-miss-soft)] text-[var(--c-miss)]", not_tested: "bg-[var(--c-accent-soft)] text-[var(--muted)]",
 };
 
 export interface SkillSummaryRow {

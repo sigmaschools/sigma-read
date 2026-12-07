@@ -121,7 +121,7 @@ export default function AdminContentPage() {
   }
 
   const catColor = (cat: string) =>
-    cat === "news" ? "#3b82f6" : cat === "interest" ? "#7c3aed" : "#22c55e";
+    cat === "news" ? "var(--c-focus)" : cat === "interest" ? "var(--c-sub-reading)" : "var(--c-sub-science)";
   const catLabel = (cat: string) =>
     cat === "general" ? "Explore" : cat.charAt(0).toUpperCase() + cat.slice(1);
   const catDescription = (cat: string) => {
@@ -147,12 +147,12 @@ export default function AdminContentPage() {
           {isToday ? "Today's Articles" : `Articles · ${new Date(batchDate + "T12:00:00").toLocaleDateString(undefined, { month: "long", day: "numeric" })}`}
         </h1>
         {batchFailed && (
-          <p className="text-sm text-amber-600">
+          <p className="text-sm text-[var(--c-warn)]">
             ⚠️ Morning batch failed — some students may not have fresh articles
           </p>
         )}
         {activeTopicCount === 0 && totalTopics > 0 && (
-          <p className="text-sm text-red-500 mt-1">
+          <p className="text-sm text-[var(--c-miss)] mt-1">
             ⚠️ All articles for this batch are blocked. Students will only see older articles from their buffer.
           </p>
         )}
@@ -181,7 +181,7 @@ export default function AdminContentPage() {
       {/* Category explanation modal */}
       {catModal && (
         <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" onClick={() => setCatModal(null)}>
-          <div className="bg-white rounded-2xl shadow-xl max-w-md w-full p-6" onClick={e => e.stopPropagation()}>
+          <div className="bg-[var(--surface)] rounded-2xl shadow-xl max-w-md w-full p-6" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
                 <div className="w-3 h-3 rounded-full" style={{ backgroundColor: catColor(catModal) }} />
@@ -197,7 +197,7 @@ export default function AdminContentPage() {
       {/* Flag confirmation modal */}
       {flagConfirm && (
         <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" onClick={() => setFlagConfirm(null)}>
-          <div className="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6" onClick={e => e.stopPropagation()}>
+          <div className="bg-[var(--surface)] rounded-2xl shadow-xl max-w-sm w-full p-6" onClick={e => e.stopPropagation()}>
             <h2 className="text-lg font-semibold mb-3">
               {flagConfirm.flagged ? "Unblock Article" : "Block Article"}
             </h2>
@@ -216,21 +216,21 @@ export default function AdminContentPage() {
                 </ul>
                 <p className="mt-3">Use this for content that&apos;s inappropriate, inaccurate, or doesn&apos;t meet editorial standards.</p>
                 {activeTopicCount === 1 && (
-                  <p className="mt-3 text-amber-600 font-medium">⚠️ This is the last active article for today. Blocking it means students will only see older articles from their reading buffer.</p>
+                  <p className="mt-3 text-[var(--c-warn)] font-medium">⚠️ This is the last active article for today. Blocking it means students will only see older articles from their reading buffer.</p>
                 )}
               </div>
             )}
             <div className="flex gap-3">
               <button
                 onClick={() => setFlagConfirm(null)}
-                className="flex-1 px-4 py-2 text-sm rounded-lg border border-[var(--border)] text-[var(--fg)] hover:bg-gray-50 transition"
+                className="flex-1 px-4 py-2 text-sm rounded-lg border border-[var(--border)] text-[var(--fg)] hover:bg-[var(--c-page)] transition"
               >
                 Cancel
               </button>
               <button
                 onClick={confirmFlag}
-                className={`flex-1 px-4 py-2 text-sm rounded-lg text-white transition ${
-                  flagConfirm.flagged ? "bg-green-600 hover:bg-green-700" : "bg-red-500 hover:bg-red-600"
+                className={`flex-1 px-4 py-2 text-sm rounded-lg text-[var(--c-accent-ink)] transition ${
+                  flagConfirm.flagged ? "bg-[var(--c-good)] hover:opacity-90" : "bg-[var(--c-danger)] hover:opacity-90"
                 }`}
               >
                 {flagConfirm.flagged ? "Unblock" : "Block"}
@@ -246,7 +246,7 @@ export default function AdminContentPage() {
           {topics.map((topic, i) => (
             <div key={topic.id} className={i < topics.length - 1 ? "border-b border-[var(--border)]" : ""}>
               <div
-                className={`flex items-center hover:bg-gray-50 transition cursor-pointer ${topic.flagged ? "opacity-40" : ""}`}
+                className={`flex items-center hover:bg-[var(--c-page)] transition cursor-pointer ${topic.flagged ? "opacity-40" : ""}`}
                 style={{ borderLeft: `3px solid ${catColor(topic.category)}` }}
                 onClick={() => setExpandedTopic(expandedTopic === topic.id ? null : topic.id)}
               >
@@ -254,10 +254,10 @@ export default function AdminContentPage() {
                   <span className="font-medium text-base">{topic.topic}</span>
                 </div>
                 <div className="flex items-center gap-3 pr-5 shrink-0">
-                  {topic.flagged && <span className="text-xs text-red-400">blocked</span>}
+                  {topic.flagged && <span className="text-xs text-[var(--c-miss)]">blocked</span>}
                   <button
                     onClick={(e) => handleFlagClick(e, topic)}
-                    className={`p-1.5 transition ${topic.flagged ? "text-green-600 hover:text-green-800" : "text-[var(--muted)] hover:text-red-500"}`}
+                    className={`p-1.5 transition ${topic.flagged ? "text-[var(--c-good)] hover:opacity-80" : "text-[var(--muted)] hover:text-[var(--c-miss)]"}`}
                     title={topic.flagged ? "Unblock topic" : "Block topic"}
                   >
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -268,14 +268,14 @@ export default function AdminContentPage() {
               </div>
 
               {expandedTopic === topic.id && (
-                <div className="bg-gray-50/70 px-5 py-3" style={{ borderLeft: `3px solid ${catColor(topic.category)}` }}>
+                <div className="bg-[var(--c-page)] px-5 py-3" style={{ borderLeft: `3px solid ${catColor(topic.category)}` }}>
                   <div className="flex gap-1.5">
                     {topic.versions.map(v => (
                       <button
                         key={v.id}
                         onClick={() => openPreview(v.id)}
                         className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition hover:border-[var(--accent)] hover:text-[var(--accent)] ${
-                          v.flagged ? "opacity-40 border-red-200 text-red-400" : "border-[var(--border)] text-[var(--fg)] bg-white"
+                          v.flagged ? "opacity-40 border-[var(--c-miss)]/30 text-[var(--c-miss)]" : "border-[var(--border)] text-[var(--fg)] bg-[var(--surface)]"
                         }`}
                       >
                         L{v.readingLevel}
@@ -284,7 +284,7 @@ export default function AdminContentPage() {
                   </div>
                   {topic.source && (
                     topic.source.startsWith("http") ? (
-                      <a href={topic.source} target="_blank" rel="noopener" className="block mt-2 text-[11px] text-blue-500 hover:underline truncate">
+                      <a href={topic.source} target="_blank" rel="noopener" className="block mt-2 text-[11px] text-[var(--c-focus)] hover:underline truncate">
                         {(() => { try { return new URL(topic.source).hostname.replace("www.", ""); } catch { return topic.source; } })()}
                       </a>
                     ) : (
@@ -312,7 +312,7 @@ export default function AdminContentPage() {
               <div key={d.date} className={i < archive.length - 1 ? "border-b border-[var(--border)]" : ""}>
                 <button
                   onClick={() => loadArchiveDate(d.date)}
-                  className="w-full text-left px-4 py-3 flex items-center justify-between hover:bg-gray-50 transition"
+                  className="w-full text-left px-4 py-3 flex items-center justify-between hover:bg-[var(--c-page)] transition"
                 >
                   <span className="text-sm">
                     {new Date(d.date + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })}
@@ -328,7 +328,7 @@ export default function AdminContentPage() {
                           <span
                             key={cat}
                             className="text-[10px] font-medium px-1.5 py-0.5 rounded"
-                            style={{ backgroundColor: catColor(cat) + "20", color: catColor(cat) }}
+                            style={{ backgroundColor: `color-mix(in srgb, ${catColor(cat)} 12%, transparent)`, color: "var(--fg)" }}
                           >
                             {catLabel(cat)} {cnt}
                           </span>
@@ -341,7 +341,7 @@ export default function AdminContentPage() {
                 </button>
 
                 {expandedArchive === d.date && archiveArticles[d.date] && (
-                  <div className="border-t border-[var(--border)] bg-gray-50/50">
+                  <div className="border-t border-[var(--border)] bg-[var(--c-page)]">
                     {archiveArticles[d.date].map((a, j) => (
                       <div
                         key={a.id}
@@ -349,7 +349,7 @@ export default function AdminContentPage() {
                         style={{ borderLeft: `3px solid ${catColor(a.category)}` }}
                       >
                         <span className="text-sm flex-1">{a.headline}</span>
-                        {a.flagged && <span className="text-[10px] text-red-400">blocked</span>}
+                        {a.flagged && <span className="text-[10px] text-[var(--c-miss)]">blocked</span>}
                       </div>
                     ))}
                   </div>
@@ -363,9 +363,9 @@ export default function AdminContentPage() {
       {/* Article Preview Modal */}
       {preview && (
         <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" onClick={() => setPreview(null)}>
-          <div className="bg-white rounded-2xl shadow-xl max-w-[700px] w-full max-h-[90vh] flex flex-col" onClick={e => e.stopPropagation()}>
-            <div className="sticky top-0 bg-white/95 backdrop-blur border-b border-[var(--border)] px-6 py-3 flex items-center justify-between rounded-t-2xl z-10">
-              <span className="text-xs text-[var(--muted)] bg-gray-100 px-2 py-0.5 rounded">Level {preview.level}</span>
+          <div className="bg-[var(--surface)] rounded-2xl shadow-xl max-w-[700px] w-full max-h-[90vh] flex flex-col" onClick={e => e.stopPropagation()}>
+            <div className="sticky top-0 bg-[var(--surface)]/95 backdrop-blur border-b border-[var(--border)] px-6 py-3 flex items-center justify-between rounded-t-2xl z-10">
+              <span className="text-xs text-[var(--muted)] bg-[var(--c-accent-soft)] px-2 py-0.5 rounded">Level {preview.level}</span>
               <button onClick={() => setPreview(null)} className="text-sm text-[var(--muted)] hover:text-[var(--fg)] transition">Close ×</button>
             </div>
             <div className="flex-1 overflow-y-auto">
@@ -386,7 +386,7 @@ export default function AdminContentPage() {
                   <div className="mt-8 pt-4 border-t border-[var(--border)]">
                     <p className="text-xs text-[var(--muted)] mb-2">Sources</p>
                     {preview.sources.map((s, i) => (
-                      <a key={i} href={s} target="_blank" rel="noopener" className="block text-xs text-blue-600 hover:underline truncate">{s}</a>
+                      <a key={i} href={s} target="_blank" rel="noopener" className="block text-xs text-[var(--c-focus)] hover:underline truncate">{s}</a>
                     ))}
                   </div>
                 )}

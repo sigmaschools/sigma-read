@@ -52,8 +52,8 @@ const FILTERS = [
 const SKILL_LABELS: Record<string, string> = SHARED_SKILL_LABELS; // one list for every admin page
 
 const SKILL_COLORS: Record<string, string> = {
-  shown: "bg-green-50 text-green-700", partly: "bg-amber-50 text-amber-700",
-  not_shown: "bg-red-50 text-red-700", not_tested: "bg-gray-100 text-gray-500",
+  shown: "bg-[var(--c-good-soft)] text-[var(--c-good)]", partly: "bg-[var(--c-warn-soft)] text-[var(--c-warn)]",
+  not_shown: "bg-[var(--c-miss-soft)] text-[var(--c-miss)]", not_tested: "bg-[var(--c-accent-soft)] text-[var(--muted)]",
 };
 
 const SELF_LABELS: Record<string, string> = {
@@ -109,7 +109,7 @@ export default function AdminReportsPage() {
             key={f.value}
             onClick={() => setFilter(f.value)}
             className={`text-sm px-3 py-1.5 rounded-lg border transition ${
-              filter === f.value ? "bg-[var(--fg)] text-white border-[var(--fg)]" : "border-[var(--border)] hover:bg-gray-50"
+              filter === f.value ? "bg-[var(--fg)] text-[var(--c-accent-ink)] border-[var(--fg)]" : "border-[var(--border)] hover:bg-[var(--c-page)]"
             }`}
           >
             {f.label}
@@ -154,7 +154,7 @@ export default function AdminReportsPage() {
 function ReportRow({ row, open, detail, onToggle }: { row: Row; open: boolean; detail?: Detail | { error: string }; onToggle: () => void }) {
   return (
     <>
-      <tr onClick={onToggle} className="border-b border-[var(--border)] hover:bg-gray-50 transition cursor-pointer align-top">
+      <tr onClick={onToggle} className="border-b border-[var(--border)] hover:bg-[var(--c-page)] transition cursor-pointer align-top">
         <td className="px-4 py-3 text-xs text-[var(--muted)] whitespace-nowrap">
           {row.completedAt ? new Date(row.completedAt).toLocaleDateString() : "—"}
         </td>
@@ -178,13 +178,13 @@ function ReportRow({ row, open, detail, onToggle }: { row: Row; open: boolean; d
         <td className="px-4 py-3 text-xs whitespace-nowrap">{row.selfAssessment ? SELF_LABELS[row.selfAssessment] ?? row.selfAssessment : "—"}</td>
         <td className="px-4 py-3 text-[var(--muted)]">
           {row.guideFlag && (
-            <p className="text-xs text-amber-700 mb-1 line-clamp-2" title={row.guideNote ?? undefined}>⚑ {REPORT_FLAG_LABELS[row.guideFlag as ReportFlag] ?? row.guideFlag}{row.guideNote ? `: ${row.guideNote}` : ""}</p>
+            <p className="text-xs text-[var(--c-warn)] mb-1 line-clamp-2" title={row.guideNote ?? undefined}>⚑ {REPORT_FLAG_LABELS[row.guideFlag as ReportFlag] ?? row.guideFlag}{row.guideNote ? `: ${row.guideNote}` : ""}</p>
           )}
           <p className="line-clamp-2">{row.summary ?? "—"}</p>
         </td>
       </tr>
       {open && (
-        <tr className="border-b border-[var(--border)] bg-gray-50/50">
+        <tr className="border-b border-[var(--border)] bg-[var(--c-page)]">
           <td colSpan={7} className="px-6 py-5">
             {!detail ? <p className="text-sm text-[var(--muted)]">Loading…</p>
               : "error" in detail ? <p className="text-sm text-[var(--danger)]">{detail.error}</p>
@@ -206,7 +206,7 @@ function DetailView({ row, detail }: { row: Row; detail: Detail }) {
             {report.skills && (
               <div className="flex flex-wrap gap-1.5">
                 {Object.entries(report.skills).map(([skill, rating]) => (
-                  <span key={skill} className={`text-xs px-2 py-0.5 rounded-full ${SKILL_COLORS[rating] ?? "bg-gray-100"}`}>
+                  <span key={skill} className={`text-xs px-2 py-0.5 rounded-full ${SKILL_COLORS[rating] ?? "bg-[var(--c-accent-soft)]"}`}>
                     {SKILL_LABELS[skill] ?? skill}: {rating.replace("_", " ")}
                   </span>
                 ))}
@@ -238,7 +238,7 @@ function DetailView({ row, detail }: { row: Row; detail: Detail }) {
       <div className="space-y-2 max-h-[480px] overflow-y-auto pr-2">
         {(conversation.messages ?? []).map((m, i) => (
           <div key={i} className={`text-sm px-3 py-2 rounded-lg ${
-            m.role === "user" ? "bg-blue-50 ml-8" : m.type === "coaching" ? "bg-violet-50 mr-8 italic" : "bg-white border border-[var(--border)] mr-8"
+            m.role === "user" ? "bg-[var(--c-accent-soft)] ml-8" : m.type === "coaching" ? "bg-[var(--c-warn-soft)] mr-8 italic" : "bg-[var(--surface)] border border-[var(--border)] mr-8"
           }`}>
             {m.content}
           </div>

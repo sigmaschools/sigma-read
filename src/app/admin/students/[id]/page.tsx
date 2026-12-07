@@ -136,10 +136,10 @@ export default function StudentDetailPage() {
 
   const scoreColor = (score: number | null) => {
     if (score === null) return "text-[var(--muted)]";
-    if (score >= 85) return "text-blue-500";
-    if (score >= 70) return "text-green-600";
-    if (score >= 60) return "text-amber-500";
-    return "text-red-500";
+    if (score >= 85) return "text-[var(--c-focus)]";
+    if (score >= 70) return "text-[var(--c-good)]";
+    if (score >= 60) return "text-[var(--c-warn)]";
+    return "text-[var(--c-miss)]";
   };
 
   const selfAssessLabel = (sa: string | null) => {
@@ -215,7 +215,7 @@ export default function StudentDetailPage() {
             )}
             {s.aiAvgWords !== null && <span>AI avg: {s.aiAvgWords}w</span>}
             {s.studentAvgWords !== null && <span>Student avg: {s.studentAvgWords}w</span>}
-            {s.redirectCount !== null && s.redirectCount > 0 && <span className="text-amber-600">⟳ {s.redirectCount} redirect{s.redirectCount > 1 ? "s" : ""}</span>}
+            {s.redirectCount !== null && s.redirectCount > 0 && <span className="text-[var(--c-warn)]">⟳ {s.redirectCount} redirect{s.redirectCount > 1 ? "s" : ""}</span>}
           </div>
 
           {/* Score + Self Assessment */}
@@ -248,7 +248,7 @@ export default function StudentDetailPage() {
               <div className="flex items-center justify-between gap-3">
                 <h2 className="text-sm font-medium text-[var(--muted)] uppercase tracking-wider">Comprehension Report</h2>
                 {s.confidence === "low" && (
-                  <span className="text-xs px-2 py-0.5 rounded-full bg-amber-50 text-amber-700" title={s.forcedClose ? "The conversation hit the message limit before the student showed full understanding" : "Short conversation or very short answers"}>
+                  <span className="text-xs px-2 py-0.5 rounded-full bg-[var(--c-warn-soft)] text-[var(--c-warn)]" title={s.forcedClose ? "The conversation hit the message limit before the student showed full understanding" : "Short conversation or very short answers"}>
                     Low confidence
                   </span>
                 )}
@@ -257,7 +257,7 @@ export default function StudentDetailPage() {
               {s.skills && (
                 <div className="flex flex-wrap gap-1.5">
                   {Object.entries(s.skills).map(([skill, rating]) => (
-                    <span key={skill} className={`text-xs px-2 py-0.5 rounded-full ${SKILL_COLORS[rating] ?? "bg-gray-100"}`}>
+                    <span key={skill} className={`text-xs px-2 py-0.5 rounded-full ${SKILL_COLORS[rating] ?? "bg-[var(--c-accent-soft)]"}`}>
                       {SKILL_LABELS[skill as keyof typeof SKILL_LABELS] ?? skill}: {SKILL_RATING_LABELS[rating] ?? rating}
                     </span>
                   ))}
@@ -284,11 +284,11 @@ export default function StudentDetailPage() {
                 <summary className="text-xs font-medium text-[var(--muted)] cursor-pointer">Full report</summary>
                 <div className="space-y-3 mt-3">
                   <div>
-                    <p className="text-xs font-medium text-green-600 mb-1">Comprehension</p>
+                    <p className="text-xs font-medium text-[var(--c-good)] mb-1">Comprehension</p>
                     <p className="text-sm">{s.understood}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-blue-500 mb-1">Depth</p>
+                    <p className="text-xs font-medium text-[var(--c-focus)] mb-1">Depth</p>
                     <p className="text-sm">{s.missed}</p>
                   </div>
                   <div>
@@ -322,8 +322,8 @@ export default function StudentDetailPage() {
                   <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
                     <div className={`max-w-[80%] px-4 py-2.5 rounded-2xl text-[14px] leading-relaxed ${
                       m.role === "user"
-                        ? "bg-[var(--accent)] text-white rounded-br-md"
-                        : "bg-gray-100 text-[var(--fg)] rounded-bl-md"
+                        ? "bg-[var(--accent)] text-[var(--c-accent-ink)] rounded-br-md"
+                        : "bg-[var(--c-accent-soft)] text-[var(--fg)] rounded-bl-md"
                     }`}>
                       {m.content}
                     </div>
@@ -410,10 +410,10 @@ export default function StudentDetailPage() {
                         <span className="text-xs text-[var(--muted)]">Not tested yet</span>
                       ) : (
                         <>
-                          <div className="flex-1 flex h-2 rounded-full overflow-hidden bg-gray-100" title={`${row.shown} shown, ${row.partly} partly, ${row.notShown} not shown`}>
-                            <div className="bg-green-500" style={{ width: `${(row.shown / row.tested) * 100}%` }} />
-                            <div className="bg-amber-400" style={{ width: `${(row.partly / row.tested) * 100}%` }} />
-                            <div className="bg-red-400" style={{ width: `${(row.notShown / row.tested) * 100}%` }} />
+                          <div className="flex-1 flex h-2 rounded-full overflow-hidden bg-[var(--c-accent-soft)]" title={`${row.shown} shown, ${row.partly} partly, ${row.notShown} not shown`}>
+                            <div className="bg-[var(--c-good-bar)]" style={{ width: `${(row.shown / row.tested) * 100}%` }} />
+                            <div className="bg-[var(--c-warn)]" style={{ width: `${(row.partly / row.tested) * 100}%` }} />
+                            <div className="bg-[var(--c-miss)]" style={{ width: `${(row.notShown / row.tested) * 100}%` }} />
                           </div>
                           <span className="w-32 shrink-0 text-right text-xs text-[var(--muted)]">shown {row.shown} of {row.tested}</span>
                         </>
@@ -479,7 +479,7 @@ export default function StudentDetailPage() {
                     </p>
                   </div>
                   <div className="flex items-center gap-3">
-                    {s.guideFlag && <span className="text-xs text-amber-700" title={s.guideNote ?? undefined}>⚑ Disputed</span>}
+                    {s.guideFlag && <span className="text-xs text-[var(--c-warn)]" title={s.guideNote ?? undefined}>⚑ Disputed</span>}
                     {s.score !== null && (
                       <div className="text-right">
                         <span className={`text-lg font-semibold ${scoreColor(s.score)}`}>{s.score}</span>
@@ -549,7 +549,7 @@ function ReportFlagControl({ reportId, flag, note, flaggedRole, flaggedByViewer,
     return (
       <div className="pt-3 border-t border-[var(--border)] space-y-1 text-sm">
         <div className="flex items-start justify-between gap-3">
-          <p className="text-amber-700">
+          <p className="text-[var(--c-warn)]">
             ⚑ {flaggedByViewer ? "You disagreed" : flaggedRole === "admin" ? "An admin disagreed" : "A guide disagreed"}: {REPORT_FLAG_LABELS[flag as ReportFlag] ?? flag}
             {note && <span className="text-[var(--muted)]"> · &ldquo;{note}&rdquo;</span>}
           </p>
@@ -590,11 +590,11 @@ function ReportFlagControl({ reportId, flag, note, flaggedRole, flaggedByViewer,
         placeholder={choice === "other" ? "What's off? (required)" : "Anything to add? (optional)"}
         rows={2}
         maxLength={1000}
-        className="w-full px-3 py-2 border border-[var(--border)] rounded-lg text-sm bg-white outline-none focus:border-[var(--accent)]"
+        className="w-full px-3 py-2 border border-[var(--border)] rounded-lg text-sm bg-[var(--surface)] outline-none focus:border-[var(--accent)]"
       />
       {error && <p className="text-xs text-[var(--danger)]">{error}</p>}
       <div className="flex gap-2">
-        <button onClick={() => send("POST")} disabled={saving || (choice === "other" && !text.trim())} className="px-3 py-1.5 bg-[var(--accent)] text-white text-sm rounded-lg disabled:opacity-50">
+        <button onClick={() => send("POST")} disabled={saving || (choice === "other" && !text.trim())} className="px-3 py-1.5 bg-[var(--accent)] text-[var(--c-accent-ink)] text-sm rounded-lg disabled:opacity-50">
           {saving ? "Saving…" : "Send"}
         </button>
         <button onClick={() => { setOpen(false); setError(""); }} className="px-3 py-1.5 text-sm border border-[var(--border)] rounded-lg">Cancel</button>

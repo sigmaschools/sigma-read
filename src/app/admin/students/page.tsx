@@ -58,18 +58,18 @@ export default function AdminStudentsPage() {
   }, [search, students, filterStatus, sortBy]);
 
   const statusColor = (s: string) => {
-    if (s === "succeeding") return "bg-green-100 text-green-700";
-    if (s === "on-track") return "bg-blue-100 text-blue-700";
-    if (s === "struggling") return "bg-red-100 text-red-700";
-    if (s === "inactive") return "bg-gray-100 text-gray-600";
-    return "bg-gray-100 text-gray-500";
+    if (s === "succeeding") return "bg-[var(--c-good-soft)] text-[var(--c-good)]";
+    if (s === "on-track") return "bg-[var(--c-accent-soft)] text-[var(--c-focus)]";
+    if (s === "struggling") return "bg-[var(--c-miss-soft)] text-[var(--c-miss)]";
+    if (s === "inactive") return "bg-[var(--c-accent-soft)] text-[var(--muted)]";
+    return "bg-[var(--c-accent-soft)] text-[var(--muted)]";
   };
   const scoreColor = (s: number | null) => {
     if (s === null) return "text-[var(--muted)]";
-    if (s >= 80) return "text-green-600";
-    if (s >= 60) return "text-blue-600";
-    if (s >= 45) return "text-yellow-600";
-    return "text-red-500";
+    if (s >= 80) return "text-[var(--c-good)]";
+    if (s >= 60) return "text-[var(--c-focus)]";
+    if (s >= 45) return "text-[var(--c-warn)]";
+    return "text-[var(--c-miss)]";
   };
 
   async function handleImpersonate(id: number) {
@@ -102,7 +102,7 @@ export default function AdminStudentsPage() {
           type="text" value={search} onChange={(e) => setSearch(e.target.value)}
           placeholder="Search…" className="px-3 py-1.5 text-sm border border-[var(--border)] rounded-lg outline-none focus:border-[var(--accent)] w-48"
         />
-        <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="px-2 py-1.5 text-sm border border-[var(--border)] rounded-lg bg-white">
+        <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="px-2 py-1.5 text-sm border border-[var(--border)] rounded-lg bg-[var(--surface)]">
           <option value="all">All Status</option>
           <option value="succeeding">Succeeding</option>
           <option value="on-track">On Track</option>
@@ -110,7 +110,7 @@ export default function AdminStudentsPage() {
           <option value="inactive">Inactive</option>
           <option value="new">New</option>
         </select>
-        <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="px-2 py-1.5 text-sm border border-[var(--border)] rounded-lg bg-white">
+        <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="px-2 py-1.5 text-sm border border-[var(--border)] rounded-lg bg-[var(--surface)]">
           <option value="name">Sort: Name</option>
           <option value="score">Sort: Score</option>
           <option value="sessions">Sort: Sessions</option>
@@ -138,7 +138,7 @@ export default function AdminStudentsPage() {
           <tbody>
             {filtered.map(s => (
               <Fragment key={s.id}>
-              <tr className="border-b border-[var(--border)] hover:bg-gray-50 transition">
+              <tr className="border-b border-[var(--border)] hover:bg-[var(--c-page)] transition">
                 <td className="px-4 py-3">
                   <p className="font-medium">{s.name}</p>
                   {!s.externalId && <p className="text-xs text-[var(--muted)]">Not in Compass</p>}
@@ -160,21 +160,21 @@ export default function AdminStudentsPage() {
                   <div className="flex gap-1">
                     <button
                       onClick={() => handleImpersonate(s.id)}
-                      className="text-xs px-2 py-1 border border-[var(--border)] rounded hover:bg-gray-100 transition"
+                      className="text-xs px-2 py-1 border border-[var(--border)] rounded hover:bg-[var(--c-accent-soft)] transition"
                       title="View as student"
                     >
                       👁️
                     </button>
                     <button
                       onClick={() => router.push(`/admin/students/${s.id}`)}
-                      className="text-xs px-2 py-1 border border-[var(--border)] rounded hover:bg-gray-100 transition"
+                      className="text-xs px-2 py-1 border border-[var(--border)] rounded hover:bg-[var(--c-accent-soft)] transition"
                       title="Student detail"
                     >
                       📋
                     </button>
                     <button
                       onClick={() => setEditingId(editingId === s.id ? null : s.id)}
-                      className="text-xs px-2 py-1 border border-[var(--border)] rounded hover:bg-gray-100 transition"
+                      className="text-xs px-2 py-1 border border-[var(--border)] rounded hover:bg-[var(--c-accent-soft)] transition"
                       title="Edit student"
                     >
                       ✏️
@@ -184,7 +184,7 @@ export default function AdminStudentsPage() {
               </tr>
               {editingId === s.id && (
                 <tr className="border-b border-[var(--border)]">
-                  <td colSpan={9} className="px-4 py-4 bg-white">
+                  <td colSpan={9} className="px-4 py-4 bg-[var(--surface)]">
                     <EditStudent
                       student={s}
                       onCancel={() => setEditingId(null)}
@@ -202,7 +202,7 @@ export default function AdminStudentsPage() {
   );
 }
 
-const inputClass = "w-full px-3 py-2 border border-[var(--border)] rounded-lg text-sm bg-white outline-none focus:border-[var(--accent)]";
+const inputClass = "w-full px-3 py-2 border border-[var(--border)] rounded-lg text-sm bg-[var(--surface)] outline-none focus:border-[var(--accent)]";
 
 function EditStudent({ student, onCancel, onSaved }: {
   student: AdminStudent;
@@ -259,11 +259,11 @@ function EditStudent({ student, onCancel, onSaved }: {
         </label>
       </div>
       {levelChanging && (
-        <p className="text-xs text-amber-700">Changing the level resets the level mix and restarts the evaluation window.</p>
+        <p className="text-xs text-[var(--c-warn)]">Changing the level resets the level mix and restarts the evaluation window.</p>
       )}
       {error && <p className="text-xs text-[var(--danger)]">{error}</p>}
       <div className="flex gap-2">
-        <button type="submit" disabled={saving} className="px-4 py-2 bg-[var(--accent)] text-white text-sm rounded-lg disabled:opacity-50">
+        <button type="submit" disabled={saving} className="px-4 py-2 bg-[var(--accent)] text-[var(--c-accent-ink)] text-sm rounded-lg disabled:opacity-50">
           {saving ? "Saving…" : "Save"}
         </button>
         <button type="button" onClick={onCancel} className="px-4 py-2 text-sm border border-[var(--border)] rounded-lg">Cancel</button>
