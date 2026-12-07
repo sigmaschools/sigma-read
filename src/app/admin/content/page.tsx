@@ -365,7 +365,7 @@ export default function AdminContentPage() {
         <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" onClick={() => setPreview(null)}>
           <div className="bg-[var(--surface)] rounded-2xl shadow-xl max-w-[700px] w-full max-h-[90vh] flex flex-col" onClick={e => e.stopPropagation()}>
             <div className="sticky top-0 bg-[var(--surface)]/95 backdrop-blur border-b border-[var(--border)] px-6 py-3 flex items-center justify-between rounded-t-2xl z-10">
-              <span className="text-xs text-[var(--muted)] bg-[var(--c-quiet)] px-2 py-0.5 rounded">Level {preview.level}</span>
+              <span className="text-xs text-[var(--muted)] bg-[var(--c-accent-soft)] px-2 py-0.5 rounded">Level {preview.level}</span>
               <button onClick={() => setPreview(null)} className="text-sm text-[var(--muted)] hover:text-[var(--fg)] transition">Close ×</button>
             </div>
             <div className="flex-1 overflow-y-auto">

@@ -70,8 +70,8 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
               aria-current={pathname === item.href ? "page" : undefined}
               className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition ${
                 pathname === item.href
-                  ? "bg-[var(--c-quiet)] text-[var(--fg)] font-semibold"
-                  : "text-[var(--muted)] hover:text-[var(--fg)] hover:bg-[var(--c-quiet)]"
+                  ? "bg-[var(--c-accent-soft)] text-[var(--fg)] font-semibold"
+                  : "text-[var(--muted)] hover:text-[var(--fg)] hover:bg-[var(--c-accent-soft)]"
               }`}
             >
               <span>{item.label}</span>
@@ -79,7 +79,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           ))}
         </nav>
         <div className="px-5 py-4 border-t border-[var(--border)]">
-          <div role="radiogroup" aria-label="Theme" className="flex gap-1 mb-3 p-0.5 rounded-full bg-[var(--c-quiet)]">
+          <div role="radiogroup" aria-label="Theme" className="flex gap-1 mb-3 p-0.5 rounded-full bg-[var(--c-accent-soft)]">
             {CHOICES.map(c => (
               <button
                 key={c}

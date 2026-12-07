@@ -61,8 +61,8 @@ export default function AdminStudentsPage() {
     if (s === "succeeding") return "bg-[var(--c-good-soft)] text-[var(--c-good)]";
     if (s === "on-track") return "bg-[var(--c-accent-soft)] text-[var(--c-focus)]";
     if (s === "struggling") return "bg-[var(--c-miss-soft)] text-[var(--c-miss)]";
-    if (s === "inactive") return "bg-[var(--c-quiet)] text-[var(--muted)]";
-    return "bg-[var(--c-quiet)] text-[var(--muted)]";
+    if (s === "inactive") return "bg-[var(--c-accent-soft)] text-[var(--muted)]";
+    return "bg-[var(--c-accent-soft)] text-[var(--muted)]";
   };
   const scoreColor = (s: number | null) => {
     if (s === null) return "text-[var(--muted)]";
@@ -160,21 +160,21 @@ export default function AdminStudentsPage() {
                   <div className="flex gap-1">
                     <button
                       onClick={() => handleImpersonate(s.id)}
-                      className="text-xs px-2 py-1 border border-[var(--border)] rounded hover:bg-[var(--c-quiet)] transition"
+                      className="text-xs px-2 py-1 border border-[var(--border)] rounded hover:bg-[var(--c-accent-soft)] transition"
                       title="View as student"
                     >
                       👁️
                     </button>
                     <button
                       onClick={() => router.push(`/admin/students/${s.id}`)}
-                      className="text-xs px-2 py-1 border border-[var(--border)] rounded hover:bg-[var(--c-quiet)] transition"
+                      className="text-xs px-2 py-1 border border-[var(--border)] rounded hover:bg-[var(--c-accent-soft)] transition"
                       title="Student detail"
                     >
                       📋
                     </button>
                     <button
                       onClick={() => setEditingId(editingId === s.id ? null : s.id)}
-                      className="text-xs px-2 py-1 border border-[var(--border)] rounded hover:bg-[var(--c-quiet)] transition"
+                      className="text-xs px-2 py-1 border border-[var(--border)] rounded hover:bg-[var(--c-accent-soft)] transition"
                       title="Edit student"
                     >
                       ✏️

@@ -153,7 +153,7 @@ export default function AdminMetricsPage() {
             <div key={s.level} className="flex items-center justify-between py-1">
               <span className="text-sm">L{s.level}</span>
               <div className="flex items-center gap-2">
-                <div className="w-24 h-2 bg-[var(--c-quiet)] rounded-full overflow-hidden">
+                <div className="w-24 h-2 bg-[var(--c-accent-soft)] rounded-full overflow-hidden">
                   <div className="h-full bg-[var(--accent)] rounded-full" style={{ width: `${s.avgScore}%` }} />
                 </div>
                 <span className="text-sm font-semibold w-8 text-right">{s.avgScore}</span>
@@ -200,7 +200,7 @@ function Bar({ label, value, total, color }: { label: string; value: number; tot
         <span>{label}</span>
         <span>{pct}% ({value})</span>
       </div>
-      <div className="h-2 bg-[var(--c-quiet)] rounded-full overflow-hidden">
+      <div className="h-2 bg-[var(--c-accent-soft)] rounded-full overflow-hidden">
         <div className={`h-full ${color} rounded-full`} style={{ width: `${pct}%` }} />
       </div>
     </div>

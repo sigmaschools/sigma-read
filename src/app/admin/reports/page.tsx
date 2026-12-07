@@ -53,7 +53,7 @@ const SKILL_LABELS: Record<string, string> = SHARED_SKILL_LABELS; // one list fo
 
 const SKILL_COLORS: Record<string, string> = {
   shown: "bg-[var(--c-good-soft)] text-[var(--c-good)]", partly: "bg-[var(--c-warn-soft)] text-[var(--c-warn)]",
-  not_shown: "bg-[var(--c-miss-soft)] text-[var(--c-miss)]", not_tested: "bg-[var(--c-quiet)] text-[var(--muted)]",
+  not_shown: "bg-[var(--c-miss-soft)] text-[var(--c-miss)]", not_tested: "bg-[var(--c-accent-soft)] text-[var(--muted)]",
 };
 
 const SELF_LABELS: Record<string, string> = {
@@ -206,7 +206,7 @@ function DetailView({ row, detail }: { row: Row; detail: Detail }) {
             {report.skills && (
               <div className="flex flex-wrap gap-1.5">
                 {Object.entries(report.skills).map(([skill, rating]) => (
-                  <span key={skill} className={`text-xs px-2 py-0.5 rounded-full ${SKILL_COLORS[rating] ?? "bg-[var(--c-quiet)]"}`}>
+                  <span key={skill} className={`text-xs px-2 py-0.5 rounded-full ${SKILL_COLORS[rating] ?? "bg-[var(--c-accent-soft)]"}`}>
                     {SKILL_LABELS[skill] ?? skill}: {rating.replace("_", " ")}
                   </span>
                 ))}
@@ -238,7 +238,7 @@ function DetailView({ row, detail }: { row: Row; detail: Detail }) {
       <div className="space-y-2 max-h-[480px] overflow-y-auto pr-2">
         {(conversation.messages ?? []).map((m, i) => (
           <div key={i} className={`text-sm px-3 py-2 rounded-lg ${
-            m.role === "user" ? "bg-[var(--c-accent-soft)] ml-8" : m.type === "coaching" ? "bg-[var(--c-quiet)] mr-8 italic" : "bg-[var(--surface)] border border-[var(--border)] mr-8"
+            m.role === "user" ? "bg-[var(--c-accent-soft)] ml-8" : m.type === "coaching" ? "bg-[var(--c-accent-soft)] mr-8 italic" : "bg-[var(--surface)] border border-[var(--border)] mr-8"
           }`}>
             {m.content}
           </div>

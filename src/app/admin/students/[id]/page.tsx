@@ -257,7 +257,7 @@ export default function StudentDetailPage() {
               {s.skills && (
                 <div className="flex flex-wrap gap-1.5">
                   {Object.entries(s.skills).map(([skill, rating]) => (
-                    <span key={skill} className={`text-xs px-2 py-0.5 rounded-full ${SKILL_COLORS[rating] ?? "bg-[var(--c-quiet)]"}`}>
+                    <span key={skill} className={`text-xs px-2 py-0.5 rounded-full ${SKILL_COLORS[rating] ?? "bg-[var(--c-accent-soft)]"}`}>
                       {SKILL_LABELS[skill as keyof typeof SKILL_LABELS] ?? skill}: {SKILL_RATING_LABELS[rating] ?? rating}
                     </span>
                   ))}
@@ -323,7 +323,7 @@ export default function StudentDetailPage() {
                     <div className={`max-w-[80%] px-4 py-2.5 rounded-2xl text-[14px] leading-relaxed ${
                       m.role === "user"
                         ? "bg-[var(--accent)] text-[var(--c-accent-ink)] rounded-br-md"
-                        : "bg-[var(--c-quiet)] text-[var(--fg)] rounded-bl-md"
+                        : "bg-[var(--c-accent-soft)] text-[var(--fg)] rounded-bl-md"
                     }`}>
                       {m.content}
                     </div>
@@ -410,7 +410,7 @@ export default function StudentDetailPage() {
                         <span className="text-xs text-[var(--muted)]">Not tested yet</span>
                       ) : (
                         <>
-                          <div className="flex-1 flex h-2 rounded-full overflow-hidden bg-[var(--c-quiet)]" title={`${row.shown} shown, ${row.partly} partly, ${row.notShown} not shown`}>
+                          <div className="flex-1 flex h-2 rounded-full overflow-hidden bg-[var(--c-accent-soft)]" title={`${row.shown} shown, ${row.partly} partly, ${row.notShown} not shown`}>
                             <div className="bg-[var(--c-good-bar)]" style={{ width: `${(row.shown / row.tested) * 100}%` }} />
                             <div className="bg-[var(--c-warn)]" style={{ width: `${(row.partly / row.tested) * 100}%` }} />
                             <div className="bg-[var(--c-miss)]" style={{ width: `${(row.notShown / row.tested) * 100}%` }} />

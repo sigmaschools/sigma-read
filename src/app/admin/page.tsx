@@ -139,7 +139,7 @@ export default function AdminDashboard() {
                 <tr key={run.runDate} className="border-b border-[var(--border)] last:border-0">
                   <td className="px-4 py-3 whitespace-nowrap">{run.runDate}</td>
                   <td className="px-4 py-3">
-                    <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${BATCH_STATUS_COLORS[run.status] ?? "bg-[var(--c-quiet)]"}`}>{run.status}</span>
+                    <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${BATCH_STATUS_COLORS[run.status] ?? "bg-[var(--c-accent-soft)]"}`}>{run.status}</span>
                   </td>
                   <td className="px-4 py-3">{run.attempts}</td>
                   <td className="px-4 py-3 text-xs text-[var(--muted)]">
