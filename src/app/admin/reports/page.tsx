@@ -238,7 +238,7 @@ function DetailView({ row, detail }: { row: Row; detail: Detail }) {
       <div className="space-y-2 max-h-[480px] overflow-y-auto pr-2">
         {(conversation.messages ?? []).map((m, i) => (
           <div key={i} className={`text-sm px-3 py-2 rounded-lg ${
-            m.role === "user" ? "bg-[var(--c-accent-soft)] ml-8" : m.type === "coaching" ? "bg-[var(--c-accent-soft)] mr-8 italic" : "bg-[var(--surface)] border border-[var(--border)] mr-8"
+            m.role === "user" ? "bg-[var(--c-accent-soft)] ml-8" : m.type === "coaching" ? "bg-[var(--c-warn-soft)] mr-8 italic" : "bg-[var(--surface)] border border-[var(--border)] mr-8"
           }`}>
             {m.content}
           </div>

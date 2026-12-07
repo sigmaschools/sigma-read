@@ -22,7 +22,7 @@
   --accent-soft: var(--c-accent-soft);
   --surface: var(--c-surface);
   --surface-hover: var(--c-quiet);
-  --danger: var(--c-miss);
+  --danger: var(--c-danger);
   --success: var(--c-good);
   --warning: var(--c-warn);
   --great: var(--c-sub-social); /* the best answers' points on the discussion bar: the design's amber */
