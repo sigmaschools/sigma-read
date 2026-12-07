@@ -7,6 +7,7 @@ import { ArticleBody } from "@/components/ArticleBody";
 import { chatTurn } from "@/lib/chat-stream";
 import { DiscussionBar } from "@/components/DiscussionBar";
 import { SigmaMark } from "@/components/SigmaMark";
+import { FinishFireworks } from "@/components/FinishFireworks";
 
 interface Message {
   role: "user" | "assistant";
@@ -286,16 +287,25 @@ export default function ConversationPage() {
       {/* The discussion is over: "What you did well" and the self-check, in a window over it (owner, 5 Dec 2026) */}
       {complete && wrapOpen && (
         <div role="dialog" aria-modal="true" aria-label="What you did well" className="fixed inset-0 z-50 bg-[rgba(15,15,20,0.28)] flex items-center justify-center p-3 sm:p-5">
-          <div className="bg-[var(--surface)] rounded-2xl shadow-xl w-full max-w-[560px] max-h-full overflow-y-auto px-3 py-[18px] sm:px-6 sm:py-6 animate-fade-in">
+          <div className="relative bg-[var(--surface)] rounded-2xl shadow-xl w-full max-w-[560px] max-h-full overflow-y-auto px-3 py-[18px] sm:px-6 sm:py-6 animate-fade-in">
+            {/* The article is done: say so first, with a small burst of fireworks (owner, 7 Dec 2026) */}
+            <FinishFireworks />
+            <div className="relative">
+            <div className="flex flex-col items-center text-center pt-2 pb-4">
+              <span aria-hidden="true" className="w-11 h-11 rounded-full bg-[var(--c-good-soft)] text-[var(--c-good)] flex items-center justify-center mb-2.5">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+              </span>
+              <h2 className="text-[22px] font-semibold tracking-[-0.01em]">Article finished!</h2>
+            </div>
             {coachingFeedback && (
-              <div className="bg-[var(--green-soft)] rounded-xl px-4 py-3.5 text-[16px] leading-relaxed space-y-3">
+              <div className="border-t border-[var(--border)] pt-4 text-[16px] leading-relaxed space-y-3">
                 {coachingFeedback.split(/\n\n+/).map((section, i) => {
                   const lines = section.trim().split('\n');
                   const header = lines[0];
                   const body = lines.slice(1).join('\n').trim();
                   return (
                     <div key={i}>
-                      <p className="font-semibold text-sm text-[var(--green-ink)] mb-0.5">{header}</p>
+                      <p className="font-semibold text-[15px] text-[var(--c-good)] mb-0.5">{header}</p>
                       <p>{body}</p>
                     </div>
                   );
@@ -305,19 +315,19 @@ export default function ConversationPage() {
             {!selfAssessment ? (
               <div className="text-center">
                 <p className={`text-[16px] font-semibold mb-3 ${coachingFeedback ? "mt-5" : "mt-1"}`}>How well do you think you understood this article?</p>
-                {/* All four in one row at every size (owner, 5 Dec 2026), all one colour so none looks like the "right" answer */}
+                {/* All four in one row at every size (owner, 5 Dec 2026), each in its own colour so they are easy to tell apart (owner, 7 Dec 2026) */}
                 <div className={`grid grid-cols-4 gap-1.5 sm:gap-2 ${feedbackSecondsLeft != null && feedbackSecondsLeft > 0 ? "opacity-40" : ""}`}>
                   {[
-                    { value: "really_well", label: "Really well" },
-                    { value: "pretty_well", label: "Pretty well" },
-                    { value: "not_sure", label: "Not sure" },
-                    { value: "lost", label: "I was lost" },
+                    { value: "really_well", label: "Really well", bg: "bg-[var(--c-good)]" },
+                    { value: "pretty_well", label: "Pretty well", bg: "bg-[var(--c-focus)]" },
+                    { value: "not_sure", label: "Not sure", bg: "bg-[var(--c-warn)]" },
+                    { value: "lost", label: "I was lost", bg: "bg-[var(--c-miss)]" },
                   ].map((opt) => (
                     <button
                       key={opt.value}
                       onClick={() => handleSelfAssess(opt.value)}
                       disabled={feedbackSecondsLeft != null && feedbackSecondsLeft > 0}
-                      className="min-h-12 px-0.5 sm:px-2 text-[13px] min-[360px]:text-sm sm:text-[15px] font-semibold whitespace-nowrap border border-[var(--border)] rounded-full hover:border-[var(--accent)] transition"
+                      className={`min-h-12 px-0.5 sm:px-2 text-[13px] min-[360px]:text-sm sm:text-[15px] font-semibold whitespace-nowrap text-[var(--c-accent-ink)] rounded-full hover:opacity-90 transition ${opt.bg}`}
                     >
                       {opt.label}
                     </button>
@@ -333,6 +343,7 @@ export default function ConversationPage() {
                 <p className="text-[13px] text-[var(--muted)] mt-1">Taking you back…</p>
               </div>
             )}
+            </div>
           </div>
         </div>
       )}
