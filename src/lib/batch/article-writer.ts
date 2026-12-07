@@ -8,6 +8,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 import { MODELS, requestSettings } from "../models";
 import type { StoryAngle } from "./story-angles";
 import { parseStructure, STRUCTURE_FIELD, structureLine, type TextStructure } from "./text-structure";
+import { keepTargetWordsLine, TARGET_WORDS_FIELD, targetWordsIn, targetWordsLine } from "./target-words";
 
 export const BASE_LEVEL = 4;
 
@@ -38,12 +39,16 @@ export interface BaseArticle {
   sources: string[]; estimatedReadTime: number; category: string;
   /** The structure the writer says it used; null when it named none we know */
   textStructure: TextStructure | null;
+  /** The words to work out from the text (target-words.ts) that are really in the body; empty when none */
+  targetWords: string[];
 }
 
 /** Only messages.create is used, so a usage-tracked client works too */
 type Client = { messages: Pick<Anthropic["messages"], "create"> };
 
 export interface WriterOptions {
+  /** Words a rewrite must keep (target-words.ts) */
+  keepWords?: string[];
   /** Defaults to the article-writing model and its settings in models.ts */
   model?: string;
   /** Extra request fields (thinking, output_config.effort) for a model under test */
@@ -112,7 +117,7 @@ export function rewritePrompt(topic: SourcedTopic, guidance?: string): string {
 Reading level: ${BASE_LEVEL} (Lexile ${guide.lexile}, Grade ${guide.grade})
 Article type: ${topic.type}
 Target length: ${guide.words} words
-${storyBrief(topic)}${structureLine(topic.structure)}
+${storyBrief(topic)}${structureLine(topic.structure)}${targetWordsLine(BASE_LEVEL)}
 SOURCE MATERIAL:
 ${truncatedSource}
 
@@ -139,6 +144,7 @@ Output format:
   "topic": "Topic tag (1-3 words)",
   "body": "The full article text.",
   ${STRUCTURE_FIELD}
+  ${TARGET_WORDS_FIELD}
   "estimated_read_time_minutes": 3
 }
 
@@ -164,6 +170,7 @@ export function parseRewrite(raw: string, topic: SourcedTopic): BaseArticle | nu
       estimatedReadTime: parsed.estimated_read_time_minutes || 3,
       category: topic.type === "interest" ? "interest" : topic.type === "news" ? "news" : "general",
       textStructure: parseStructure(parsed.structure),
+      targetWords: targetWordsIn(parsed.target_words, parsed.body),
     };
   } catch { return null; }
 }
@@ -190,7 +197,7 @@ export function knowledgePrompt(topic: SourcedTopic, guidance?: string): string 
 Reading level: ${BASE_LEVEL} (Lexile ${guide.lexile}, Grade ${guide.grade})
 Article type: ${topic.type}
 Target length: ${guide.words} words
-${storyBrief(topic)}${structureLine(topic.structure)}
+${storyBrief(topic)}${structureLine(topic.structure)}${targetWordsLine(BASE_LEVEL)}
 VOCABULARY RULES: ${guide.vocab}
 ${guidanceLine(guidance)}
 Requirements:
@@ -211,6 +218,7 @@ Output format:
   "topic": "Topic tag (1-3 words)",
   "body": "The full article text.",
   ${STRUCTURE_FIELD}
+  ${TARGET_WORDS_FIELD}
   "estimated_read_time_minutes": 3
 }
 
@@ -227,7 +235,7 @@ export async function writeFromKnowledge(client: Client, topic: SourcedTopic, op
   return parseRewrite(text(response), { ...topic, sourceUrl: null });
 }
 
-export function adaptPrompt(baseTitle: string, baseBody: string, targetLevel: number, guidance?: string): string {
+export function adaptPrompt(baseTitle: string, baseBody: string, targetLevel: number, guidance?: string, keepWords?: string[]): string {
   const guide = levelGuide[targetLevel];
   return `Adapt this article to reading level ${targetLevel} (Lexile ${guide.lexile}, Grade ${guide.grade}, ${guide.words} words). Keep same facts, adjust vocabulary/complexity.
 
@@ -242,7 +250,7 @@ Rules:
 - Keep the same title (or simplify for lower levels)
 - Keep all key facts accurate
 - Keep how the article is organized: the same order of parts and the same linking words (first, because, unlike, the problem was), simplified where needed
-- Adjust sentence length and vocabulary to match target grade
+- Adjust sentence length and vocabulary to match target grade${keepTargetWordsLine(keepWords, targetLevel)}
 - Short paragraphs (2-4 sentences)
 ${ARTICLE_FORMAT}
 - OPENING STYLE: Preserve the base article's opening style. If the original opens with a statistic, scene, historical moment, bold claim, contrast, Q&A, or micro-story — keep that approach. If the original starts with "Imagine", "Picture", "What if", or "Have you ever" — replace it with a surprising fact, scene, or historical moment.
@@ -268,7 +276,7 @@ export async function adaptArticleToLevel(
   const response = await client.messages.create({
     ...request(opts),
     max_tokens: 4000,
-    messages: [{ role: "user", content: adaptPrompt(baseTitle, baseBody, targetLevel, opts?.guidance) }],
+    messages: [{ role: "user", content: adaptPrompt(baseTitle, baseBody, targetLevel, opts?.guidance, opts?.keepWords) }],
   } as Anthropic.MessageCreateParamsNonStreaming);
   return parseAdapt(text(response), baseTitle);
 }
@@ -277,7 +285,7 @@ export async function adaptArticleToLevel(
  * A finished article measured well off its level's target (src/lib/reading-level.ts): the same
  * article again, with only its sentences and word choices changed as the measure advises.
  */
-export function revisePrompt(title: string, body: string, advice: string[], guidance?: string): string {
+export function revisePrompt(title: string, body: string, advice: string[], guidance?: string, keepWords?: string[]): string {
   return `This article for a student came out at the wrong reading level. Rewrite it so it reads at the right one. Change only how it is written, never what it says.
 
 WHAT TO CHANGE:
@@ -291,7 +299,7 @@ ${body}
 Rules:
 - Keep the same story, the same order and the same opening approach.
 - Keep every fact, number, name and date exactly. Add no information and drop none that matters to the story.
-- Keep about the same length.
+- Keep about the same length.${keepWords?.length ? `\n- Keep these words, still undefined, with the clues around them: ${keepWords.map(w => `"${w}"`).join(", ")}.` : ""}
 - To lengthen sentences, join related ones; to shorten them, split them. Keep it natural: it must still read like a good article, not like an exercise.
 - Short paragraphs (2-4 sentences).
 ${ARTICLE_FORMAT}
@@ -307,7 +315,7 @@ export async function reviseArticle(
   const response = await client.messages.create({
     ...request(opts),
     max_tokens: 4000,
-    messages: [{ role: "user", content: revisePrompt(title, body, advice, opts?.guidance) }],
+    messages: [{ role: "user", content: revisePrompt(title, body, advice, opts?.guidance, opts?.keepWords) }],
   } as Anthropic.MessageCreateParamsNonStreaming);
   const parsed = parseAdapt(text(response), title);
   return parsed ? { title: parsed.title, bodyText: parsed.bodyText } : null;
