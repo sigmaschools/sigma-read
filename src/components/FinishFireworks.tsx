@@ -5,13 +5,13 @@ import { useEffect, useRef } from "react";
 // A small burst of fireworks inside the finish card when a discussion ends
 // (owner, 7 Dec 2026: "subtle little fireworks", as the math warm-up shows;
 // the rule is in docs/conversation-design.md, "Finishing an article").
-// Three rockets rise near the card's sides, each pops into a ring of small
-// square sparks that drift down and fade: about two seconds, once, no sound.
-// The bursts sit beside the tick and heading in the middle, and are smaller
-// on a narrow card so they still fit there. Motion runs on the
-// clock, not the frame count, so a 120 Hz iPad shows the same two seconds.
-// Nothing at all for anyone whose device asks for less motion. Clicks pass
-// through.
+// Three rockets rise near the card's sides (on a phone the third shares a
+// side's place), each pops into a ring of small square sparks that drift
+// down and fade: about two seconds, once, no sound. The bursts sit beside the
+// tick and heading in the middle, and are smaller on a narrow card so they
+// still fit there. Motion runs on the clock, not the frame count, so a 120 Hz
+// iPad shows the same two seconds. Nothing at all for anyone whose device
+// asks for less motion. Clicks pass through.
 
 /** The design tokens the sparks are drawn in: the colours of done work and the focus blue. */
 const SPARK_TOKENS = ["--c-good-bar", "--c-focus", "--c-good"];
@@ -27,8 +27,6 @@ export type FireworksWindow = {
   getComputedStyle: (el: HTMLCanvasElement) => { getPropertyValue: (name: string) => string };
   requestAnimationFrame: (cb: (now: number) => void) => number;
   cancelAnimationFrame: (id: number) => void;
-  setTimeout: (cb: () => void, ms: number) => unknown;
-  clearTimeout: (id: unknown) => void;
   performance: { now: () => number };
 };
 
@@ -70,20 +68,17 @@ export function startFireworks(canvas: HTMLCanvasElement, win: FireworksWindow):
   const inner = Math.max(edge, side - reach - pad);
   const third = Math.random() < 0.5 ? inner : w - inner;
   const lanes = [edge, w - edge, third];
-  const timers: unknown[] = [];
-  for (let i = 0; i < shots; i++) {
-    timers.push(
-      win.setTimeout(() => {
-        rockets.push({
-          x: lanes[i] + (Math.random() - 0.5) * 12,
-          y: h * 0.75,
-          vy: -(2.2 + Math.random() * 0.4),
-          burstAt: h * (0.32 + Math.random() * 0.1),
-          color: colors[i % colors.length],
-        });
-      }, i * 260),
-    );
-  }
+  // Rocket i leaves at i * 260 ms, launched from the frame clock itself.
+  let launched = 0;
+  const launch = (i: number) => {
+    rockets.push({
+      x: lanes[i] + (Math.random() - 0.5) * 12,
+      y: h * 0.75,
+      vy: -(2.2 + Math.random() * 0.4),
+      burstAt: h * (0.32 + Math.random() * 0.1),
+      color: colors[i % colors.length],
+    });
+  };
 
   const burst = (r: Rocket) => {
     const count = 20;
@@ -105,11 +100,12 @@ export function startFireworks(canvas: HTMLCanvasElement, win: FireworksWindow):
   const started = win.performance.now();
   let last = started;
   const tick = (now: number) => {
-    // Steps are tuned for 60 frames a second; scale by the real gap, never
-    // backwards, and capped so a stalled tab does not jump the sparks.
-    const f = Math.min(Math.max(0, (now - last) / (1000 / 60)), 3);
-    last = Math.max(last, now);
+    // Steps are tuned for 60 frames a second; scale by the real gap. After a
+    // stall the sparks jump to about where they would be, no further.
+    const f = (now - last) / (1000 / 60);
+    last = now;
     const drag = Math.pow(0.96, f);
+    while (launched < shots && now - started >= launched * 260) launch(launched++);
     ctx.clearRect(0, 0, w, h);
     for (let i = rockets.length - 1; i >= 0; i--) {
       const r = rockets[i];
@@ -138,14 +134,10 @@ export function startFireworks(canvas: HTMLCanvasElement, win: FireworksWindow):
       ctx.fillRect(Math.round(p.x), Math.round(p.y), size, size);
     }
     ctx.globalAlpha = 1;
-    const launching = now - started < shots * 260;
-    if (launching || rockets.length > 0 || sparks.length > 0) frame = win.requestAnimationFrame(tick);
+    if (launched < shots || rockets.length > 0 || sparks.length > 0) frame = win.requestAnimationFrame(tick);
   };
   frame = win.requestAnimationFrame(tick);
-  return () => {
-    win.cancelAnimationFrame(frame);
-    timers.forEach((t) => win.clearTimeout(t));
-  };
+  return () => win.cancelAnimationFrame(frame);
 }
 
 export function FinishFireworks() {

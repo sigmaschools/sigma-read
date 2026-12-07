@@ -19,16 +19,29 @@ const defined: Record<string, string> = { "--c-good-bar": " #22c55e", "--c-focus
 assert.deepEqual(sparkColors((n) => defined[n] ?? ""), ["#22c55e", "#2563eb"]);
 console.log("✅ fireworks skip undefined colours");
 
-// A fake browser on one clock: frames come every 1000/hz ms, launch timers fire
-// when due, and every drawn square is mapped through the canvas transform into
+const realRandom = Math.random;
+
+// Every run draws from the same seeded random numbers, so two runs differ only
+// in what the test changes.
+function seeded(seed: number) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// A fake browser on one clock: frames come every 1000/hz ms (with an optional
+// stall), and every drawn square is mapped through the canvas transform into
 // device pixels, so a missing pixel-density scale shows up as misplaced sparks.
-type Opts = { reduceMotion?: boolean; width?: number; height?: number; hz?: number; firstFrameEarlyMs?: number; timersFirst?: boolean; colors?: boolean };
+type Opts = { reduceMotion?: boolean; width?: number; height?: number; hz?: number; stallAtMs?: number; colors?: boolean; seed?: number };
 function fakeBrowser(o: Opts = {}) {
-  const { reduceMotion = false, width = 560, height = 160, hz = 60, firstFrameEarlyMs = 0, timersFirst = false, colors = true } = o;
-  const seen = { getContext: 0, frames: 0, cancelled: [] as number[], timersCleared: 0, rects: [] as { x: number; y: number }[], end: 0 };
+  const { reduceMotion = false, width = 560, height = 160, hz = 60, stallAtMs, colors = true, seed = 1 } = o;
+  Math.random = seeded(seed);
+  const seen = { getContext: 0, frames: 0, cancelled: [] as number[], rects: [] as { x: number; y: number }[], end: 0 };
   let clock = 0;
   let pending: ((now: number) => void) | null = null;
-  const timers: { at: number; cb: () => void; done: boolean }[] = [];
   let t = { a: 1, d: 1, e: 0, f: 0 };
   const ctx = {
     setTransform(a: number, _b: number, _c: number, d: number, e: number, f: number) {
@@ -64,44 +77,30 @@ function fakeBrowser(o: Opts = {}) {
     cancelAnimationFrame: (id) => {
       seen.cancelled.push(id);
     },
-    setTimeout: (cb, ms) => {
-      timers.push({ at: clock + ms, cb, done: false });
-      return timers.length;
-    },
-    clearTimeout: () => {
-      seen.timersCleared++;
-    },
     performance: { now: () => clock },
   };
-  const fireDue = () => {
-    for (const tm of timers) {
-      if (!tm.done && tm.at <= clock) {
-        tm.done = true;
-        tm.cb();
-      }
-    }
-  };
-  const runToEnd = () => {
+  // Run frames until the animation stops asking, or until `untilMs`.
+  const run = (untilMs = Infinity) => {
     const step = 1000 / hz;
-    let first = true;
+    let stalled = false;
     let guard = 0;
-    while (pending && guard++ < 5000) {
+    while (pending && clock < untilMs && guard++ < 5000) {
       clock += step;
-      // Unless asked otherwise, the frame runs before any timer due at the same
-      // moment, as a browser may paint before even a zero-delay timer fires.
-      if (timersFirst) fireDue();
+      if (stallAtMs !== undefined && !stalled && clock >= stallAtMs) {
+        stalled = true;
+        clock += 400;
+      }
       const cb = pending;
       pending = null;
-      // A browser may stamp the first frame a little before the start time.
-      cb(first ? clock - step - firstFrameEarlyMs : clock);
-      first = false;
-      fireDue();
+      cb(clock);
     }
     seen.end = clock;
     return guard;
   };
-  return { canvas, win, seen, runToEnd };
+  return { canvas, win, seen, run };
 }
+
+const spread = (rects: { x: number }[]) => Math.max(...rects.map((r) => r.x)) - Math.min(...rects.map((r) => r.x));
 
 // Nothing moves, and nothing is drawn, for a student whose device asks for less motion.
 {
@@ -123,60 +122,56 @@ console.log("✅ fireworks skip a card with no size or no colours");
 
 // They play once, end on their own in about two seconds whatever the screen's
 // frame rate, and every spark lands inside the canvas in device pixels.
-const durations: number[] = [];
+const runs: { end: number; spread: number }[] = [];
 for (const hz of [60, 120]) {
   const b = fakeBrowser({ hz });
   startFireworks(b.canvas, b.win);
   assert.equal(b.seen.getContext, 1);
   assert.equal(b.canvas.width, 1120, "the canvas is sized at the screen's pixel density");
-  assert.ok(b.runToEnd() < 5000, "the animation stops by itself");
+  assert.ok(b.run() < 5000, "the animation stops by itself");
   assert.ok(b.seen.end > 1700 && b.seen.end < 2600, `${hz} Hz: lasts about two seconds (${Math.round(b.seen.end)} ms)`);
-  durations.push(b.seen.end);
   assert.ok(b.seen.rects.length > 200, "sparks were drawn");
   const right = Math.max(...b.seen.rects.map((r) => r.x));
   assert.ok(right > 1120 * 0.75, "sparks reach the right side of the canvas, not only its top-left quarter");
   for (const r of b.seen.rects) {
     assert.ok(r.x >= 0 && r.x <= 1120 && r.y >= 0 && r.y <= 320, `spark inside the canvas (${r.x}, ${r.y})`);
   }
+  runs.push({ end: b.seen.end, spread: spread(b.seen.rects) });
 }
-assert.ok(Math.abs(durations[0] - durations[1]) < 150, `60 Hz and 120 Hz run about as long (${durations.map(Math.round)})`);
+// Same random numbers, so the two runs differ only by frame rate.
+assert.ok(Math.abs(runs[0].end - runs[1].end) < 60, `60 Hz and 120 Hz run as long (${runs.map((r) => Math.round(r.end))})`);
+assert.ok(Math.abs(runs[0].spread - runs[1].spread) < 12, `60 Hz and 120 Hz bursts are the same size (${runs.map((r) => Math.round(r.spread))})`);
 console.log("✅ fireworks play once, at any frame rate, inside the canvas");
 
-// A first frame stamped before the start never runs the animation backwards.
-{
-  const b = fakeBrowser({ firstFrameEarlyMs: 30, timersFirst: true });
-  startFireworks(b.canvas, b.win);
-  b.runToEnd();
-  // Rockets start three quarters down (120 px, 240 device px) and only rise until they burst.
-  const firstRocket = b.seen.rects[1];
-  assert.ok(firstRocket.y <= (120 + 6) * 2, `the first rocket did not move down (${firstRocket.y})`);
-}
-console.log("✅ fireworks survive an early first frame");
-
-// Stopping early (the card closes mid-burst) cancels the next frame and every launch timer.
+// Closing the card mid-burst cancels the frame that was coming, and nothing more is drawn.
 {
   const b = fakeBrowser();
   const stop = startFireworks(b.canvas, b.win);
+  b.run(900);
+  const framesSoFar = b.seen.frames;
   stop();
-  assert.deepEqual(b.seen.cancelled, [1]);
-  assert.equal(b.seen.timersCleared, 3);
+  assert.deepEqual(b.seen.cancelled, [framesSoFar], "the latest frame is the one cancelled");
 }
 console.log("✅ fireworks stop when the card goes away");
 
 // At every card width from a small phone to the iPad, no spark crosses the
-// heading ("Article finished!" is 165 px wide in the middle).
+// heading ("Article finished!" is 165 px wide in the middle), even when the
+// device stalls for 400 ms just after a burst.
 for (let width = 296; width <= 560; width += 8) {
-  for (let run = 0; run < 20; run++) {
-    const b = fakeBrowser({ width });
-    startFireworks(b.canvas, b.win);
-    b.runToEnd();
-    const left = (width / 2 - 83) * 2;
-    const right = (width / 2 + 83) * 2;
-    const crossing = b.seen.rects.filter((r) => r.x > left && r.x < right);
-    assert.equal(crossing.length, 0, `no spark crosses the heading on a ${width} px card`);
+  for (let seed = 1; seed <= 12; seed++) {
+    for (const stallAtMs of [undefined, 450, 700, 950]) {
+      const b = fakeBrowser({ width, seed, stallAtMs });
+      startFireworks(b.canvas, b.win);
+      b.run();
+      const left = (width / 2 - 83) * 2;
+      const right = (width / 2 + 83) * 2;
+      const crossing = b.seen.rects.filter((r) => r.x > left && r.x < right);
+      assert.equal(crossing.length, 0, `no spark crosses the heading on a ${width} px card (seed ${seed}, stall ${stallAtMs})`);
+    }
   }
 }
 console.log("✅ fireworks keep clear of the heading at every card width");
+Math.random = realRandom;
 
 // The finish card: colour-coded rating buttons and plain feedback text under a green heading (owner, 7 Dec 2026).
 const page = readFileSync(join(__dirname, "..", "app", "student", "conversation", "[id]", "page.tsx"), "utf8");
