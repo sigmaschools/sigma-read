@@ -230,7 +230,7 @@ export default function AdminContentPage() {
               <button
                 onClick={confirmFlag}
                 className={`flex-1 px-4 py-2 text-sm rounded-lg text-[var(--c-accent-ink)] transition ${
-                  flagConfirm.flagged ? "bg-[var(--c-good)] hover:opacity-90" : "bg-[var(--c-miss)] hover:opacity-90"
+                  flagConfirm.flagged ? "bg-[var(--c-good)] hover:opacity-90" : "bg-[var(--c-danger)] hover:opacity-90"
                 }`}
               >
                 {flagConfirm.flagged ? "Unblock" : "Block"}
