@@ -284,9 +284,9 @@ export default function ConversationPage() {
         </div>
       </div>
 
-      {/* The discussion is over: "What you did well" and the self-check, in a window over it (owner, 5 Dec 2026) */}
+      {/* The discussion is over: "Article finished!", what they did well and the self-check, in a window over it (owner, 5 Dec 2026) */}
       {complete && wrapOpen && (
-        <div role="dialog" aria-modal="true" aria-label="What you did well" className="fixed inset-0 z-50 bg-[rgba(15,15,20,0.28)] flex items-center justify-center p-3 sm:p-5">
+        <div role="dialog" aria-modal="true" aria-labelledby="finish-title" className="fixed inset-0 z-50 bg-[rgba(15,15,20,0.28)] flex items-center justify-center p-3 sm:p-5">
           <div className="relative bg-[var(--surface)] rounded-2xl shadow-xl w-full max-w-[560px] max-h-full overflow-y-auto px-3 py-[18px] sm:px-6 sm:py-6 animate-fade-in">
             {/* The article is done: say so first, with a small burst of fireworks (owner, 7 Dec 2026) */}
             <FinishFireworks />
@@ -295,7 +295,7 @@ export default function ConversationPage() {
               <span aria-hidden="true" className="w-11 h-11 rounded-full bg-[var(--c-good-soft)] text-[var(--c-good)] flex items-center justify-center mb-2.5">
                 <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
               </span>
-              <h2 className="text-[22px] font-semibold tracking-[-0.01em]">Article finished!</h2>
+              <h2 id="finish-title" className="text-[22px] font-semibold tracking-[-0.01em]">Article finished!</h2>
             </div>
             {coachingFeedback && (
               <div className="border-t border-[var(--border)] pt-4 text-[16px] leading-relaxed space-y-3">
@@ -327,7 +327,7 @@ export default function ConversationPage() {
                       key={opt.value}
                       onClick={() => handleSelfAssess(opt.value)}
                       disabled={feedbackSecondsLeft != null && feedbackSecondsLeft > 0}
-                      className={`min-h-12 px-0.5 sm:px-2 text-[13px] min-[360px]:text-sm sm:text-[15px] font-semibold whitespace-nowrap text-[var(--c-accent-ink)] rounded-full hover:opacity-90 transition ${opt.bg}`}
+                      className={`min-h-12 px-0.5 sm:px-2 text-[13px] min-[360px]:text-sm sm:text-[15px] font-semibold whitespace-nowrap text-[var(--c-accent-ink)] rounded-full hover:brightness-90 transition ${opt.bg}`}
                     >
                       {opt.label}
                     </button>

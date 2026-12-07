@@ -39,8 +39,6 @@
   --quiet-ink: var(--c-quiet-ink);
   --done-bg: var(--c-page);
   --green: var(--c-good-bar);
-  --green-soft: var(--c-good-soft);
-  --green-ink: var(--c-good);
   min-height: 100vh;
   background: var(--bg);
   color: var(--fg);

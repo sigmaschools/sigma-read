@@ -124,6 +124,10 @@ The last 5 articles the student has read are included in the conversation prompt
 
 ---
 
+## Finishing an article
+
+When the discussion ends, a card opens over it. It says the article is done ("Article finished!" under a green tick) and gives the student a sense of having accomplished something: three small fireworks pop beside the heading once, for about two seconds, with no sound, and none at all when the device asks for less motion (owner, 7 Dec 2026). Below that come "What you did well", as plain text under a green heading, and the self-assessment.
+
 ## Self-Assessment
 
 After the conversation, the student is asked: "How well do you think you understood this article?"
