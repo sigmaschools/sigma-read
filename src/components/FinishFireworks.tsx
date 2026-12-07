@@ -100,16 +100,18 @@ export function startFireworks(canvas: HTMLCanvasElement, win: FireworksWindow):
   const started = win.performance.now();
   let last = started;
   const tick = (now: number) => {
-    // Steps are tuned for 60 frames a second; scale by the real gap. After a
-    // stall the sparks jump to about where they would be, no further.
+    // Steps are tuned for 60 frames a second; scale by the real gap. Motion
+    // takes at most three frames' worth in one step, so a stalled device never
+    // throws a spark past its reach, while fading keeps real time.
     const f = (now - last) / (1000 / 60);
+    const m = Math.min(f, 3);
     last = now;
-    const drag = Math.pow(0.96, f);
+    const drag = Math.pow(0.96, m);
     while (launched < shots && now - started >= launched * 260) launch(launched++);
     ctx.clearRect(0, 0, w, h);
     for (let i = rockets.length - 1; i >= 0; i--) {
       const r = rockets[i];
-      r.y += r.vy * f;
+      r.y += r.vy * m;
       ctx.globalAlpha = 0.7;
       ctx.fillStyle = r.color;
       ctx.fillRect(r.x - size / 2, r.y, size, size * 2);
@@ -120,10 +122,10 @@ export function startFireworks(canvas: HTMLCanvasElement, win: FireworksWindow):
     }
     for (let i = sparks.length - 1; i >= 0; i--) {
       const p = sparks[i];
-      p.x += p.vx * f;
-      p.y += p.vy * f;
+      p.x += p.vx * m;
+      p.y += p.vy * m;
       p.vx *= drag;
-      p.vy = p.vy * drag + 0.035 * f;
+      p.vy = p.vy * drag + 0.035 * m;
       p.life -= 0.016 * f;
       if (p.life <= 0) {
         sparks.splice(i, 1);

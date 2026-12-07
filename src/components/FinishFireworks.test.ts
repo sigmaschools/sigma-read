@@ -35,9 +35,9 @@ function seeded(seed: number) {
 // A fake browser on one clock: frames come every 1000/hz ms (with an optional
 // stall), and every drawn square is mapped through the canvas transform into
 // device pixels, so a missing pixel-density scale shows up as misplaced sparks.
-type Opts = { reduceMotion?: boolean; width?: number; height?: number; hz?: number; stallAtMs?: number; colors?: boolean; seed?: number };
+type Opts = { reduceMotion?: boolean; width?: number; height?: number; hz?: number; stallAtMs?: number; stallMs?: number; colors?: boolean; seed?: number };
 function fakeBrowser(o: Opts = {}) {
-  const { reduceMotion = false, width = 560, height = 160, hz = 60, stallAtMs, colors = true, seed = 1 } = o;
+  const { reduceMotion = false, width = 560, height = 160, hz = 60, stallAtMs, stallMs = 400, colors = true, seed = 1 } = o;
   Math.random = seeded(seed);
   const seen = { getContext: 0, frames: 0, cancelled: [] as number[], rects: [] as { x: number; y: number }[], end: 0 };
   let clock = 0;
@@ -88,7 +88,7 @@ function fakeBrowser(o: Opts = {}) {
       clock += step;
       if (stallAtMs !== undefined && !stalled && clock >= stallAtMs) {
         stalled = true;
-        clock += 400;
+        clock += stallMs;
       }
       const cb = pending;
       pending = null;
@@ -156,17 +156,17 @@ console.log("✅ fireworks stop when the card goes away");
 
 // At every card width from a small phone to the iPad, no spark crosses the
 // heading ("Article finished!" is 165 px wide in the middle), even when the
-// device stalls for 400 ms just after a burst.
+// device stalls for up to 1.5 s just after a burst.
 for (let width = 296; width <= 560; width += 8) {
   for (let seed = 1; seed <= 12; seed++) {
-    for (const stallAtMs of [undefined, 450, 700, 950]) {
-      const b = fakeBrowser({ width, seed, stallAtMs });
+    for (const [stallAtMs, stallMs] of [[undefined, 0], [450, 400], [700, 800], [950, 1500]]) {
+      const b = fakeBrowser({ width, seed, stallAtMs, stallMs });
       startFireworks(b.canvas, b.win);
       b.run();
       const left = (width / 2 - 83) * 2;
       const right = (width / 2 + 83) * 2;
       const crossing = b.seen.rects.filter((r) => r.x > left && r.x < right);
-      assert.equal(crossing.length, 0, `no spark crosses the heading on a ${width} px card (seed ${seed}, stall ${stallAtMs})`);
+      assert.equal(crossing.length, 0, `no spark crosses the heading on a ${width} px card (seed ${seed}, stall ${stallMs} ms at ${stallAtMs})`);
     }
   }
 }
