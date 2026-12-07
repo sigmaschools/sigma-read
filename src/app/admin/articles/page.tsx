@@ -336,7 +336,7 @@ export default function AdminArticlesPage() {
                   <div className="flex items-center gap-3 pr-5 shrink-0">
                     <span
                       className="text-[10px] font-medium px-1.5 py-0.5 rounded"
-                      style={{ backgroundColor: `color-mix(in srgb, ${catColor(row.category)} 12%, transparent)`, color: catColor(row.category) }}
+                      style={{ backgroundColor: `color-mix(in srgb, ${catColor(row.category)} 12%, transparent)`, color: "var(--fg)" }}
                     >
                       {catLabel(row.category)}
                     </span>

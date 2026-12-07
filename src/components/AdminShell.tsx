@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useEffect, useLayoutEffect } from "react";
+import { useState, useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
-import { applyAdminTheme, CHOICES, clearAdminTheme, readChoice, STORAGE_KEY, type ThemeChoice } from "@/lib/admin-theme";
+import { applyAdminTheme, CHOICES, readChoice, STORAGE_KEY, type ThemeChoice } from "@/lib/admin-theme";
 
 const choiceLabels: Record<ThemeChoice, string> = { auto: "Auto", light: "Light", dark: "Dark" };
 
@@ -22,15 +22,11 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   const pathname = usePathname();
   const [theme, setTheme] = useState<ThemeChoice>("auto");
 
-  // The script in the root layout set this already on a full load; this sets it after a move from
-  // another page, and leaving the admin pages takes it off, both before the next paint
-  useLayoutEffect(() => {
+  // The switch shows the choice kept on this device; AdminTheme (admin/layout.tsx) applies it
+  useEffect(() => {
     let stored: string | null = null;
     try { stored = localStorage.getItem(STORAGE_KEY); } catch {}
-    const choice = readChoice(stored);
-    setTheme(choice);
-    applyAdminTheme(document.documentElement, choice);
-    return () => clearAdminTheme(document.documentElement);
+    setTheme(readChoice(stored));
   }, []);
 
   function chooseTheme(choice: ThemeChoice) {

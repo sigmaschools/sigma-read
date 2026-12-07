@@ -33,10 +33,10 @@ export function clearAdminTheme(root: HTMLElement) {
 /**
  * Runs in the root layout's <head>, before anything paints: an admin page gets its theme (so a
  * dark device never flashes a white admin page), any other page gets neither attribute.
- * Moves between pages inside the app are handled by AdminShell and StudentTheme.
+ * Moves between pages inside the app are handled by AdminTheme and StudentTheme.
  */
 export const INLINE_SCRIPT =
-  `try{var r=document.documentElement;if(location.pathname.indexOf("/admin")===0){` +
+  `try{var r=document.documentElement,p=location.pathname;if(p==="/admin"||p.indexOf("/admin/")===0){` +
   `var t=localStorage.getItem(${JSON.stringify(STORAGE_KEY)});r.setAttribute("data-adaptive-theme","");` +
   `if(t==="light"||t==="dark")r.setAttribute("data-theme",t);else r.removeAttribute("data-theme")}` +
   `else{r.removeAttribute("data-adaptive-theme");r.removeAttribute("data-theme")}}catch(e){}`;

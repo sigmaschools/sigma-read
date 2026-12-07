@@ -328,7 +328,7 @@ export default function AdminContentPage() {
                           <span
                             key={cat}
                             className="text-[10px] font-medium px-1.5 py-0.5 rounded"
-                            style={{ backgroundColor: `color-mix(in srgb, ${catColor(cat)} 12%, transparent)`, color: catColor(cat) }}
+                            style={{ backgroundColor: `color-mix(in srgb, ${catColor(cat)} 12%, transparent)`, color: "var(--fg)" }}
                           >
                             {catLabel(cat)} {cnt}
                           </span>

@@ -45,10 +45,15 @@ function fakeRoot() {
     applyAdminTheme(want, readChoice(stored));
     assert.deepEqual([...r.attrs.entries()].sort(), [...want.attrs.entries()].sort(), `admin, stored ${stored}`);
 
-    const s = fakeRoot();
-    applyAdminTheme(s, "dark");
-    run("/student", stored, s);
-    assert.equal(s.attrs.size, 0, `a student page carries neither attribute, stored ${stored}`);
+    for (const path of ["/student", "/administrator", "/admin-old", "/"]) {
+      const s = fakeRoot();
+      applyAdminTheme(s, "dark");
+      run(path, stored, s);
+      assert.equal(s.attrs.size, 0, `${path} carries neither attribute, stored ${stored}`);
+    }
+    const bare = fakeRoot();
+    run("/admin", stored, bare);
+    assert.ok(bare.attrs.has("data-adaptive-theme"), "/admin itself is an admin page");
   }
 }
 
@@ -63,8 +68,10 @@ function fakeRoot() {
   assert.match(layout, /<StudentTheme \/>/, "the student layout renders the guard");
   const guard = readFileSync(new URL("../components/StudentTheme.tsx", import.meta.url), "utf8");
   assert.match(guard, /useLayoutEffect\(\(\) => clearAdminTheme\(document\.documentElement\)/, "the guard clears before paint");
-  const shell = readFileSync(new URL("../components/AdminShell.tsx", import.meta.url), "utf8");
-  assert.match(shell, /useLayoutEffect\(\(\) => \{[\s\S]*?return \(\) => clearAdminTheme/, "leaving the admin pages clears before paint");
+  const adminTheme = readFileSync(new URL("../components/AdminTheme.tsx", import.meta.url), "utf8");
+  assert.match(adminTheme, /useLayoutEffect\(\(\) => \{[\s\S]*?return \(\) => clearAdminTheme/, "leaving the admin pages clears before paint");
+  const adminLayout = readFileSync(new URL("../app/admin/layout.tsx", import.meta.url), "utf8");
+  assert.ok(adminLayout.indexOf("<AdminTheme />") >= 0 && adminLayout.indexOf("<AdminTheme />") < adminLayout.indexOf("<CompassGate"), "the admin theme sits outside the sign-in gate");
 
   const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
   assert.doesNotMatch(css, /--[a-z-]+:\s*#/, "no page colour is a raw hex: each reads a token");
