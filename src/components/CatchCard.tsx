@@ -80,6 +80,10 @@ export function CatchCard({ articleId, statements, answered, onAnswered, onConti
               {answered && isFake && (
                 <span className="block mt-1 text-[13px] font-semibold text-[var(--c-good)]">This is the one I made up.</span>
               )}
+              {/* Said in words too, so the wrong pick is not marked by colour alone */}
+              {answered && isPicked && !isFake && (
+                <span className="block mt-1 text-[13px] font-semibold text-[var(--c-miss)]">You picked this one. It is true.</span>
+              )}
             </button>
           );
         })}
