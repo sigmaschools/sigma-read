@@ -66,6 +66,9 @@ export const CATCH_BLIND_PICK_SCHEMA = {
 /** A blind check's answer when nothing gives the made-up statement away: no position, so never a hit */
 export const COULD_ONLY_GUESS = -1;
 
+/** A check's answer when the model replied with something that is not a statement (a refusal, a cut-off reply) */
+export const NO_USABLE_ANSWER = -2;
+
 /** What checksProblem says when a check got no answer (an outage): not the draft's fault */
 export const CHECK_NOT_RUN = "the check could not be run.";
 
@@ -185,6 +188,7 @@ export function reordered(item: CatchItem, shift: 1 | 2): { statements: string[]
  */
 export function checksProblem(sighted: { pick: number | null; fake: number }[], blind: { pick: number | null; fake: number }[]): string | null {
   if (sighted.length === 0 || sighted.some(t => t.pick === null) || blind.some(t => t.pick === null)) return CHECK_NOT_RUN;
+  if ([...sighted, ...blind].some(t => t.pick === NO_USABLE_ANSWER)) return "a check could not be answered for these statements.";
   if (sighted.some(t => t.pick !== t.fake)) return "a careful reader of the article could not tell which statement was made up, so it was unclear or one of the true ones was not true to the article.";
   if (blind.length > 0 && blind.every(t => t.pick === t.fake)) return "the made-up statement could be spotted without reading the article, from common sense or from how it was worded.";
   return null;

@@ -5,7 +5,7 @@
  */
 import assert from "node:assert";
 import {
-  CATCH_VERSION, CHECK_NOT_RUN, COULD_ONLY_GUESS, catchFromDraft, catchPickPrompt, catchSummary, catchWritePrompt, checksProblem, draftProblem,
+  CATCH_VERSION, CHECK_NOT_RUN, COULD_ONLY_GUESS, NO_USABLE_ANSWER, catchFromDraft, catchPickPrompt, catchSummary, catchWritePrompt, checksProblem, draftProblem,
   fakePosition, isCatchItem, pickedIndex, reordered, type CatchDraft,
 } from "./catch";
 import { writeCatch } from "./catch-writer";
@@ -64,6 +64,7 @@ const draft: CatchDraft = {
   assert.match(checksProblem([], [])!, /could not be run/);
   assert.strictEqual(checksProblem(found, [{ pick: COULD_ONLY_GUESS, fake: 1 }, { pick: COULD_ONLY_GUESS, fake: 2 }]), null, "nothing gives it away without the article");
   assert.strictEqual(checksProblem(found, [{ pick: null, fake: 1 }, { pick: 2, fake: 2 }]), CHECK_NOT_RUN, "a blind check that got no answer has not been run");
+  assert.match(checksProblem(found, [{ pick: NO_USABLE_ANSWER, fake: 1 }, { pick: 0, fake: 2 }])!, /could not be answered/, "a reply that names no statement rejects the draft");
   console.log("✅ a catch is used only when readers find the made-up one and non-readers do not");
 }
 
@@ -160,9 +161,11 @@ async function main() {
   {
     const client = { messages: { create: async () => { throw new Error("overloaded"); } } } as never;
     assert.deepStrictEqual(await writeCatch({ write: client, check: client }, "Title", "Body"), { item: null, unavailable: true });
-    const { clients, calls } = fakeClients([draft, draft], () => 0, other);
-    assert.deepStrictEqual(await writeCatch(clients, "Title", "Body"), { item: null, unavailable: true }, "a check that gave no answer is an outage, not a bad draft");
+    const { clients, calls } = fakeClients([draft, draft], p => p, other);
+    assert.deepStrictEqual(await writeCatch({ write: clients.write, check: client }, "Title", "Body"), { item: null, unavailable: true }, "a check that could not be reached is an outage, not a bad draft");
     assert.strictEqual(calls.write, 1, "and no more drafts are spent on it");
+    const refusing = fakeClients([draft, draft, draft, draft], () => 0, other);
+    assert.deepStrictEqual(await writeCatch(refusing.clients, "Title", "Body"), { item: null, unavailable: false }, "a check that answers with no statement rejects the draft, and the round counts");
     console.log("✅ a model outage means no catch, never an error, and is not counted as a failed round");
   }
   console.log("\n🎉 All catch tests passed!");

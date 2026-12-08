@@ -14,7 +14,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 import { forJob } from "./models";
 import { parseJsonResponse } from "./claude-json";
 import {
-  CATCH_BLIND_PICK_SCHEMA, CATCH_DRAFT_SCHEMA, CATCH_PICK_SCHEMA, CHECK_NOT_RUN, COULD_ONLY_GUESS, catchFromDraft, catchPickPrompt, catchWritePrompt, checksProblem,
+  CATCH_BLIND_PICK_SCHEMA, CATCH_DRAFT_SCHEMA, CATCH_PICK_SCHEMA, CHECK_NOT_RUN, COULD_ONLY_GUESS, NO_USABLE_ANSWER, catchFromDraft, catchPickPrompt, catchWritePrompt, checksProblem,
   draftProblem, fakePosition, reordered, type CatchDraft, type CatchItem,
 } from "./catch";
 
@@ -34,7 +34,9 @@ async function pick(client: Client, statements: string[], article?: { title: str
     }) as Anthropic.MessageCreateParamsNonStreaming, REQUEST_OPTIONS);
     const n = parseJsonResponse<{ pick: number }>(response as Anthropic.Message)?.pick;
     if (n === 0 && !article) return COULD_ONLY_GUESS;
-    return n === 1 || n === 2 || n === 3 ? n - 1 : null;
+    // The model answered, but not with a statement (a refusal, a cut-off reply): that is about
+    // these statements, not an outage, so the draft is rejected and the round counts
+    return n === 1 || n === 2 || n === 3 ? n - 1 : NO_USABLE_ANSWER;
   } catch (e) {
     console.error("Catch check failed:", e instanceof Error ? e.message : e);
     return null;
