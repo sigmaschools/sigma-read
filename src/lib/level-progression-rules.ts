@@ -17,6 +17,16 @@ export interface LevelEvalResult {
   alertMessage?: string;
 }
 
+/**
+ * Whether a discussion score may move a student to easier articles. Off since December 2026:
+ * the score rates how well a student talks about an article, not how well they read it, and it
+ * does not fall as articles get harder. A real student was moved down a level on scores from
+ * discussions cut off at the message limit. Until levels move on better evidence, a low score
+ * starts no move-down trial, ends one already under way, and moves no one down during
+ * placement. Moving up is unchanged, and an admin can still set any level by hand.
+ */
+export const SCORES_MOVE_DOWN = false;
+
 export const DEFAULT_MIX: FeedMix = { probeDirection: null, probePhase: 0, probeStartDate: null, probeScores: [] };
 
 /**
@@ -182,7 +192,7 @@ export function placementMove(
   const latest = scores[scores.length - 1];
   if (latest.articleLevel !== level) return null;
   if (latest.score >= placementUpScore(level) && level < 6) return level + 1;
-  if (latest.score < PLACEMENT_DOWN_BELOW && level > 1) return level - 1;
+  if (SCORES_MOVE_DOWN && latest.score < PLACEMENT_DOWN_BELOW && level > 1) return level - 1;
   return null;
 }
 
@@ -191,6 +201,7 @@ export function placementMove(
 /** The level a probe tests, or null when the student isn't probing */
 export function probeLevelOf(level: number, mix: FeedMix | null | undefined): number | null {
   if (!mix?.probeDirection) return null;
+  if (mix.probeDirection === "down" && !SCORES_MOVE_DOWN) return null;
   const probe = mix.probeDirection === "up" ? level + 1 : level - 1;
   return probe >= 1 && probe <= 6 ? probe : null;
 }
@@ -202,6 +213,7 @@ export function probeLevelOf(level: number, mix: FeedMix | null | undefined): nu
  */
 export function probeServeCount(n: number, mix: FeedMix | null | undefined): number {
   if (n <= 0 || !mix?.probeDirection) return 0;
+  if (mix.probeDirection === "down" && !SCORES_MOVE_DOWN) return 0;
   const share = mix.probePhase === 2 ? 2 / 3 : mix.probePhase === 1 ? 1 / 3 : 0;
   if (share === 0) return 0;
   return Math.min(n, Math.max(1, Math.round(n * share)));

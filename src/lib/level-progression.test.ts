@@ -6,6 +6,7 @@ import {
   evaluateUpwardProbe,
   evaluateDownwardProbe,
   placementMove,
+  SCORES_MOVE_DOWN,
   probeLevelOf,
   probeServeCount,
   probeSlotOrder,
@@ -136,7 +137,7 @@ import type { FeedMix } from "./level-progression-rules";
   assert.strictEqual(placementMove(at(3, 92), 3, 0), 4, "one excelling report at L3+ moves up");
   assert.strictEqual(placementMove(at(2, 86), 2, 0), 3, "L1-L2 bar is 85");
   assert.strictEqual(placementMove(at(3, 86), 3, 0), null, "86 is below the L3+ bar");
-  assert.strictEqual(placementMove(at(3, 45), 3, 0), 2, "a frustration report moves down");
+  assert.strictEqual(placementMove(at(3, 45), 3, 0), null, "a low score moves no one down (SCORES_MOVE_DOWN is off)");
   assert.strictEqual(placementMove(at(3, 70), 3, 0), null, "instructional zone holds");
   assert.strictEqual(placementMove(at(3, 95), 4, 1), null, "a score from before the move doesn't count");
   assert.strictEqual(placementMove([...at(3, 95), ...at(4, 93)], 4, 1), 5, "second move from a report at the new level");
@@ -165,7 +166,9 @@ import type { FeedMix } from "./level-progression-rules";
   const up = (phase: number): FeedMix => ({ probeDirection: "up", probePhase: phase, probeStartDate: null, probeScores: [] });
   const down: FeedMix = { probeDirection: "down", probePhase: 1, probeStartDate: null, probeScores: [] };
   assert.strictEqual(probeLevelOf(3, up(1)), 4);
-  assert.strictEqual(probeLevelOf(3, down), 2);
+  assert.strictEqual(SCORES_MOVE_DOWN, false, "scores move no one down");
+  assert.strictEqual(probeLevelOf(3, down), null, "a move-down trial left over serves no easier articles");
+  assert.strictEqual(probeServeCount(3, down), 0);
   assert.strictEqual(probeLevelOf(3, DEFAULT_MIX), null);
   assert.strictEqual(probeLevelOf(3, null), null);
   assert.strictEqual(probeLevelOf(6, up(1)), null, "no level above 6");
