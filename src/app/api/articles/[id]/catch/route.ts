@@ -36,13 +36,14 @@ async function load(articleId: number, studentId: number, write: boolean) {
   if (isCatchItem(cache.catchItem)) return { article, cache, item: cache.catchItem };
   if (!write || cache.catchAttempts >= CATCH_ROUNDS) return { article, cache, item: null };
 
-  const written = await writeCatch(
+  const { item: written, unavailable } = await writeCatch(
     { write: tracked(anthropic, "catch_write", studentId), check: tracked(anthropic, "catch_check", studentId) },
     cache.title, cache.bodyText,
   );
   if (!written) {
-    // Counted, so an article whose catch keeps failing is not written again at every open
-    await db.update(schema.articleCache).set({ catchAttempts: sql`${schema.articleCache.catchAttempts} + 1` }).where(eq(schema.articleCache.id, cache.id));
+    // A failed round is counted, so an article whose catch keeps failing is not written again at
+    // every open. An outage is not the article's failure and is not counted
+    if (!unavailable) await db.update(schema.articleCache).set({ catchAttempts: sql`${schema.articleCache.catchAttempts} + 1` }).where(eq(schema.articleCache.id, cache.id));
     return { article, cache, item: null };
   }
   // Another request may have stored one meanwhile: the first stored catch is the one every student sees

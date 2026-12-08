@@ -14,7 +14,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 import { forJob } from "./models";
 import { parseJsonResponse } from "./claude-json";
 import {
-  CATCH_BLIND_PICK_SCHEMA, CATCH_DRAFT_SCHEMA, CATCH_PICK_SCHEMA, catchFromDraft, catchPickPrompt, catchWritePrompt, checksProblem,
+  CATCH_BLIND_PICK_SCHEMA, CATCH_DRAFT_SCHEMA, CATCH_PICK_SCHEMA, CHECK_NOT_RUN, COULD_ONLY_GUESS, catchFromDraft, catchPickPrompt, catchWritePrompt, checksProblem,
   draftProblem, fakePosition, reordered, type CatchDraft, type CatchItem,
 } from "./catch";
 
@@ -33,6 +33,7 @@ async function pick(client: Client, statements: string[], article?: { title: str
       output_config: { format: { type: "json_schema", schema: article ? CATCH_PICK_SCHEMA : CATCH_BLIND_PICK_SCHEMA } },
     }) as Anthropic.MessageCreateParamsNonStreaming, REQUEST_OPTIONS);
     const n = parseJsonResponse<{ pick: number }>(response as Anthropic.Message)?.pick;
+    if (n === 0 && !article) return COULD_ONLY_GUESS;
     return n === 1 || n === 2 || n === 3 ? n - 1 : null;
   } catch (e) {
     console.error("Catch check failed:", e instanceof Error ? e.message : e);
@@ -51,7 +52,9 @@ export async function checkCatch(client: Client, item: CatchItem, article: { tit
 }
 
 /**
- * A checked catch for the article, or null when none passed (or the model could not be reached).
+ * A checked catch for the article, or `item: null` when none passed. `unavailable` says the model
+ * could not be reached (or a check could not be run), which is nobody's failed round: the caller
+ * tries again another time without counting it against the article.
  * `write` and `check` may be different clients, so the two kinds of call are tracked apart.
  */
 export async function writeCatch(
@@ -59,7 +62,7 @@ export async function writeCatch(
   title: string,
   body: string,
   random: () => number = Math.random,
-): Promise<CatchItem | null> {
+): Promise<{ item: CatchItem | null; unavailable: boolean }> {
   let problem: string | undefined;
   for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
     let draft: CatchDraft | null;
@@ -72,14 +75,15 @@ export async function writeCatch(
       draft = parseJsonResponse<CatchDraft>(response as Anthropic.Message);
     } catch (e) {
       console.error("Catch write failed:", e instanceof Error ? e.message : e);
-      return null;
+      return { item: null, unavailable: true };
     }
     problem = draftProblem(draft) ?? undefined;
     if (problem || !draft) continue;
     const item = catchFromDraft(draft, fakePosition(random()));
     problem = (await checkCatch(clients.check, item, { title, body })) ?? undefined;
-    if (!problem) return item;
+    if (!problem) return { item, unavailable: false };
+    if (problem === CHECK_NOT_RUN) return { item: null, unavailable: true };
   }
   console.log(`Catch for "${title}" not written: ${problem}`);
-  return null;
+  return { item: null, unavailable: false };
 }

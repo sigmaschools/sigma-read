@@ -5,7 +5,7 @@
  */
 import assert from "node:assert";
 import {
-  CATCH_VERSION, catchFromDraft, catchPickPrompt, catchSummary, catchWritePrompt, checksProblem, draftProblem,
+  CATCH_VERSION, CHECK_NOT_RUN, COULD_ONLY_GUESS, catchFromDraft, catchPickPrompt, catchSummary, catchWritePrompt, checksProblem, draftProblem,
   fakePosition, isCatchItem, pickedIndex, reordered, type CatchDraft,
 } from "./catch";
 import { writeCatch } from "./catch-writer";
@@ -62,7 +62,8 @@ const draft: CatchDraft = {
   assert.match(checksProblem(missedOnce, missedBoth)!, /unclear/, "a reader of the article must find it every time");
   assert.match(checksProblem([{ pick: null, fake: 1 }, { pick: 2, fake: 2 }], missedBoth)!, /could not be run/);
   assert.match(checksProblem([], [])!, /could not be run/);
-  assert.strictEqual(checksProblem(found, [{ pick: null, fake: 1 }, { pick: 2, fake: 2 }]), null, "a blind check that did not answer has not found it");
+  assert.strictEqual(checksProblem(found, [{ pick: COULD_ONLY_GUESS, fake: 1 }, { pick: COULD_ONLY_GUESS, fake: 2 }]), null, "nothing gives it away without the article");
+  assert.strictEqual(checksProblem(found, [{ pick: null, fake: 1 }, { pick: 2, fake: 2 }]), CHECK_NOT_RUN, "a blind check that got no answer has not been run");
   console.log("✅ a catch is used only when readers find the made-up one and non-readers do not");
 }
 
@@ -127,7 +128,7 @@ const other = (place: number) => (place % 3) + 1;
 async function main() {
   {
     const { clients, calls } = fakeClients([draft], p => p, other);
-    const item = await writeCatch(clients, "Title", "Body", () => 0.5);
+    const { item } = await writeCatch(clients, "Title", "Body", () => 0.5);
     assert.ok(item && item.fake === 1 && item.statements[1] === draft.made_up);
     assert.strictEqual(calls.write, 1);
     assert.strictEqual(calls.check, 4, "two sighted and two blind checks");
@@ -137,7 +138,7 @@ async function main() {
     // Spotted blind both times on the first try, fine on the second
     let tries = 0;
     const { clients, calls } = fakeClients([draft, draft], p => p, p => (++tries <= 2 ? p : other(p)));
-    const item = await writeCatch(clients, "Title", "Body", () => 0);
+    const { item } = await writeCatch(clients, "Title", "Body", () => 0);
     assert.ok(item);
     assert.strictEqual(calls.write, 2);
     assert.match(calls.problems[0], /without reading/, "the writer is told what was wrong");
@@ -145,21 +146,24 @@ async function main() {
   }
   {
     const { clients, calls } = fakeClients([{ ...draft, made_up: "No." }, draft], p => p, other);
-    const item = await writeCatch(clients, "Title", "Body", () => 0.9);
+    const { item } = await writeCatch(clients, "Title", "Body", () => 0.9);
     assert.ok(item && item.fake === 2);
     assert.strictEqual(calls.check, 4, "a draft that fails the plain rules is not sent to the checks");
     console.log("✅ a lopsided draft is rewritten before any check is spent on it");
   }
   {
     const { clients, calls } = fakeClients([draft, draft, draft, draft, draft], other, other);
-    assert.strictEqual(await writeCatch(clients, "Title", "Body"), null);
+    assert.deepStrictEqual(await writeCatch(clients, "Title", "Body"), { item: null, unavailable: false }, "a failed round, counted against the article");
     assert.strictEqual(calls.write, 4, "four attempts, then the article goes without a catch");
     console.log("✅ after four failed attempts the article has no catch");
   }
   {
     const client = { messages: { create: async () => { throw new Error("overloaded"); } } } as never;
-    assert.strictEqual(await writeCatch({ write: client, check: client }, "Title", "Body"), null);
-    console.log("✅ a model outage means no catch, never an error");
+    assert.deepStrictEqual(await writeCatch({ write: client, check: client }, "Title", "Body"), { item: null, unavailable: true });
+    const { clients, calls } = fakeClients([draft, draft], () => 0, other);
+    assert.deepStrictEqual(await writeCatch(clients, "Title", "Body"), { item: null, unavailable: true }, "a check that gave no answer is an outage, not a bad draft");
+    assert.strictEqual(calls.write, 1, "and no more drafts are spent on it");
+    console.log("✅ a model outage means no catch, never an error, and is not counted as a failed round");
   }
   console.log("\n🎉 All catch tests passed!");
 }

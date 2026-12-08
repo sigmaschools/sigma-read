@@ -183,12 +183,12 @@ async function writeMissingCatches(): Promise<number> {
   let written = 0;
   await runPool(rows, ADAPT_CONCURRENCY, async row => {
     if (Date.now() > deadline) return;
-    const item = await writeCatch(
+    const { item, unavailable } = await writeCatch(
       { write: tracked(anthropic, "catch_write"), check: tracked(anthropic, "catch_check") },
       row.title as string, row.body_text as string,
     );
     if (!item) {
-      await sql`UPDATE article_cache SET catch_attempts = catch_attempts + 1 WHERE id = ${row.id}`;
+      if (!unavailable) await sql`UPDATE article_cache SET catch_attempts = catch_attempts + 1 WHERE id = ${row.id}`;
       return;
     }
     await sql`UPDATE article_cache SET catch_item = ${JSON.stringify(item)}::jsonb WHERE id = ${row.id} AND catch_item IS NULL`;

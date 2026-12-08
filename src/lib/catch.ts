@@ -63,6 +63,12 @@ export const CATCH_BLIND_PICK_SCHEMA = {
   additionalProperties: false,
 } as const;
 
+/** A blind check's answer when nothing gives the made-up statement away: no position, so never a hit */
+export const COULD_ONLY_GUESS = -1;
+
+/** What checksProblem says when a check got no answer (an outage): not the draft's fault */
+export const CHECK_NOT_RUN = "the check could not be run.";
+
 /** Escapes angle brackets, so article or statement text can never close a tag early */
 function fenced(text: string): string {
   return text.replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -171,14 +177,14 @@ export function reordered(item: CatchItem, shift: 1 | 2): { statements: string[]
 
 /**
  * The verdict of the two checks. `sighted` are picks (0-2, or null for no answer) by a model that
- * read the article; `blind` by one that did not. Each pick comes with the position the made-up
+ * read the article; `blind` by one that did not (0-2, COULD_ONLY_GUESS, or null for no answer). Each pick comes with the position the made-up
  * statement had in that try.
  *   - Every sighted try must find it: otherwise the catch is unclear or wrong.
  *   - The blind tries must not all find it: then it can be spotted without reading. One blind
  *     hit is expected by luck a third of the time, so only a hit on every try fails.
  */
 export function checksProblem(sighted: { pick: number | null; fake: number }[], blind: { pick: number | null; fake: number }[]): string | null {
-  if (sighted.length === 0 || sighted.some(t => t.pick === null)) return "the check could not be run.";
+  if (sighted.length === 0 || sighted.some(t => t.pick === null) || blind.some(t => t.pick === null)) return CHECK_NOT_RUN;
   if (sighted.some(t => t.pick !== t.fake)) return "a careful reader of the article could not tell which statement was made up, so it was unclear or one of the true ones was not true to the article.";
   if (blind.length > 0 && blind.every(t => t.pick === t.fake)) return "the made-up statement could be spotted without reading the article, from common sense or from how it was worded.";
   return null;
