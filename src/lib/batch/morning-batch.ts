@@ -39,6 +39,7 @@ import { writingStats, type Query } from "./writing-stats";
 import { findDuplicate, type ExistingArticle } from "./dedup";
 import { writeGuideNotes } from "../tutor/guide-notes";
 import { writeCatch } from "../catch-writer";
+import { CATCH_ROUNDS } from "../catch";
 import { checkBudget, excerpt, findRepeats, pickWithoutRepeats, type ArticleGist } from "../repeats";
 import { recentArticles, recentTopics } from "../recent-reading";
 import { pickInterests, storiesWanted, studentWants } from "./plan-interests";
@@ -175,7 +176,7 @@ const CATCHES_PER_RUN = 30;
 async function writeMissingCatches(): Promise<number> {
   const rows = await sql`
     SELECT ac.id, ac.title, ac.body_text FROM article_cache ac
-    WHERE ac.catch_item IS NULL AND ac.flagged = false
+    WHERE ac.catch_item IS NULL AND ac.flagged = false AND ac.catch_attempts < ${CATCH_ROUNDS}
       AND ac.id IN (SELECT source_cache_id FROM articles WHERE read = false AND source_cache_id IS NOT NULL AND category <> 'tutorial')
     ORDER BY ac.id DESC LIMIT ${CATCHES_PER_RUN}
   `;
@@ -186,7 +187,10 @@ async function writeMissingCatches(): Promise<number> {
       { write: tracked(anthropic, "catch_write"), check: tracked(anthropic, "catch_check") },
       row.title as string, row.body_text as string,
     );
-    if (!item) return;
+    if (!item) {
+      await sql`UPDATE article_cache SET catch_attempts = catch_attempts + 1 WHERE id = ${row.id}`;
+      return;
+    }
     await sql`UPDATE article_cache SET catch_item = ${JSON.stringify(item)}::jsonb WHERE id = ${row.id} AND catch_item IS NULL`;
     written++;
   });

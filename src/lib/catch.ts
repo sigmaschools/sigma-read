@@ -18,6 +18,9 @@ export const CATCH_VERSION = 1;
 /** Bar points a catch earns: the same as one solid answer in the discussion (answer-score.ts tier 2) */
 export const CATCH_POINTS = 20;
 
+/** Rounds of writing (each up to four drafts) an article gets before it is left without a catch, so one that keeps failing is not retried at every open */
+export const CATCH_ROUNDS = 3;
+
 /** What is stored with an article (article_cache.catch_item) */
 export interface CatchItem {
   /** The three statements in the order every student sees them */

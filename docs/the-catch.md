@@ -31,6 +31,8 @@ Tried on two live articles (8 Dec): about four drafts in nine passed both checks
 
 The made-up statement's position is random, and is never sent to the browser before the tap.
 
+An article whose catch fails three rounds (`CATCH_ROUNDS`, counted in `article_cache.catch_attempts`) is left without one, so it is not written again at every open. A student whose copy of the article differs from the cached text (the cached article was edited after it was served) gets no catch, so no statement is about words they never read.
+
 **When:** the morning batch writes catches for unread articles in students' feeds that have none (`writeMissingCatches`, 30 a run, after serving). Any article still without one gets it when a student opens it (`GET /api/articles/[id]/catch`), while they read. It is stored on the cached article (`article_cache.catch_item`), so every student who reads that version sees the same one.
 
 ## What is saved
@@ -58,4 +60,5 @@ FROM catch_results GROUP BY 1, 2 ORDER BY 1, 2;
 
 - A catch starts the discussion bar at 20, so a discussion after a catch can end one solid answer sooner. `comprehension_reports.in_chat_score` includes those points.
 - Time between opening the article and starting the discussion (`reading_sessions.reading_completed_at - started_at`) now includes the few seconds spent on the catch. `catch_results.created_at` is when the tap happened.
+- One catch is shared by every student who reads that version of the article, so classmates could pass the answer along. Keep that in mind when reading the results.
 - Each article costs one writer call and four short checks, once (more if a draft is rejected).

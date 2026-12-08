@@ -5,9 +5,9 @@ import { NextRequest, NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
 import { db, schema } from "@/lib/db";
 import { getSession } from "@/lib/auth";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import { tracked } from "@/lib/ai-usage";
-import { CATCH_POINTS, isCatchItem, pickedIndex, type CatchItem } from "@/lib/catch";
+import { CATCH_POINTS, CATCH_ROUNDS, isCatchItem, pickedIndex, type CatchItem } from "@/lib/catch";
 import { writeCatch } from "@/lib/catch-writer";
 
 const anthropic = new Anthropic();
@@ -16,7 +16,8 @@ const anthropic = new Anthropic();
 async function load(articleId: number, studentId: number, write: boolean) {
   if (!Number.isInteger(articleId)) return null;
   const [article] = await db.select({
-    id: schema.articles.id, category: schema.articles.category, readingLevel: schema.articles.readingLevel, sourceCacheId: schema.articles.sourceCacheId,
+    id: schema.articles.id, category: schema.articles.category, readingLevel: schema.articles.readingLevel,
+    sourceCacheId: schema.articles.sourceCacheId, bodyText: schema.articles.bodyText,
   }).from(schema.articles)
     .where(and(eq(schema.articles.id, articleId), eq(schema.articles.studentId, studentId)))
     .limit(1);
@@ -26,17 +27,24 @@ async function load(articleId: number, studentId: number, write: boolean) {
 
   const [cache] = await db.select({
     id: schema.articleCache.id, title: schema.articleCache.title, bodyText: schema.articleCache.bodyText,
-    measuredLevel: schema.articleCache.measuredLevel, catchItem: schema.articleCache.catchItem,
+    measuredLevel: schema.articleCache.measuredLevel, catchItem: schema.articleCache.catchItem, catchAttempts: schema.articleCache.catchAttempts,
   }).from(schema.articleCache).where(eq(schema.articleCache.id, article.sourceCacheId)).limit(1);
   if (!cache) return { article, cache: null, item: null };
+  // The catch is about the cached text. A student's copy that differs from it (the cached article
+  // was edited after it was served) gets none, so no statement is about words they never read
+  if (article.bodyText !== cache.bodyText) return { article, cache, item: null };
   if (isCatchItem(cache.catchItem)) return { article, cache, item: cache.catchItem };
-  if (!write) return { article, cache, item: null };
+  if (!write || cache.catchAttempts >= CATCH_ROUNDS) return { article, cache, item: null };
 
   const written = await writeCatch(
     { write: tracked(anthropic, "catch_write", studentId), check: tracked(anthropic, "catch_check", studentId) },
     cache.title, cache.bodyText,
   );
-  if (!written) return { article, cache, item: null };
+  if (!written) {
+    // Counted, so an article whose catch keeps failing is not written again at every open
+    await db.update(schema.articleCache).set({ catchAttempts: sql`${schema.articleCache.catchAttempts} + 1` }).where(eq(schema.articleCache.id, cache.id));
+    return { article, cache, item: null };
+  }
   // Another request may have stored one meanwhile: the first stored catch is the one every student sees
   await db.update(schema.articleCache).set({ catchItem: written })
     .where(and(eq(schema.articleCache.id, cache.id), isNull(schema.articleCache.catchItem)));

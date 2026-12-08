@@ -141,8 +141,11 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     else avgEngagement = "Low — brief responses";
   }
 
-  // The catch (docs/the-catch.md): every tap, newest first. Collected only: it moves no level yet
-  const taps = await db.select({
+  // The catch (docs/the-catch.md). Collected only: it moves no level yet. The counts cover every
+  // tap (two small columns each); the list is the last ten
+  const allTaps = await db.select({ correct: schema.catchResults.correct, articleLevel: schema.catchResults.articleLevel })
+    .from(schema.catchResults).where(eq(schema.catchResults.studentId, studentId));
+  const recentTaps = await db.select({
     correct: schema.catchResults.correct,
     articleLevel: schema.catchResults.articleLevel,
     measuredLevel: schema.catchResults.measuredLevel,
@@ -152,10 +155,10 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     .innerJoin(schema.articles, eq(schema.catchResults.articleId, schema.articles.id))
     .where(eq(schema.catchResults.studentId, studentId))
     .orderBy(desc(schema.catchResults.createdAt))
-    .limit(200);
+    .limit(10);
 
   return NextResponse.json({
-    catches: { ...catchSummary(taps), recent: taps.slice(0, 10) },
+    catches: { ...catchSummary(allTaps), recent: recentTaps },
     calibration,
     avgReadingTime,
     avgDiscussionTime,

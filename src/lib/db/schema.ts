@@ -102,6 +102,8 @@ export const articleCache = pgTable("article_cache", {
   levelReliable: boolean("level_reliable"),
   // The catch (src/lib/catch.ts): three statements, one made up, shown after reading. Null = none written (yet)
   catchItem: jsonb("catch_item").$type<CatchItem>(),
+  // Rounds of writing a catch that ended with none: after CATCH_ROUNDS the article is left without one
+  catchAttempts: integer("catch_attempts").default(0).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
