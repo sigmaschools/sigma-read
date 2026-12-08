@@ -10,6 +10,15 @@ Khan Academy uses a 4-tier skill mastery system: **Attempted → Familiar → Pr
 - **Familiar → Proficient**: Score 100% on an exercise, OR answer correctly on a mixed-skill assessment while at Familiar
 - **Proficient → Mastered**: Answer correctly on a **Unit Test** while at Proficient — this is the key gate
 
+> **Since December 2026, discussion scores move no one down** (`SCORES_MOVE_DOWN = false` in
+> `src/lib/level-progression-rules.ts`). The score rates how well a student talks about an article,
+> not how well they read it: across one real student's 48 discussions it averaged about 70 whether
+> the article measured 600L or 1200L, and that student was moved down a level on scores from
+> discussions cut off at the message limit. So a low score starts no move-down trial, ends one
+> already under way with the level unchanged, and moves no one down during placement. Moving up
+> works as described below, and an admin can still set any level by hand. Everything this document
+> says about mixing or moving down describes the code as it would run with the switch on.
+
 **Level down mechanics:**
 - Mastered → Proficient: Score 70-99% on an exercise
 - Mastered → Familiar: Score **below 70%** on an exercise (drops TWO levels)

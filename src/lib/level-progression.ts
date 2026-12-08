@@ -19,6 +19,7 @@ import {
   evaluateDownwardProbe,
   placementMove,
   PLACEMENT_SESSIONS,
+  SCORES_MOVE_DOWN,
 } from "./level-progression-rules";
 
 /**
@@ -126,6 +127,10 @@ export async function evaluateProgression(studentId: number): Promise<LevelEvalR
   // === CURRENTLY PROBING ===
   // Probe articles can be a few days apart, so the probe's scores are every report on a
   // probe-level article since the probe started, not only those among the last 8 reports
+  if (feedMix.probeDirection === "down" && !SCORES_MOVE_DOWN) {
+    // A move-down trial left from before scores stopped moving students down: end it, level unchanged
+    return { action: "abort_probe", newFeedMix: DEFAULT_MIX };
+  }
   if (feedMix.probeDirection) {
     const probeLevel = feedMix.probeDirection === "up" ? level + 1 : level - 1;
     const probeScores = feedMix.probeStartDate
@@ -155,7 +160,7 @@ export async function evaluateProgression(studentId: number): Promise<LevelEvalR
   }
 
   // Check for downward probe trigger (faster response)
-  if (level > 1) {
+  if (SCORES_MOVE_DOWN && level > 1) {
     if (checkDownwardTrigger(scores)) {
       return {
         action: "start_probe_down",
@@ -217,7 +222,7 @@ export async function applyProgressionResult(studentId: number, result: LevelEva
 export function getServingLevels(baseLevel: number, feedMix: FeedMix | null, count: number = 3): number[] {
   const mix = feedMix || DEFAULT_MIX;
 
-  if (!mix.probeDirection) {
+  if (!mix.probeDirection || (mix.probeDirection === "down" && !SCORES_MOVE_DOWN)) {
     // Normal: all at base level
     return Array(count).fill(baseLevel);
   }
