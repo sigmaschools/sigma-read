@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /** What comes back after the tap (GET and POST /api/articles/[id]/catch) */
 export interface CatchAnswered {
@@ -25,6 +25,14 @@ export function CatchCard({ articleId, statements, answered, onAnswered, onConti
   onContinue: () => void;
 }) {
   const [sending, setSending] = useState<number | null>(null);
+  const card = useRef<HTMLElement>(null);
+
+  // The card opens where "I'm done reading" was, at the bottom edge of the screen, and grows again
+  // after the tap: bring all of it onto the screen each time, so nothing has to be found by scrolling
+  const tapped = answered !== null;
+  useEffect(() => {
+    card.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [tapped]);
 
   async function tap(index: number) {
     if (answered || sending !== null) return;
@@ -45,7 +53,7 @@ export function CatchCard({ articleId, statements, answered, onAnswered, onConti
   }
 
   return (
-    <section aria-label="Catch the made-up one" className="mt-10 pt-7 border-t border-[var(--border)] pb-4 animate-fade-in">
+    <section ref={card} aria-label="Catch the made-up one" className="mt-10 pt-7 border-t border-[var(--border)] pb-4 scroll-mb-4 animate-fade-in">
       <h2 className="text-xl font-semibold mb-1.5">Catch the made-up one</h2>
       <p className="text-[15px] text-[var(--quiet-ink)] mb-4">
         Here are three things about this article. I made one of them up. Tap the one I made up.
@@ -55,7 +63,7 @@ export function CatchCard({ articleId, statements, answered, onAnswered, onConti
           const isFake = answered?.fake === i;
           const isPicked = answered ? answered.picked === i : sending === i;
           const tone = !answered
-            ? isPicked ? "border-[var(--accent)] bg-[var(--accent-soft)]" : "border-[var(--border)] bg-[var(--surface)] hover:border-[var(--accent)]"
+            ? isPicked ? "border-[var(--accent)] bg-[var(--accent-soft)]" : "border-[var(--border)] bg-[var(--surface)] active:border-[var(--accent)]"
             : isFake ? "border-[var(--c-good)] bg-[var(--c-good-soft)]"
             : isPicked ? "border-[var(--c-miss)] bg-[var(--c-miss-soft)]"
             : "border-[var(--border)] bg-[var(--surface)] opacity-60";
@@ -71,6 +79,10 @@ export function CatchCard({ articleId, statements, answered, onAnswered, onConti
               {text}
               {answered && isFake && (
                 <span className="block mt-1 text-[13px] font-semibold text-[var(--c-good)]">This is the one I made up.</span>
+              )}
+              {/* Said in words too, so the wrong pick is not marked by colour alone */}
+              {answered && isPicked && !isFake && (
+                <span className="block mt-1 text-[13px] font-semibold text-[var(--c-miss)]">You picked this one. It is true.</span>
               )}
             </button>
           );
