@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db, schema } from "@/lib/db";
 import { getSession } from "@/lib/auth";
 import { eq, and } from "drizzle-orm";
+import { CATCH_POINTS } from "@/lib/catch";
 
 // Start or resume a conversation for a reading session
 export async function POST(req: NextRequest) {
@@ -52,9 +53,16 @@ export async function POST(req: NextRequest) {
       .where(eq(schema.readingSessions.id, readingSessionId));
   }
 
+  // A student who caught the made-up statement (src/lib/catch.ts) starts the discussion bar with
+  // its points, as if they had already given one solid answer
+  const [caught] = await db.select({ correct: schema.catchResults.correct }).from(schema.catchResults)
+    .where(and(eq(schema.catchResults.studentId, session.userId), eq(schema.catchResults.articleId, readingSession.articleId)))
+    .limit(1);
+
   const [conversation] = await db.insert(schema.conversations).values({
     readingSessionId,
     messages: [],
+    progressScore: caught?.correct ? CATCH_POINTS : 0,
   }).returning();
 
   return NextResponse.json({
