@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db, schema } from "@/lib/db";
 import { getSession } from "@/lib/auth";
 import { eq, and, desc } from "drizzle-orm";
+import { catchSummary } from "@/lib/catch";
 
 /** What the admin student page shows beside the reports: calibration, times, likes, level history */
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -140,7 +141,24 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     else avgEngagement = "Low — brief responses";
   }
 
+  // The catch (docs/the-catch.md). Collected only: it moves no level yet. The counts cover every
+  // tap (two small columns each); the list is the last ten
+  const allTaps = await db.select({ correct: schema.catchResults.correct, articleLevel: schema.catchResults.articleLevel })
+    .from(schema.catchResults).where(eq(schema.catchResults.studentId, studentId));
+  const recentTaps = await db.select({
+    correct: schema.catchResults.correct,
+    articleLevel: schema.catchResults.articleLevel,
+    measuredLevel: schema.catchResults.measuredLevel,
+    createdAt: schema.catchResults.createdAt,
+    title: schema.articles.title,
+  }).from(schema.catchResults)
+    .innerJoin(schema.articles, eq(schema.catchResults.articleId, schema.articles.id))
+    .where(eq(schema.catchResults.studentId, studentId))
+    .orderBy(desc(schema.catchResults.createdAt))
+    .limit(10);
+
   return NextResponse.json({
+    catches: { ...catchSummary(allTaps), recent: recentTaps },
     calibration,
     avgReadingTime,
     avgDiscussionTime,

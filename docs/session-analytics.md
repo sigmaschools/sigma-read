@@ -14,7 +14,8 @@ This document covers what we track in student sessions, what we can diagnose fro
 | Full conversation transcript | `conversations.messages` | Exact diagnosis of AI behavior, student responses |
 | Per-message timestamps | `conversations.messages[].timestamp` | Response time patterns, pause detection |
 | Conversation style used | `conversations.conversation_style` | Which of 6 styles works best per level/student |
-| Time-on-article | `reading_sessions.reading_completed_at` vs `started_at` | Reading speed, engagement signal |
+| Time-on-article | `reading_sessions.reading_completed_at` vs `started_at` (includes the few seconds on the catch since 8 Dec 2026) | Reading speed, engagement signal |
+| The catch | `catch_results` (docs/the-catch.md) | Whether the student caught the made-up statement, by article level |
 | Session duration | `reading_sessions.completed_at` vs `started_at` | Total time investment |
 | Comprehension score | `comprehension_reports.score` | Understanding level |
 | Self-assessment | `comprehension_reports.self_assessment` | Metacognitive accuracy |

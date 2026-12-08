@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { ArticleBody } from "@/components/ArticleBody";
+import { CatchCard, type CatchAnswered } from "@/components/CatchCard";
 
 interface Article {
   id: number;
@@ -30,6 +31,17 @@ export default function ReaderPage() {
   const [showFeedbackModal, setShowFeedbackModal] = useState(false);
   const [readingSessionId, setReadingSessionId] = useState<number | null>(null);
   const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
+  // The catch (src/lib/catch.ts): undefined while it loads, null when the article has none or
+  // the student already tapped it (the article was opened again: it is not asked twice)
+  const [catchStatements, setCatchStatements] = useState<string[] | null | undefined>(undefined);
+  const [catchAnswered, setCatchAnswered] = useState<CatchAnswered | null>(null);
+  // "I'm done reading" was tapped. If the catch is still being written then, the reader waits a
+  // few seconds for it and goes on without it
+  const [doneReading, setDoneReading] = useState(false);
+  const [catchGaveUp, setCatchGaveUp] = useState(false);
+  const catchWaiting = doneReading && catchStatements === undefined && !catchGaveUp;
+  const showCatch = doneReading && !!catchStatements && !catchGaveUp;
+  const feedbackOpen = showFeedbackModal || (doneReading && (catchGaveUp || catchStatements === null));
 
   useEffect(() => {
     fetch(`/api/articles/${id}`).then((r) => r.json()).then((a) => {
@@ -44,7 +56,17 @@ export default function ReaderPage() {
     }).then((r) => r.json()).then((data) => {
       setReadingSessionId(data.readingSessionId);
     });
+    // The catch loads while the student reads. Any failure means no catch, never a stuck reader
+    fetch(`/api/articles/${id}/catch`).then((r) => r.json()).then((data) => {
+      setCatchStatements(Array.isArray(data?.catch?.statements) && !data.answered ? data.catch.statements : null);
+    }).catch(() => setCatchStatements(null));
   }, [id]);
+
+  useEffect(() => {
+    if (!catchWaiting) return;
+    const timer = setTimeout(() => setCatchGaveUp(true), 6000);
+    return () => clearTimeout(timer);
+  }, [catchWaiting]);
 
   useEffect(() => {
     if (!article) return;
@@ -160,27 +182,37 @@ export default function ReaderPage() {
           </div>
         )}
 
-        {/* Done reading button */}
-        <div className="mt-10 pt-7 border-t border-[var(--border)] flex flex-col items-center gap-2 pb-4">
-          <button
-            onClick={() => setShowFeedbackModal(true)}
-            disabled={waiting}
-            className={`min-h-11 px-7 py-3 rounded-full text-[15px] font-semibold transition ${
-              waiting
-                ? "bg-[var(--track)] text-[var(--muted)] cursor-not-allowed"
-                : "bg-[var(--accent)] text-[var(--c-accent-ink)] hover:bg-[var(--accent-hover)]"
-            }`}
-          >
-            {secondsLeft !== null && secondsLeft > 0
-              ? `Keep reading · ${Math.floor(secondsLeft / 60)}:${String(secondsLeft % 60).padStart(2, "0")}`
-              : <>I&apos;m done reading</>}
-          </button>
-          <p className="text-[13px] text-[var(--muted)]">Tap any word to see what it means.</p>
-        </div>
+        {/* Done reading button, then the catch in its place: the article stays above it to look back at */}
+        {showCatch && catchStatements ? (
+          <CatchCard
+            articleId={String(id)}
+            statements={catchStatements}
+            answered={catchAnswered}
+            onAnswered={setCatchAnswered}
+            onContinue={() => setShowFeedbackModal(true)}
+          />
+        ) : (
+          <div className="mt-10 pt-7 border-t border-[var(--border)] flex flex-col items-center gap-2 pb-4">
+            <button
+              onClick={() => setDoneReading(true)}
+              disabled={waiting || catchWaiting}
+              className={`min-h-11 px-7 py-3 rounded-full text-[15px] font-semibold transition ${
+                waiting || catchWaiting
+                  ? "bg-[var(--track)] text-[var(--muted)] cursor-not-allowed"
+                  : "bg-[var(--accent)] text-[var(--c-accent-ink)] hover:bg-[var(--accent-hover)]"
+              }`}
+            >
+              {secondsLeft !== null && secondsLeft > 0
+                ? `Keep reading · ${Math.floor(secondsLeft / 60)}:${String(secondsLeft % 60).padStart(2, "0")}`
+                : catchWaiting ? "One moment…" : <>I&apos;m done reading</>}
+            </button>
+            <p className="text-[13px] text-[var(--muted)]">Tap any word to see what it means.</p>
+          </div>
+        )}
       </article>
 
       {/* Feedback modal — no escape, must click Yes or No → transitions to conversation */}
-      {showFeedbackModal && (
+      {feedbackOpen && (
         <div role="dialog" aria-modal="true" aria-label="Did you like this article?" className="fixed inset-0 bg-[rgba(15,15,20,0.28)] z-50 flex items-center justify-center p-5">
           <div className="bg-[var(--surface)] rounded-2xl shadow-xl px-6 py-7 max-w-[360px] w-full text-center animate-fade-in">
             {transitioning ? (

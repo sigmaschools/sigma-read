@@ -98,6 +98,8 @@ export default function ConversationPage() {
         } else if (data.message) {
           setMessages([{ role: "assistant", content: data.message }]);
           if (data.answerPoints) setAnswerPoints(true);
+          // The bar may already hold the catch's points (src/lib/catch.ts)
+          if (data.progressScore !== undefined) setProgressScore(data.progressScore);
         }
         setLoading(false);
       })
@@ -114,6 +116,7 @@ export default function ConversationPage() {
               if (data.complete) setComplete(true);
             } else if (data.message) {
               setMessages([{ role: "assistant", content: data.message }]);
+              if (data.progressScore !== undefined) setProgressScore(data.progressScore);
             }
             setLoading(false);
           })

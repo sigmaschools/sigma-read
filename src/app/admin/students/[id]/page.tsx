@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import InterestPanel from "@/components/InterestPanel";
 import ScoreZoneChart from "@/components/ScoreZoneChart";
+import { levelToLexile } from "@/lib/compass-report";
 import { SKILL_AREAS, SKILL_LABELS, SKILL_RATING_LABELS, SKILL_COLORS, REPORT_FLAGS, REPORT_FLAG_LABELS, skillSummary, type ReportFlag } from "@/lib/skills";
 
 interface SessionReport {
@@ -63,6 +64,13 @@ interface StudentInsights {
   levelHistory: { fromLevel: number; toLevel: number; changedAt: string }[];
   conversationStyles: Record<string, number>;
   avgEngagement: string | null;
+  /** The catch (docs/the-catch.md): taps so far; absent from an older API answer */
+  catches?: {
+    total: number;
+    caught: number;
+    byLevel: { level: number; total: number; caught: number }[];
+    recent: { correct: boolean; articleLevel: number | null; measuredLevel: number | null; createdAt: string; title: string }[];
+  };
 }
 
 export default function StudentDetailPage() {
@@ -421,6 +429,44 @@ export default function StudentDetailPage() {
                     </div>
                   )),
                   ])}
+                </div>
+              </div>
+            )}
+
+            {/* The catch: one tap per article, collected only (docs/the-catch.md) */}
+            {insights?.catches && insights.catches.total > 0 && (
+              <div className="mb-6">
+                <h2 className="text-sm font-medium text-[var(--muted)] uppercase tracking-wider mb-2">
+                  The catch <span className="normal-case tracking-normal font-normal">· trial, changes no level yet</span>
+                </h2>
+                <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl divide-y divide-[var(--border)]">
+                  <div className="px-4 py-3 flex items-baseline gap-3">
+                    <span className="text-2xl font-semibold tabular-nums">{insights.catches.caught} of {insights.catches.total}</span>
+                    <span className="text-sm text-[var(--muted)]">
+                      made-up statements caught ({Math.round((insights.catches.caught / insights.catches.total) * 100)}%). Guessing alone catches 1 in 3.
+                    </span>
+                  </div>
+                  {insights.catches.byLevel.map(row => (
+                    <div key={row.level} className="px-4 py-2.5 flex items-center gap-3 text-sm">
+                      <span className="w-44 shrink-0">Level {row.level} articles ({levelToLexile(row.level)}L)</span>
+                      <div className="flex-1 flex h-2 rounded-full overflow-hidden bg-[var(--c-accent-soft)]">
+                        <div className="bg-[var(--c-good-bar)]" style={{ width: `${(row.caught / row.total) * 100}%` }} />
+                      </div>
+                      <span className="w-32 shrink-0 text-right text-xs text-[var(--muted)]">caught {row.caught} of {row.total}</span>
+                    </div>
+                  ))}
+                  {insights.catches.recent.map((tap, i) => (
+                    <div key={i} className="px-4 py-2.5 flex items-center gap-3 text-sm">
+                      <span className={`w-16 shrink-0 text-xs font-semibold ${tap.correct ? "text-[var(--c-good)]" : "text-[var(--c-miss)]"}`}>
+                        {tap.correct ? "Caught" : "Missed"}
+                      </span>
+                      <span className="flex-1 truncate">{tap.title}</span>
+                      <span className="shrink-0 text-xs text-[var(--muted)] tabular-nums">
+                        {tap.measuredLevel != null ? `${tap.measuredLevel}L measured` : tap.articleLevel != null ? `Level ${tap.articleLevel}` : ""}
+                        {" · "}{new Date(tap.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
+                      </span>
+                    </div>
+                  ))}
                 </div>
               </div>
             )}
