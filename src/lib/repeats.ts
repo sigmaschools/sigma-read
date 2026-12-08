@@ -32,7 +32,10 @@ export interface RepeatCandidate extends ArticleGist { id: number }
  * How far back a student's articles count, and how many of them the check sees. A student who
  * reads three a day passed 40 in two weeks: on 2026-11-18 and 2026-12-04 one student was served
  * a retold SpaceX launch and hop-up story because the first telling had just dropped out of the
- * 40 newest. With 61 articles in view the check caught both (scripts/eval-repeats.ts, cases 7, 8)
+ * 40 newest. With 61 articles in view the check caught both (scripts/eval-repeats.ts, cases 7, 8),
+ * and with 120 production-sized excerpts (about 22k tokens) it still caught them, in under 2 s.
+ * For a student reading three a day the 120 cap binds first, at about 40 days: a story retold
+ * later than that can still be served.
  */
 export const REPEAT_DAYS = 90;
 /** Topics served this many days back are avoided when serving, if anything else is left */
