@@ -1,6 +1,7 @@
 import { pgTable, text, integer, timestamp, serial, jsonb, boolean, varchar, date, numeric, uniqueIndex, index } from "drizzle-orm/pg-core";
 import type { GuideNotes } from "../tutor/guide-notes";
 import type { ObserverNotes } from "../tutor/observer";
+import type { CatchItem } from "../catch";
 
 export const generatedTopics = pgTable("generated_topics", {
   id: serial("id").primaryKey(),
@@ -99,6 +100,10 @@ export const articleCache = pgTable("article_cache", {
   measuredLevel: integer("measured_level"),
   levelModelVersion: varchar("level_model_version", { length: 20 }),
   levelReliable: boolean("level_reliable"),
+  // The catch (src/lib/catch.ts): three statements, one made up, shown after reading. Null = none written (yet)
+  catchItem: jsonb("catch_item").$type<CatchItem>(),
+  // Rounds of writing a catch that ended with none: after CATCH_ROUNDS the article is left without one
+  catchAttempts: integer("catch_attempts").default(0).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -268,3 +273,18 @@ export const wordLookups = pgTable("word_lookups", {
   sentence: text("sentence"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 }, t => [index("word_lookups_student_time_idx").on(t.studentId, t.createdAt)]);
+
+// A student's one tap on an article's catch (src/lib/catch.ts). Collected only: it moves no level.
+// The levels are copied in at the time of the tap, so later analysis does not depend on rows that change
+export const catchResults = pgTable("catch_results", {
+  id: serial("id").primaryKey(),
+  studentId: integer("student_id").references(() => students.id, { onDelete: "cascade" }).notNull(),
+  articleId: integer("article_id").references(() => articles.id, { onDelete: "cascade" }).notNull(),
+  cacheId: integer("cache_id"),
+  picked: integer("picked").notNull(),
+  correct: boolean("correct").notNull(),
+  articleLevel: integer("article_level"), // the level the article was written for
+  measuredLevel: integer("measured_level"), // Compass's measure of it, when there was one
+  studentLevel: integer("student_level"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, t => [uniqueIndex("catch_results_student_article_idx").on(t.studentId, t.articleId)]);

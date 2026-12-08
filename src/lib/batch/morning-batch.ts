@@ -38,6 +38,8 @@ import { storyAngles, type StoryAngle } from "./story-angles";
 import { writingStats, type Query } from "./writing-stats";
 import { findDuplicate, type ExistingArticle } from "./dedup";
 import { writeGuideNotes } from "../tutor/guide-notes";
+import { writeCatch } from "../catch-writer";
+import { CATCH_ROUNDS } from "../catch";
 import { checkBudget, excerpt, findRepeats, pickWithoutRepeats, type ArticleGist } from "../repeats";
 import { recentArticles, recentTopics } from "../recent-reading";
 import { pickInterests, storiesWanted, studentWants } from "./plan-interests";
@@ -163,6 +165,39 @@ async function measureUnmeasured(): Promise<number> {
   if (stored > 0) console.log(`📏 Measured ${stored} articles that had no reading level`);
   return stored;
 }
+/** Catches written per run at most: the rest are written when a student opens the article */
+const CATCHES_PER_RUN = 30;
+
+/**
+ * Writes the catch (src/lib/catch.ts) for the unread articles in students' feeds that have none,
+ * so it is ready when they open one. Runs after serving, and stops at the run's deadline: an
+ * article still without one gets it as the student opens it (GET /api/articles/[id]/catch).
+ */
+async function writeMissingCatches(): Promise<number> {
+  const rows = await sql`
+    SELECT ac.id, ac.title, ac.body_text FROM article_cache ac
+    WHERE ac.catch_item IS NULL AND ac.flagged = false AND ac.catch_attempts < ${CATCH_ROUNDS}
+      AND ac.id IN (SELECT source_cache_id FROM articles WHERE read = false AND source_cache_id IS NOT NULL AND category <> 'tutorial')
+    ORDER BY ac.id DESC LIMIT ${CATCHES_PER_RUN}
+  `;
+  let written = 0;
+  await runPool(rows, ADAPT_CONCURRENCY, async row => {
+    if (Date.now() > deadline) return;
+    const { item, unavailable } = await writeCatch(
+      { write: tracked(anthropic, "catch_write"), check: tracked(anthropic, "catch_check") },
+      row.title as string, row.body_text as string,
+    );
+    if (!item) {
+      if (!unavailable) await sql`UPDATE article_cache SET catch_attempts = catch_attempts + 1 WHERE id = ${row.id}`;
+      return;
+    }
+    await sql`UPDATE article_cache SET catch_item = ${JSON.stringify(item)}::jsonb WHERE id = ${row.id} AND catch_item IS NULL`;
+    written++;
+  });
+  if (rows.length > 0) console.log(`🎯 Wrote the catch for ${written} of ${rows.length} unread articles that had none`);
+  return written;
+}
+
 /** Sigma's prep notes for a new base article, stored on its row; a failure leaves the tutor without notes, never without an article */
 const writeNotesFor = (cacheId: number, title: string, body: string) => quietly((async () => {
   const notes = await writeGuideNotes(tracked(anthropic, "guide_notes"), title, body);
@@ -1164,6 +1199,7 @@ async function runSteps(result: BatchResult, logStats: boolean) {
     console.log(`✅ Nobody has read since the last batch. Nothing to write today.`);
     result.served += await serveToStudents(students, studentInterests, today);
     await quietly(measureUnmeasured(), "reading levels");
+    await quietly(writeMissingCatches(), "catches");
     console.log(`\n✅ Batch complete (nothing to write)\n`);
     return;
   }
@@ -1189,6 +1225,7 @@ async function runSteps(result: BatchResult, logStats: boolean) {
     result.adaptations += await backfillAdaptations(levelsNeeded);
     result.served += await serveToStudents(students, studentInterests, today);
     await quietly(measureUnmeasured(), "reading levels");
+    await quietly(writeMissingCatches(), "catches");
     console.log(`\n✅ Batch complete (served existing articles)\n`);
     return;
   }
@@ -1295,6 +1332,7 @@ async function runSteps(result: BatchResult, logStats: boolean) {
   // Articles written while Compass's reading-level measure wasn't answering get their level now.
   // After serving, so students never wait on it (serving doesn't read the level)
   await quietly(measureUnmeasured(), "reading levels");
+  await quietly(writeMissingCatches(), "catches");
 
   console.log(`\n✅ Batch ${result.status}: ${written} base articles × ${levelsNeeded.size} levels this run\n`);
 }
