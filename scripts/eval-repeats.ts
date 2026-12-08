@@ -19,7 +19,11 @@
  * is another student's serving that morning, all fresh. Case 6 holds the new rule to subjects the
  * prompt doesn't name: a bridges explainer that gives the Golden Gate one sentence, then a story
  * about building it (fresh); a beehive article with a whole section on the waggle dance, then an
- * article about the dance (repeat); the same spacecraft flyby from another outlet (repeat). The
+ * article about the dance (repeat); the same spacecraft flyby from another outlet (repeat). Cases 7
+ * and 8 are one student's real servings of 2026-11-18 and 2026-12-04 with every article served
+ * before them (46 and 61, openings only): a retold SpaceX Falcon 1 launch and a retold airsoft
+ * hop-up story were served because the first telling was just past the 40 newest the check then
+ * saw; with all of them in view both are caught (the history window is now 120). The
  * totals this comment and docs/ai-models.md quote come from the script's own last line.
  */
 
