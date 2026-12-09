@@ -65,7 +65,10 @@ export default function ConversationPage() {
   // Load article data
   useEffect(() => {
     fetch(`/api/conversations/${id}/article`).then(r => r.json()).then(data => {
-      if (!data.error) setArticle(data);
+      if (data.error) return;
+      setArticle(data);
+      // Never backwards: a chat reply that got here first already holds a later bar
+      if (typeof data.progressScore === "number") setProgressScore((p) => Math.max(p, data.progressScore));
     });
   }, [id]);
 
