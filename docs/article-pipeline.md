@@ -401,9 +401,10 @@ This ensures no student's first experience is "come back tomorrow."
 
 ## How the batch is scheduled
 
-Vercel Cron calls `GET /api/cron/morning-batch` at :20 and :40 past 10:00 and 11:00 UTC, and again at 12:00 and 13:00 UTC (`vercel.json`). Cron schedules are UTC, so each call checks the America/Chicago clock and only starts work from 5 AM CT. The first real run therefore lands at 5:20 AM CT all year, through daylight saving changes. The :20 start also keeps it clear of the old 5:00 AM OpenClaw run while both are active.
+Vercel Cron calls `GET /api/cron/morning-batch` at :20 and :40 past 10:00 and 11:00 UTC, again at 12:00 and 13:00 UTC, and every 20 minutes from 14:00 to 16:40 UTC (`vercel.json`). Cron schedules are UTC, so each call checks the America/Chicago clock and only starts work from 5 AM CT. The first real run therefore lands at 5:20 AM CT all year, through daylight saving changes. The :20 start also keeps it clear of the old 5:00 AM OpenClaw run while both are active.
 
 - **Resumable.** Each call gets 800 s (`maxDuration`) and stops starting new work after about 740 s. Every finished base article, adaptation and served student is saved as it completes, and the next call picks up what's missing.
 - **Locked.** The `batch_runs` table has one row per Chicago date with a 15-minute lease, so a duplicate cron delivery does nothing. Once a day's row is `complete`, later calls exit straight away.
+- **Later calls.** The calls from 14:00 UTC (8 AM CT in winter) do nothing on a normal day. They are there for a run that is not complete by then, and for a day's run that is opened again after a change that morning's articles missed (a student's level set by hand after the run: the row's `status` set back to `partial`), so it finishes without anyone starting it by hand.
 - **Alerting.** If the day's run isn't complete by 7 AM CT, one email goes to `ADMIN_ALERT_EMAIL` through Resend.
 - **Manual run.** `curl -H "Authorization: Bearer $CRON_SECRET" "https://<app>/api/cron/morning-batch?force=1"` skips the clock check.
