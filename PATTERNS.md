@@ -328,7 +328,7 @@ src/
     db/
       index.ts    # DB connection
       schema.ts   # Drizzle schema
-    prompts.ts    # AI prompt templates
+    prompts/      # AI prompt templates (md/ holds one file per prompt)
 scripts/          # One-off scripts (cache, seed, etc.)
 docs/             # Product docs
   product-requirements.md  # Authoritative PRD

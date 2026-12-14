@@ -25,7 +25,7 @@ When a student tells the AI their interests during onboarding, the AI prompt inc
 
 **Behavior:** The AI omits filtered interests from the `[PROFILE]` JSON output. It does NOT mention the filtering to the student. If ALL interests are inappropriate, the profile defaults to `["animals", "space", "sports"]`.
 
-**Location in code:** `src/lib/prompts.ts` → `INTEREST_INTERVIEW`
+**Location in code:** `src/lib/prompts/md/interest-interview.md` (exported as `INTEREST_INTERVIEW` from `src/lib/prompts/index.ts`)
 
 ---
 
