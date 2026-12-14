@@ -42,7 +42,8 @@ src/
     db/
       index.ts     # Drizzle ORM connection
       schema.ts    # Every table — the authoritative data model
-    prompts.ts     # All AI system prompts (~26KB) — handle with care
+    prompts/       # The classic tutor's AI prompts: one markdown file each in md/, loaded by index.ts — handle with care
+    tutor/         # The redesigned tutor (docs/tutor-redesign.md); its prompts are in tutor/md/
     level-progression.ts  # Gradual Mix level system — complex, well-documented
 scripts/           # Utility scripts (cache, seed, simulate)
 docs/              # Product docs, conversation design, testing guides
@@ -84,7 +85,7 @@ Branch naming: use short descriptive names like `fix/admin-student-access`, `fea
 
 ## What to Be Careful With
 
-- **`src/lib/prompts.ts`** — The conversation prompts are carefully tuned from user testing. Read `docs/conversation-design.md` before modifying.
+- **`src/lib/prompts/md/` and `src/lib/tutor/md/`** — The conversation prompts are carefully tuned from user testing. Read `docs/conversation-design.md` before modifying.
 - **`src/lib/level-progression.ts`** — Complex state machine with specific thresholds from learning science research. Read `docs/level-progression.md` before modifying.
 - **Onboarding flow** — Multi-phase (interest interview + reading level assessment). Read `docs/student-onboarding.md` before modifying.
 - **Content safety** — 3-layer filtering system. Read `docs/content-safety.md` before modifying.
