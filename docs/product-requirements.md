@@ -207,7 +207,6 @@ ComprehensionReport (id, conversation_id, score, rating, understood, missed, eng
 | Lexile level progression | Built-in tracking over time |
 | Comprehension score trends | Per-student rolling averages |
 | Zone of proximal development fit | Score distribution centered 60-75 |
-| Student engagement | Sessions completed, time in app |
 | Guide utility | Qualitative — do guides find the dashboard useful? |
 
 ---

@@ -1,6 +1,6 @@
 # Running inside Compass
 
-Compass is the school shell a learner opens on a Mac or iPad. It runs SigmaRead in an app view, signs the student in, records the session, grades it and awards XP. SigmaRead does not compute XP. What each side promises is the Compass app contract, `compass/APP-CONTRACT.md` in `sigmaschools/compass-lab` (0.5.1 as of 6 Nov 2026). Changes Compass needs arrive here as issues labelled `compass` that cite the contract section; the pull request links the issue.
+Compass is the school shell a learner opens on a Mac or iPad. It runs SigmaRead in an app view, signs the student in, records the session, reviews it and awards XP. SigmaRead does not compute XP. What each side promises is the Compass app contract, `compass/APP-CONTRACT.md` in `sigmaschools/compass-lab` (0.5.1 as of 6 Nov 2026). Changes Compass needs arrive here as issues labelled `compass` that cite the contract section; the pull request links the issue.
 
 SigmaRead meets Compass in four places.
 
