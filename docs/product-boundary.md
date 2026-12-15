@@ -2,7 +2,7 @@
 
 **Version:** 1.0
 **Last updated:** February 7, 2026
-**Source:** Wayne Vaughan founder interview
+**Source:** founder interview
 
 ---
 
@@ -76,7 +76,6 @@ Brief conversation with AI (3-4 turns) → Self-assessment → Next article
 | Lexile level progression | Built-in tracking over time |
 | Comprehension score trends | Per-student rolling averages |
 | Zone of proximal development fit | Score distribution centered 60-75 |
-| Student engagement | Sessions completed, time in app |
 | Guide utility | Do guides find the dashboard useful? |
 
 ## The 30-Day Fence
@@ -97,7 +96,7 @@ Every improvement must pass these filters:
 2. **One path forward:** Does this keep the student focused or add options/complexity?
 3. **Guide signal:** Does this help guides identify who needs attention?
 4. **Content integrity:** Does this protect against hallucination, bias, or inappropriate content?
-5. **Joy check:** Would Max enjoy this, or would it make SigmaRead feel like a chore?
+5. **Joy check:** Would a student enjoy this, or would it make SigmaRead feel like a chore?
 
 If any answer is wrong, the improvement needs explicit founder approval.
 

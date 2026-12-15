@@ -1,6 +1,6 @@
 # Feedback Evaluation Filter
 
-Every piece of feedback — whether from Wayne, simulated testers, or real users — runs through this filter before action.
+Every piece of feedback — whether from the owner, simulated testers, or real users — runs through this filter before action.
 
 ---
 
@@ -8,7 +8,7 @@ Every piece of feedback — whether from Wayne, simulated testers, or real users
 > Does this strengthen the core loop? (Read → Discuss → Assess → Report)
 
 - **YES** → Proceed to Gate 2
-- **NO** → Log it. Don't build it. Revisit only if Wayne explicitly prioritizes it.
+- **NO** → Log it. Don't build it. Revisit only if the owner explicitly prioritizes it.
 
 ## Gate 2: User Check
 > Who benefits? Guide, student, or both?
@@ -30,7 +30,7 @@ Every piece of feedback — whether from Wayne, simulated testers, or real users
 
 - **Simpler** → Strong signal to build
 - **Same complexity** → Fine if it passes other gates
-- **More complex** → Needs exceptional justification. Ask Wayne.
+- **More complex** → Needs exceptional justification. Ask the owner.
 
 ## Gate 5: Evidence Check
 > Is this based on observed behavior or imagined behavior?
