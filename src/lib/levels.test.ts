@@ -19,4 +19,5 @@ console.log("✅ above level 6 the level 6 wording is used, with the level's own
 
 assert.deepEqual(levelChoices(null), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
 assert.equal(levelChoices(12).at(-1), 14, "a student above 10 can still be moved up from the admin page");
+assert.equal(levelChoices(19).at(-1), 20, "never past what the update API accepts");
 console.log("✅ admins can pick levels past 6");

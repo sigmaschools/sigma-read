@@ -102,6 +102,11 @@ console.log("✅ ratings go under the shared reading skill ids");
     "reading.informational-craft.purpose-and-message-grade-3": "not_shown",
   });
   assert.deepEqual(graphKeys(at(3, { text_structure: "great" })), {}, "an unknown rating names no graph skill");
+  // Above level 6 (no top level) the text is above grade 8's measure, like level 6: no graph skill, but the shared ids still go
+  for (const level of [7, 12]) {
+    assert.deepEqual(graphKeys(at(level)), {}, `level ${level} names no graph skill`);
+    assert.equal(at(level)[SHARED_SKILL_IDS.main_idea], "shown", `level ${level} keeps the shared skill ids`);
+  }
   // Level 2 (600L) is grade 2 text, and grade 2's skills ask what the ratings ask
   assert.deepEqual(graphKeys(at(2)), {
     "reading.informational-craft.order-and-cause-effect-patterns": "partly",

@@ -76,7 +76,6 @@ export function pickConversationStyle(previous?: string | null): string {
 
 // --- Lookup tables ---
 
-
 const levelGuide: Record<number, { lexile: string; grade: string; words: string; vocab: string }> = {
   1: { lexile: "~400-500", grade: "2-3", words: "100-200", vocab: "Use simple, common words. Define any science/topic word in the same sentence. Max 1 challenging word per paragraph." },
   2: { lexile: "~550-650", grade: "3-4", words: "200-300", vocab: "Mostly common words. At most 1-2 topic-specific words per paragraph, explained in context." },
@@ -223,7 +222,6 @@ export function comprehensionReportPrompt(articleText: string, transcript: strin
     levelExpectations: levelExpectationsMap[wordingLevel(level)] || levelExpectationsMap[3],
   });
 }
-
 
 export function batchPlannerPrompt(level: number, interests: string, existingTitles: string[], count: number) {
   return interpolate(batchPlannerMd.trimEnd(), {

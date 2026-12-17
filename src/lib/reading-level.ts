@@ -18,7 +18,6 @@
 
 import { lexileForLevel } from "./levels";
 
-
 /** An article this far from its target, or further, is rewritten once */
 export const REWRITE_AT = 150;
 /** A cached article fits a level when it measured within this much of the level's target */

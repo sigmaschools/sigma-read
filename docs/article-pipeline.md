@@ -93,7 +93,7 @@ Level specifications:
 | L3 | 5-6 | 700-800 | 300-400 | 2-3 challenging words per paragraph, contextually clear. |
 | L4 | 7 | 850-950 | 400-500 | Domain vocabulary with context clues. |
 | L5 | 8 | 1000-1100 | 400-600 | Domain-specific with context. Complex structures. |
-| L6 | 8+ | 1150-1250 | 500-600 | Advanced vocabulary. Nuance and inference. |
+| L6 | 8+ | 1150+ | 500-600 | Advanced vocabulary. Nuance and inference. |
 | L7 and up | 8+ | 150L more each level (L7 1300-1400) | 500-600 | Level 6's guidance with the higher Lexile band (`guideAt` in `src/lib/levels.ts`). There is no top level. |
 
 ### Reading-level check

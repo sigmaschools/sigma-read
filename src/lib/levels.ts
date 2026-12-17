@@ -12,6 +12,8 @@
 export const LOWEST_LEVEL = 1;
 /** The highest level that has its own written guidance; levels above it reuse it */
 export const HIGHEST_WORDED_LEVEL = 6;
+/** The highest level the admin page offers and the update API accepts (3300L): not a reading cap, only a typo guard */
+export const HIGHEST_SETTABLE_LEVEL = 20;
 /** Lexile distance between two neighbouring levels */
 export const LEXILE_STEP = 150;
 const LEVEL_1_LEXILE = 450;
@@ -42,8 +44,8 @@ export function guideAt<T extends { lexile: string }>(table: Record<number, T>, 
   return { ...entry, lexile: `~${middle - 50}-${middle + 50}` };
 }
 
-/** The levels an admin can pick from: 1 to 10, and up to two past a student already higher */
+/** The levels an admin can pick from: 1 to 10, and up to two past a student already higher (at most HIGHEST_SETTABLE_LEVEL) */
 export function levelChoices(current: number | null): number[] {
-  const top = Math.max(10, (current ?? 0) + 2);
+  const top = Math.min(HIGHEST_SETTABLE_LEVEL, Math.max(10, (current ?? 0) + 2));
   return Array.from({ length: top }, (_, i) => i + 1);
 }
