@@ -4,7 +4,8 @@ import { SHARED_SKILL_IDS, GRAPH_SKILL_IDS_AT_LEVEL, CCSS_TEXT_MEASURES, GRAPH_S
 
 assert.deepEqual([1, 2, 3, 4, 5, 6].map(levelToLexile), [450, 600, 750, 900, 1050, 1200]);
 assert.equal(levelToLexile(0), 450);
-assert.equal(levelToLexile(9), 1200);
+assert.equal(levelToLexile(7), 1350, "no top level: 150L more each level");
+assert.equal(levelToLexile(9), 1650);
 console.log("✅ levels map to Lexile band midpoints");
 
 const created = new Date("2026-10-01T15:00:00Z");
@@ -101,6 +102,11 @@ console.log("✅ ratings go under the shared reading skill ids");
     "reading.informational-craft.purpose-and-message-grade-3": "not_shown",
   });
   assert.deepEqual(graphKeys(at(3, { text_structure: "great" })), {}, "an unknown rating names no graph skill");
+  // Above level 6 (no top level) the text is above grade 8's measure, like level 6: no graph skill, but the shared ids still go
+  for (const level of [7, 12]) {
+    assert.deepEqual(graphKeys(at(level)), {}, `level ${level} names no graph skill`);
+    assert.equal(at(level)[SHARED_SKILL_IDS.main_idea], "shown", `level ${level} keeps the shared skill ids`);
+  }
   // Level 2 (600L) is grade 2 text, and grade 2's skills ask what the ratings ask
   assert.deepEqual(graphKeys(at(2)), {
     "reading.informational-craft.order-and-cause-effect-patterns": "partly",

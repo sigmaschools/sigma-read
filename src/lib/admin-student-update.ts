@@ -4,6 +4,8 @@
  * Pure, so it can be tested without a database.
  */
 
+import { HIGHEST_SETTABLE_LEVEL } from "./levels";
+
 export interface StudentUpdate {
   dailyArticleCap?: number;
   /** Handled separately: resets the feed mix and writes level history */
@@ -30,7 +32,8 @@ export function parseStudentUpdate(body: unknown): Result {
 
   const fields: [keyof StudentUpdate, number, number, boolean][] = [
     ["dailyArticleCap", 1, 20, false],
-    ["readingLevel", 1, 6, false],
+    // Levels have no top (src/lib/levels.ts); the upper bound only catches a typo
+    ["readingLevel", 1, HIGHEST_SETTABLE_LEVEL, false],
   ];
   for (const [key, min, max, nullable] of fields) {
     const v = intField(b, key, min, max, nullable);

@@ -143,7 +143,7 @@ import type { FeedMix } from "./level-progression-rules";
   assert.strictEqual(placementMove([...at(3, 95), ...at(4, 93)], 4, 1), 5, "second move from a report at the new level");
   assert.strictEqual(placementMove(at(5, 95), 5, 2), null, "at most two placement moves");
   assert.strictEqual(placementMove(at(3, 95, 95, 95, 95, 95), 3, 0), null, "only in the first four sessions");
-  assert.strictEqual(placementMove(at(6, 99), 6, 0), null, "L6 ceiling");
+  assert.strictEqual(placementMove(at(6, 99), 6, 0), 7, "no top level: L6 moves on to L7");
   assert.strictEqual(placementMove(at(1, 10), 1, 0), null, "L1 floor");
   console.log("✅ placementMove");
 }
@@ -171,7 +171,7 @@ import type { FeedMix } from "./level-progression-rules";
   assert.strictEqual(probeServeCount(3, down), 0);
   assert.strictEqual(probeLevelOf(3, DEFAULT_MIX), null);
   assert.strictEqual(probeLevelOf(3, null), null);
-  assert.strictEqual(probeLevelOf(6, up(1)), null, "no level above 6");
+  assert.strictEqual(probeLevelOf(6, up(1)), 7, "no top level: an L6 student probes L7");
   assert.strictEqual(probeLevelOf(1, { ...down }), null, "no level below 1");
 
   assert.strictEqual(probeServeCount(0, up(1)), 0);

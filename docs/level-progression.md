@@ -224,7 +224,7 @@ Every student has a **base level** (their official reading level) and a **feed m
 
 6. **Probe articles are not labeled**: Students never see "this is a harder article" or "this is an easier article." The feed looks the same regardless of mix. Category labels (News/Interest/Explore) stay; level information is never exposed to students.
 
-7. **L6 ceiling**: Students at L6 cannot go higher. Sustained high scores at L6 trigger a guide notification: "[Name] is excelling at our highest level." This is a positive signal for the guide, not a problem to solve.
+7. **No top level** (owner, 17 Dec 2026): level 1 (grades 2-3) is the floor and there is no ceiling. Each level is 150L above the one before (L6 1200L, L7 1350L, L8 1500L...; `src/lib/levels.ts`), so the same rules that move a student from L5 to L6 move them on to L7 and beyond, and an admin can set any level. The written guidance (tutor and report prompts, the writer's vocabulary notes, the grade an answer is judged against) exists for levels 1 to 6; above 6 level 6's is used and only the Lexile target rises. (Before 17 Dec 2026, L6 was the top.)
 
 ### Score Zones Reference
 

@@ -1,4 +1,5 @@
 import { interpolate } from "./interpolate";
+import { guideAt, wordingLevel } from "../levels";
 
 // Static prompts
 import interestInterviewMd from "./md/interest-interview.md";
@@ -115,7 +116,7 @@ const levelExpectationsMap: Record<number, string> = {
 // --- Template functions ---
 
 export function articleGenerationPrompt(level: number, topic: string, type: string) {
-  const guide = levelGuide[level] || levelGuide[3];
+  const guide = guideAt(levelGuide, level);
   return interpolate(articleGenerationMd.trimEnd(), {
     level,
     topic,
@@ -129,7 +130,7 @@ export function articleGenerationPrompt(level: number, topic: string, type: stri
 }
 
 export function sourceRewritePrompt(level: number, type: string, sourceText: string) {
-  const guide = levelGuide[level] || levelGuide[3];
+  const guide = guideAt(levelGuide, level);
   return interpolate(sourceRewriteMd.trimEnd(), {
     level,
     type,
@@ -167,7 +168,7 @@ export function comprehensionConversationPrompt(
   return interpolate(conversationBaseMd.trimEnd(), {
     styleName,
     styleSteps: styleStepsMap[styleName],
-    levelContext: levelContextMap[level] || levelContextMap[3],
+    levelContext: levelContextMap[wordingLevel(level)] || levelContextMap[3],
     likedSection,
     articleText,
     level,
@@ -203,7 +204,7 @@ export function springConversationPrompt(articleText: string, level: number, art
     : "";
   const questionTypeInstructions = level <= 2 ? interpolate(springQuestionLow.trimEnd(), { level }) : level <= 4 ? springQuestionMid.trimEnd() : springQuestionHigh.trimEnd();
   return interpolate(springBaseMd.trimEnd(), {
-    levelContext: springLevelContext[level] || springLevelContext[3],
+    levelContext: springLevelContext[wordingLevel(level)] || springLevelContext[3],
     likedSection,
     articleText,
     level,
@@ -218,10 +219,9 @@ export function comprehensionReportPrompt(articleText: string, transcript: strin
     articleText,
     transcript,
     level,
-    levelExpectations: levelExpectationsMap[level] || levelExpectationsMap[3],
+    levelExpectations: levelExpectationsMap[wordingLevel(level)] || levelExpectationsMap[3],
   });
 }
-
 
 export function batchPlannerPrompt(level: number, interests: string, existingTitles: string[], count: number) {
   return interpolate(batchPlannerMd.trimEnd(), {

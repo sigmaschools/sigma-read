@@ -8,18 +8,17 @@
  */
 
 import { withSharedSkillIds } from "./report-schema";
+import { lexileForLevel } from "./levels";
 
 /**
- * Sigma Read places students in six reading levels, not exact Lexile measures.
- * Each level is reported as the middle of its Lexile band (see levelGuide in src/lib/prompts):
- * L1 ~400-500, L2 ~550-650, L3 ~700-800, L4 ~850-950, L5 ~1000-1100, L6 ~1150+.
+ * Sigma Read places students in reading levels, not exact Lexile measures.
+ * Each level is reported as the middle of its Lexile band (src/lib/levels.ts):
+ * L1 450, L2 600 ... L6 1200, L7 1350, 150L more for each level, with no top.
  */
-const LEXILE_BY_LEVEL: Record<number, number> = { 1: 450, 2: 600, 3: 750, 4: 900, 5: 1050, 6: 1200 };
 
 /** Lexile for a Sigma Read level, as a whole number (850 means 850L; Beginning Reader would be negative). */
 export function levelToLexile(level: number): number {
-  const clamped = Math.min(6, Math.max(1, Math.round(level)));
-  return LEXILE_BY_LEVEL[clamped];
+  return lexileForLevel(level);
 }
 
 /** The build this report came from (contract 2.3) */

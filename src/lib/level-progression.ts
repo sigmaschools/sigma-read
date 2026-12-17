@@ -144,19 +144,17 @@ export async function evaluateProgression(studentId: number): Promise<LevelEvalR
 
   // === NOT PROBING — CHECK IF WE SHOULD START ===
 
-  // Check for upward probe trigger
-  if (level < 6) {
-    if (checkUpwardTrigger(scores)) {
-      return {
-        action: "start_probe_up",
-        newFeedMix: {
-          probeDirection: "up",
-          probePhase: 1,
-          probeStartDate: new Date().toISOString(),
-          probeScores: [],
-        },
-      };
-    }
+  // Check for upward probe trigger (levels have no top: src/lib/levels.ts)
+  if (checkUpwardTrigger(scores)) {
+    return {
+      action: "start_probe_up",
+      newFeedMix: {
+        probeDirection: "up",
+        probePhase: 1,
+        probeStartDate: new Date().toISOString(),
+        probeScores: [],
+      },
+    };
   }
 
   // Check for downward probe trigger (faster response)

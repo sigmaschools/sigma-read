@@ -2,6 +2,7 @@
 
 import { Fragment, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { levelChoices, lexileForLevel } from "@/lib/levels";
 
 interface AdminStudent {
   id: number;
@@ -250,7 +251,7 @@ function EditStudent({ student, onCancel, onSaved }: {
           <span>Reading level</span>
           <select value={readingLevel} onChange={e => setReadingLevel(e.target.value)} className={inputClass}>
             {student.readingLevel === null && <option value="">Not assessed</option>}
-            {[1, 2, 3, 4, 5, 6].map(l => <option key={l} value={l}>L{l}</option>)}
+            {levelChoices(student.readingLevel).map(l => <option key={l} value={l}>L{l} ({lexileForLevel(l)}L)</option>)}
           </select>
         </label>
         <label className="text-xs text-[var(--muted)] space-y-1">

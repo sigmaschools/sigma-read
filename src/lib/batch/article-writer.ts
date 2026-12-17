@@ -7,6 +7,7 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { MODELS, requestSettings } from "../models";
 import type { StoryAngle } from "./story-angles";
+import { guideAt } from "../levels";
 import { parseStructure, STRUCTURE_FIELD, structureLine, type TextStructure } from "./text-structure";
 
 export const BASE_LEVEL = 4;
@@ -228,7 +229,7 @@ export async function writeFromKnowledge(client: Client, topic: SourcedTopic, op
 }
 
 export function adaptPrompt(baseTitle: string, baseBody: string, targetLevel: number, guidance?: string): string {
-  const guide = levelGuide[targetLevel];
+  const guide = guideAt(levelGuide, targetLevel);
   return `Adapt this article to reading level ${targetLevel} (Lexile ${guide.lexile}, Grade ${guide.grade}, ${guide.words} words). Keep same facts, adjust vocabulary/complexity.
 
 ${guide.vocab}

@@ -16,8 +16,7 @@
  *   - Only text written for students is sent, never a student's own words (17.3).
  */
 
-/** The middle of each SigmaRead level's band, on the same scale the Compass level report uses (compass-report.ts) */
-const TARGET_BY_LEVEL: Record<number, number> = { 1: 450, 2: 600, 3: 750, 4: 900, 5: 1050, 6: 1200 };
+import { lexileForLevel } from "./levels";
 
 /** An article this far from its target, or further, is rewritten once */
 export const REWRITE_AT = 150;
@@ -59,9 +58,9 @@ export function storedLevel(m: Measured | null): StoredLevel {
   return m ? { measuredLevel: m.level, levelModelVersion: m.modelVersion, levelReliable: m.reliable } : UNMEASURED;
 }
 
-/** The level an article for SigmaRead level 1-6 is written for */
+/** The Lexile an article for a SigmaRead level is written for: the middle of its band (levels.ts), the same number the Compass level report uses */
 export function targetForLevel(level: number): number {
-  return TARGET_BY_LEVEL[Math.min(6, Math.max(1, Math.round(level)))];
+  return lexileForLevel(level);
 }
 
 /** How a person sees a measured level: always as approximate (contract 17.3) */
