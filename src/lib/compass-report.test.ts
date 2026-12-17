@@ -4,7 +4,8 @@ import { SHARED_SKILL_IDS, GRAPH_SKILL_IDS_AT_LEVEL, CCSS_TEXT_MEASURES, GRAPH_S
 
 assert.deepEqual([1, 2, 3, 4, 5, 6].map(levelToLexile), [450, 600, 750, 900, 1050, 1200]);
 assert.equal(levelToLexile(0), 450);
-assert.equal(levelToLexile(9), 1200);
+assert.equal(levelToLexile(7), 1350, "no top level: 150L more each level");
+assert.equal(levelToLexile(9), 1650);
 console.log("✅ levels map to Lexile band midpoints");
 
 const created = new Date("2026-10-01T15:00:00Z");

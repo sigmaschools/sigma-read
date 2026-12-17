@@ -35,7 +35,7 @@ export const students = pgTable("students", {
   passwordHash: text("password_hash"), // no longer read or written: sign-in is from Compass (migration 0021)
   guideId: integer("guide_id"), // no longer read or set: guides follow reading in Compass (migration 0022); the guides table is gone (0028)
   externalId: text("external_id"), // Compass learner id: who the student is. Set when Compass first opens SigmaRead for them
-  readingLevel: integer("reading_level"), // 1-6, null until assessed
+  readingLevel: integer("reading_level"), // 1 and up (src/lib/levels.ts), null until assessed
   gradeLevel: integer("grade_level"), // actual grade (2-8+)
   age: integer("age"), // student age
   interestProfile: jsonb("interest_profile"),

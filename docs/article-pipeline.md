@@ -93,11 +93,12 @@ Level specifications:
 | L3 | 5-6 | 700-800 | 300-400 | 2-3 challenging words per paragraph, contextually clear. |
 | L4 | 7 | 850-950 | 400-500 | Domain vocabulary with context clues. |
 | L5 | 8 | 1000-1100 | 400-600 | Domain-specific with context. Complex structures. |
-| L6 | 8+ | 1150+ | 500-600 | Advanced vocabulary. Nuance and inference. |
+| L6 | 8+ | 1150-1250 | 500-600 | Advanced vocabulary. Nuance and inference. |
+| L7 and up | 8+ | 150L more each level (L7 1300-1400) | 500-600 | Level 6's guidance with the higher Lexile band (`guideAt` in `src/lib/levels.ts`). There is no top level. |
 
 ### Reading-level check
 
-Every article, base or adapted, is checked against its level's target with Compass's reading-level measure ([compass-integration.md](./compass-integration.md#7-the-reading-level-measure), `src/lib/reading-level.ts`). The target is the middle of the level's Lexile band: 450, 600, 750, 900, 1050, 1200.
+Every article, base or adapted, is checked against its level's target with Compass's reading-level measure ([compass-integration.md](./compass-integration.md#7-the-reading-level-measure), `src/lib/reading-level.ts`). The target is the middle of the level's Lexile band: 450, 600, 750, 900, 1050, 1200, then 150L more for each level above 6 (`lexileForLevel`).
 
 1. **Before writing**, the batch asks Compass what to aim at for the level (about 9 words a sentence at 500L, 11 at 700L, 14 at 900L, 18 at 1100L, plus how common the words should be) and puts that sentence in the writer's prompt. It is fetched once per level.
 2. **After writing**, the article is measured. Its level, the model version and whether the result was reliable are stored on the row (`measured_level`, `level_model_version`, `level_reliable`).
@@ -106,7 +107,7 @@ Every article, base or adapted, is checked against its level's target with Compa
 
 Markdown lists are left out of the measure by Compass, so an article that is mostly a list may come back as not reliable; it is stored that way and never rewritten on that result. The measured level is shown to admins only, as approximate: hover a level on the Articles page.
 
-**Serving.** Articles are still matched to students by their level label (1-6). Within that, the fill of a student's feed uses articles that measured within about 100L of the level's target first (`pickFitFirst`); an unmeasured article counts as fitting, and one that measured further off is used only when the others run out, so the measure never leaves a student with fewer articles. Stories written for the student's own interests are served regardless: they were measured and, if far off, rewritten when they were written.
+**Serving.** Articles are still matched to students by their level label (1 and up). Within that, the fill of a student's feed uses articles that measured within about 100L of the level's target first (`pickFitFirst`); an unmeasured article counts as fitting, and one that measured further off is used only when the others run out, so the measure never leaves a student with fewer articles. Stories written for the student's own interests are served regardless: they were measured and, if far off, rewritten when they were written.
 
 ### Step 5: Buffer Fill
 
@@ -164,7 +165,7 @@ Shared pool of all generated articles.
 | title | text | Article title |
 | topic | text | Topic tag |
 | body_text | text | Full article text |
-| reading_level | int | 1-6 |
+| reading_level | int | 1 and up |
 | sources | jsonb | Source URLs/names |
 | estimated_read_time | int | Minutes |
 | category | varchar(20) | news, general, interest, civic |

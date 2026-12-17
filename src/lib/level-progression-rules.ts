@@ -191,7 +191,7 @@ export function placementMove(
   if (scores.length === 0 || scores.length > PLACEMENT_SESSIONS || movesSoFar >= PLACEMENT_MAX_MOVES) return null;
   const latest = scores[scores.length - 1];
   if (latest.articleLevel !== level) return null;
-  if (latest.score >= placementUpScore(level) && level < 6) return level + 1;
+  if (latest.score >= placementUpScore(level)) return level + 1;
   if (SCORES_MOVE_DOWN && latest.score < PLACEMENT_DOWN_BELOW && level > 1) return level - 1;
   return null;
 }
@@ -203,7 +203,7 @@ export function probeLevelOf(level: number, mix: FeedMix | null | undefined): nu
   if (!mix?.probeDirection) return null;
   if (mix.probeDirection === "down" && !SCORES_MOVE_DOWN) return null;
   const probe = mix.probeDirection === "up" ? level + 1 : level - 1;
-  return probe >= 1 && probe <= 6 ? probe : null;
+  return probe >= 1 ? probe : null;
 }
 
 /**

@@ -139,7 +139,7 @@ export default function StudentDetailPage() {
       1: "L1 (Gr 2-3)", 2: "L2 (Gr 3-4)", 3: "L3 (Gr 5-6)",
       4: "L4 (Gr 7)", 5: "L5 (Gr 8)", 6: "L6 (Gr 8+)",
     };
-    return labels[level] || `L${level}`;
+    return labels[level] || `L${level} (${levelToLexile(level)}L)`;
   };
 
   const scoreColor = (score: number | null) => {

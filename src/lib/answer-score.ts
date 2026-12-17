@@ -10,6 +10,7 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { forJob } from "@/lib/models";
 import { parseJsonResponse } from "@/lib/claude-json";
+import { wordingLevel } from "@/lib/levels";
 
 /** The bar's move for each tier: about five solid answers fill it, ten thin ones don't */
 export const ANSWER_TIER_POINTS = [2, 5, 20, 30] as const;
@@ -19,7 +20,7 @@ export function pointsForTier(tier: number): number {
   return ANSWER_TIER_POINTS[t];
 }
 
-/** The grades each reading level is written for (the tutor's level contexts say the same) */
+/** The grades each reading level is written for (the tutor's level contexts say the same); above 6, level 6's */
 const LEVEL_GRADES: Record<number, string> = { 1: "2-3", 2: "3-4", 3: "5-6", 4: "7", 5: "8", 6: "8 and up" };
 
 export const ANSWER_SCORE_SCHEMA = {
@@ -38,7 +39,7 @@ export function fenced(text: string): string {
 }
 
 export function answerScorePrompt(args: { articleText: string; level: number; question: string; answer: string }): string {
-  const grade = LEVEL_GRADES[args.level] ?? "5-6";
+  const grade = LEVEL_GRADES[wordingLevel(args.level)] ?? "5-6";
   return `A student in grade ${grade} read the article below and is talking about it with a tutor. Rate the student's latest answer to the tutor's message.
 
 Judge it the way a fair teacher of grade ${grade} would: against what a good reader that age would say, not against an adult. A good answer at this grade is often one or two plain sentences. Spelling, grammar and typing don't matter. Reward substance, not length: a short answer that explains with something from the article beats a long one that says little.

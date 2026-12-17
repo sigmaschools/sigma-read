@@ -26,7 +26,8 @@ async function main() {
   // ─── Targets and display ────────────────────────────────────────────────────
   assert.deepEqual([1, 2, 3, 4, 5, 6].map(targetForLevel), [450, 600, 750, 900, 1050, 1200]);
   assert.equal(targetForLevel(0), 450);
-  assert.equal(targetForLevel(9), 1200);
+  assert.equal(targetForLevel(7), 1350, "no top level");
+  assert.equal(targetForLevel(9), 1650);
   assert.equal(displayLevel(710), "710L (approximate)");
   assert.equal(fitsLevel(null, 3), null);
   assert.equal(fitsLevel(840, 3), true);
