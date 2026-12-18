@@ -60,7 +60,7 @@ const ok = run({ "probe.ts": mustPass.join("\n") + "\n" });
 assert.equal(ok.status, 0, ok.out);
 
 // A file not yet added to git is checked too, so the check can run before a commit.
-const notAdded = run({ "probe.ts": mustFail[3] + "\n" }, { track: false });
+const notAdded = run({ "probe.ts": 'const p = { password: "hunter22" };\n' }, { track: false }); // credential-check: allow
 assert.equal(notAdded.status, 1, notAdded.out);
 assert.equal(run({ "probe.ts": "nothing here\n" }, { track: false }).status, 0);
 

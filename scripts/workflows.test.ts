@@ -1,8 +1,9 @@
 // The GitHub Actions workflows keep four habits, so a change to one cannot quietly drop them:
 // every action is pinned to a full commit (a tag can be moved to other code, a commit cannot),
-// every workflow names its permissions, no checkout leaves a token behind for later steps,
-// and a workflow that runs on every pull request reads no secret (only the label-run ones do,
-// and they hand the key to the one step that needs it).
+// every workflow names its permissions and none of them is a write, no checkout leaves a token
+// behind for later steps, and a workflow that runs on every pull request reads no secret. Only
+// the label-run ones do, and there the key is set on the one step that needs it, never on a job
+// or a whole workflow, where the installs could read it.
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -21,7 +22,7 @@ export function problems(name: string, text: string): string[] {
     if (!/^[\w.-]+\/[\w./-]+@[0-9a-f]{40}$/.test(uses[1])) {
       found.push(`${name}:${i + 1} ${uses[1]} is not pinned to a full commit`);
     }
-    if (/^actions\/checkout@/.test(uses[1])) {
+    if (/^actions\/checkout@/i.test(uses[1])) {
       // The step runs to the next list item at the same indent
       const indent = line.match(/^\s*/)![0].length;
       const rest = lines.slice(i + 1);
@@ -34,15 +35,45 @@ export function problems(name: string, text: string): string[] {
   });
 
   if (!/^permissions:/m.test(text)) found.push(`${name} names no permissions at the top`);
-  if (!/types:\s*\[labeled\]/.test(text) && /\bsecrets\./.test(text)) {
-    found.push(`${name} runs on every pull request and reads a secret`);
+  if (/^\s*permissions:\s*write-all\s*$|^\s*[\w-]+:\s*write\s*$/m.test(text)) {
+    found.push(`${name} gives a job write access`);
   }
+
+  const labelRun = /types:\s*\[labeled\]/.test(text);
+  lines.forEach((line, i) => {
+    if (!/\$\{\{[^}]*\bsecrets\b|\bsecrets:\s*inherit\b/.test(line)) return;
+    if (!labelRun) {
+      found.push(`${name}:${i + 1} reads a secret in a workflow that is not run by a label`);
+      return;
+    }
+    // Inside a step: some line above, less indented, starts a list item before any job-level key does
+    const indent = line.match(/^\s*/)![0].length;
+    let inStep = false;
+    for (let j = i - 1, limit = indent; j >= 0; j--) {
+      const at = lines[j].match(/^\s*/)![0].length;
+      if (lines[j].trim() === "" || at >= limit) continue;
+      limit = at;
+      if (/^\s*-\s/.test(lines[j])) inStep = true;
+      if (/^\s*steps:\s*$/.test(lines[j])) break;
+      if (at === 0) { inStep = false; break; }
+    }
+    if (!inStep) found.push(`${name}:${i + 1} sets a secret outside a single step`);
+  });
   return found;
 }
 
 // The check itself catches each habit when it is broken.
 assert.equal(problems("x.yml", "permissions:\n  contents: read\njobs:\n  a:\n    steps:\n      - uses: actions/checkout@v4\n").length, 2);
 assert.equal(problems("x.yml", "jobs:\n  a:\n    steps:\n      - run: echo ${{ secrets.KEY }}\n").length, 2);
+const top = "on:\n  pull_request:\n    types: [labeled]\npermissions:\n  contents: read\n";
+const key = "KEY: ${{ secrets.KEY }}";
+assert.deepEqual(problems("x.yml", `${top}jobs:\n  a:\n    steps:\n      - name: one\n        env:\n          ${key}\n        run: true\n`), []);
+assert.equal(problems("x.yml", `${top}jobs:\n  a:\n    env:\n      ${key}\n    steps:\n      - run: true\n`).length, 1);
+assert.equal(problems("x.yml", `${top}env:\n  ${key}\njobs:\n  a:\n    steps:\n      - run: true\n`).length, 1);
+assert.equal(problems("x.yml", "permissions:\n  contents: read\njobs:\n  a:\n    steps:\n      - run: echo ${{ secrets['KEY'] }}\n").length, 1);
+assert.equal(problems("x.yml", "permissions:\n  contents: read\njobs:\n  a:\n    uses: ./.github/workflows/b.yml\n    secrets: inherit\n").length, 2);
+assert.equal(problems("x.yml", "permissions: write-all\njobs: {}\n").length, 1);
+assert.equal(problems("x.yml", "permissions:\n  contents: read\njobs:\n  a:\n    permissions:\n      pull-requests: write\n").length, 1);
 assert.deepEqual(
   problems(
     "x.yml",

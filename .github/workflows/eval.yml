@@ -36,10 +36,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
-      # The key reaches only the eval steps, never the installs
-      - run: npm ci --no-audit --no-fund
+      # The key reaches only the eval steps, never the installs, and the installs run no package scripts
+      # (a script could otherwise leave something behind for the keyed steps to run)
+      - run: npm ci --no-audit --no-fund --ignore-scripts
         working-directory: base
-      - run: npm ci --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund --ignore-scripts
         working-directory: head
       - name: Before (base branch)
         working-directory: base
