@@ -1,6 +1,6 @@
 -- Linked the founder's admin row to their Compass person id once, in production (their SigmaRead
 -- admin email is not their Compass email, so the first-visit email match could not link them).
--- Applied and recorded in schema_migrations; its statement was removed so this file names no one.
+-- Applied and recorded in schema_migrations, and its statement was removed so this file names no one.
 -- scripts/migrate.mjs skips comment-only text, so on a new database this file runs no statement.
 -- On a rebuilt database, link the founder's admin row by hand: set admins.external_id to their
 -- Compass person id.
