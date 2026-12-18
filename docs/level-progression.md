@@ -1,15 +1,5 @@
 # Reading Level Progression Rules
 
-## Research: How Commercial EdTech Products Handle Level Progression
-
-### 1. Khan Academy — Mastery Levels
-Khan Academy uses a 4-tier skill mastery system: **Attempted → Familiar → Proficient → Mastered**.
-
-**Level up mechanics:**
-- **Attempted → Familiar**: Score 70-85% on an exercise, OR answer correctly on a mixed-skill quiz
-- **Familiar → Proficient**: Score 100% on an exercise, OR answer correctly on a mixed-skill assessment while at Familiar
-- **Proficient → Mastered**: Answer correctly on a **Unit Test** while at Proficient — this is the key gate
-
 > **Since December 2026, discussion scores move no one down** (`SCORES_MOVE_DOWN = false` in
 > `src/lib/level-progression-rules.ts`). The score rates how well a student talks about an article,
 > not how well they read it: across one real student's 48 discussions it averaged about 70 whether
@@ -19,129 +9,67 @@ Khan Academy uses a 4-tier skill mastery system: **Attempted → Familiar → Pr
 > works as described below, and an admin can still set any level by hand. Everything this document
 > says about mixing or moving down describes the code as it would run with the switch on.
 
-**Level down mechanics:**
-- Mastered → Proficient: Score 70-99% on an exercise
-- Mastered → Familiar: Score **below 70%** on an exercise (drops TWO levels)
-- Any level → lower: Miss questions on assessments
+## Research: How Learning Products Handle Level Progression
 
-**Key design choice**: Khan requires **multiple contexts** to reach full mastery (exercise → quiz → unit test). A single exercise can get you to Proficient, but you need a unit test to reach Mastered. This ensures demonstrated skill transfer, not just familiarity with one problem set.
+Seven widely used learning products were studied in early 2026: a math and general-subject practice site, an adaptive skills-practice site, a levelled news-article site, an early-reading program, a mastery-based math course, an adaptive news-reading program and a language-learning app. What each taught us is below, described by what it does rather than by name.
 
-**Relevance to SigmaRead**: Khan's insight is that moving up should require demonstration in multiple contexts. For us, that maps to multiple articles across different topics — one great conversation about a topic the student already knows shouldn't trigger a level change.
+### 1. Mastery tiers that need several contexts
+A practice site moves each skill through four tiers (attempted, familiar, proficient, mastered). One good exercise can lift a skill to proficient, but mastered needs a mixed unit test. A low score at the top tier drops the skill two tiers.
 
-### 2. IXL — SmartScore
-IXL uses a continuous 0-100 "SmartScore" that adapts within a single practice session.
+**Relevance to SigmaRead**: moving up should need success in several contexts. For us that means several articles on different topics: one great conversation about a topic the student already knows shouldn't change the level.
 
-**Progression zones:**
-- **0-69**: Learning zone — large gains for correct answers, small penalties for incorrect
-- **70-79**: Approaching proficiency — balanced gains/penalties
-- **80** = **Proficient** (the primary teacher-facing target)
-- **80-89**: Above proficiency — smaller gains, larger penalties
-- **90-100**: **Challenge Zone** — questions get harder, only 1-2 points per correct answer, 3-8 point penalties for mistakes. Must answer ~10 consecutive correctly to reach 100.
-- **100** = **Mastered**
+### 2. A score that is hard to push to the top
+An adaptive practice site uses a 0-100 score within a session: big gains and small penalties while learning, 80 as "proficient", and from 90 up harder questions, 1-2 points per right answer and 3-8 point penalties per mistake, so about 10 right in a row are needed to reach 100.
 
-**Key design choice**: IXL makes the path from 80→100 deliberately hard. The questions get harder AND the scoring tightens. This prevents "coasting" — you can't mastery-farm by answering easy questions. Penalties escalate as you get higher, so a student can't stay at a level they don't genuinely belong at.
+**Relevance to SigmaRead**: asymmetric weighting. Once a student has moved up, a poor score should carry more weight than while they are finding their footing.
 
-**Relevance to SigmaRead**: The asymmetric penalty structure is directly applicable. When a student is performing well, wrong answers should weigh more heavily than when they're still finding their footing. For us: once a student has leveled up, a poor score should carry more weight in the evaluation window than when they're establishing themselves at a level.
+### 3. A cautious start that gains confidence
+A levelled-article site starts a student at grade level minus one (grade 5 without a grade), starts adjusting after one quiz, grows more confident over about eight, and keeps recalculating from quiz results (weighted most), other in-article activities, grade and an optional standardized test score. Teachers can override and lock a level.
 
-### 3. Newsela — Adaptive Article Levels
-Newsela is the closest commercial product to SigmaRead (articles at multiple reading levels with comprehension quizzes).
+**Relevance to SigmaRead**: the strongest model for us. Start from a reasonable default, adjust early but cautiously, and make bigger moves as evidence builds. Slightly easy beats slightly hard for first impressions.
 
-**Level adjustment mechanics:**
-- Default starting level: **grade level minus one** (or grade 5 if no grade set)
-- Adaptive adjustment begins after **at least 1 quiz**, with confidence growing over more quizzes
-- Earlier documentation references needing **8 completed quizzes** before the system has high confidence in its level recommendation
-- Level is **continuously recalculated** based on weighted factors: prior quiz performance (heaviest weight), Check for Understanding activities, Guided Highlighting, grade level, and optional NWEA/MAP scores
-- Teachers can override and lock student levels at any time
+### 4. Two activities at 90% before advancing
+An early-reading program places a student with activities and moves them up only after 90% or more on two different activities at a level; when accuracy drops it moves them down until placement is found. In regular use, a struggling student gets extra instruction, targeted practice and a recheck before moving on.
 
-**Key design choice**: Newsela starts conservative (grade level minus one) and builds confidence gradually. It doesn't wait for 8 quizzes to make ANY adjustment — it starts adjusting after 1, but its confidence in the recommendation grows with more data. This is a Bayesian approach: strong prior (grade level), updated by evidence.
+**Relevance to SigmaRead**: requiring strong results across different articles and topics guards against a topic the student happens to know well.
 
-**Relevance to SigmaRead**: This is the strongest model for us. Start with a reasonable default, begin adjusting early but cautiously, increase confidence (and willingness to make bigger moves) as data accumulates. The "grade minus one" default is smart — slightly easy is better than slightly hard for first impressions.
+### 5. Mastery that decays and is reviewed
+A mastery-based math course tracks each topic separately, unlocks a topic only when its prerequisites are mastered, lets mastery decay without review, estimates ability from every answer, and counts work on advanced topics as partial review of their prerequisites.
 
-### 4. Lexia Core5 — Placement and Advancement
-Lexia Core5 (K-5 reading) uses an auto-placement assessment followed by continuous in-program advancement.
+**Relevance to SigmaRead**: a level should rest on evidence gathered over time, not one result, and a level change should keep being checked: if a student struggles at the new level, respond quickly.
 
-**Placement mechanics:**
-- Students complete activities at a level
-- If they demonstrate **≥90% accuracy** on **both** activities at a level, they advance to the next level
-- If accuracy drops, they drop levels until placement is found
-- Teachers can see if a student has "High Accuracy and Fast Rate" across all 5 activities, suggesting they might belong higher
+### 6. A diagnostic plus monthly adjustment
+An adaptive news-reading program runs a formal diagnostic three times a year and between them adjusts the reading measure monthly from completed activities, with teachers able to adjust by hand.
 
-**Advancement during regular use:**
-- Students advance through units by demonstrating mastery
-- If they struggle, the system branches to additional instruction before allowing progression
-- 3-step branching: initial instruction → targeted practice on errors → reassessment
+**Relevance to SigmaRead**: monthly is too slow for us (about 3 articles a day), but judging over a window of articles rather than reacting to each one is sound.
 
-**Key design choice**: Lexia requires proficiency on **two different activities** at the same level — not just one. This guards against topic-specific flukes. The 90% threshold is high, ensuring clear mastery before advancement.
+### 7. Aiming for about 80% success
+A language-learning app estimates both learner ability and exercise difficulty after every answer and aims for about 80% success, the zone of "desirable difficulty", reporting better learning in its own tests.
 
-**Relevance to SigmaRead**: The "two different activities" requirement maps well to our context — we should require strong performance across multiple articles/topics, not just one subject the student happens to know well.
-
-### 5. Math Academy — Knowledge Graph and Spaced Repetition
-Math Academy's approach is fundamentally different (topic-by-topic mastery, not a single "level"), but their principles are highly relevant.
-
-**Mastery mechanics:**
-- Each topic requires demonstrated mastery before unlocking dependent topics
-- Mastery is tracked through spaced repetition — a student's "knowledge" of a topic decays over time
-- If a student goes too long without review, their mastery degrades
-- The diagnostic algorithm finds the student's "knowledge frontier" — the boundary between what they know and don't know
-- **Student ability is estimated from accuracy on prerequisites and updated with each answer**
-
-**Key design choices:**
-- Mastery is not binary — it's a continuous measure that decays
-- The system estimates **student learning speed** as ratio of student ability to topic difficulty
-- Answers on advanced topics give partial credit to prerequisite topics ("implicit repetition"), but discounted based on timing
-- Failed reviews on prerequisites penalize dependent topics too
-
-**Relevance to SigmaRead**: Math Academy's core insight is that mastery should be based on accumulated evidence over time, not single-point measurements. Their spaced repetition approach means a topic isn't "done" after one success — the student must demonstrate retained understanding. For us: even after a student levels up, their continued performance should validate that decision. If they start struggling at the new level, the system should respond quickly.
-
-### 6. Achieve3000 — LevelSet
-Achieve3000 (closest to SigmaRead in product design — adaptive news articles with comprehension activities).
-
-**Level mechanics:**
-- Formal diagnostic (LevelSet) administered **3 times per year** (beginning, middle, end)
-- Between diagnostics, Lexile is adjusted monthly based on completed activities
-- Only activities completed during **official school hours** count toward adjustment
-- Teachers can manually adjust within 3 weeks of the last LevelSet
-- 12 difficulty levels available
-
-**Key design choice**: Achieve3000 uses a **dual system**: formal diagnostics for major placement, embedded assessment for fine-tuning. The monthly adjustment cadence (not per-session) means they're looking at trends, not individual data points.
-
-**Relevance to SigmaRead**: The monthly cadence isn't right for us (our students do 3 articles/day, so we'd have 60-90 data points per month). But the principle of periodic evaluation windows rather than per-session reactions is sound.
-
-### 7. Duolingo — Birdbrain
-Duolingo's Birdbrain model uses machine learning to predict exercise difficulty for each learner.
-
-**Key mechanics:**
-- Continuous estimation of both **learner ability** and **exercise difficulty**
-- When a learner gets an exercise wrong, Birdbrain lowers the estimate of user ability AND raises the estimate of exercise difficulty
-- Exercise difficulty is adjusted **on the fly within a session**
-- Goal: keep exercises at ~80% success rate (the "desirable difficulty" zone)
-- Result: 14% improvement in learning outcomes in A/B tests
-
-**Key design choice**: Duolingo targets an **80% success rate** — not 100%, not 60%. This aligns with research on "desirable difficulty" — challenging enough to promote learning, achievable enough to maintain motivation.
-
-**Relevance to SigmaRead**: The 80% target maps to a score of ~80 in our system. Students scoring 75-85 consistently are ideally placed. This validates our intuition that 85+ means "ready for harder" rather than 70+ (which would be too aggressive).
+**Relevance to SigmaRead**: scores around 75-85 mean a student is well placed, so 85+ means "ready for harder", not 70+.
 
 ---
 
 ## Synthesis: What the Best Products Have in Common
 
-1. **No single-session level changes**: Every product requires accumulated evidence. Khan needs exercises + quizzes + unit tests. IXL needs ~10 consecutive correct at the hard end. Newsela builds confidence over multiple quizzes. Lexia requires 90%+ on two different activities.
+1. **No single-session level changes**: every product needs accumulated evidence (several contexts, a run of right answers, confidence over several quizzes, two activities at 90%).
 
-2. **Conservative starting position**: Newsela starts at grade minus one. Lexia starts with a placement assessment. Achieve3000 uses a formal diagnostic. Nobody throws students into the deep end.
+2. **Conservative starting position**: grade minus one, a placement assessment or a formal diagnostic. Nobody throws students into the deep end.
 
-3. **Asymmetric response**: Going up is harder than going down. IXL's penalty structure escalates at higher scores. Khan drops you two levels if you score below 70% at Mastered. The cost of being placed too high (frustration/disengagement) is universally recognized as worse than too low.
+3. **Asymmetric response**: going up is harder than going down. Being placed too high (frustration, giving up) is treated as worse than too low.
 
-4. **Multiple contexts required**: Khan requires success across exercises AND assessments. Lexia requires two different activities. This prevents topic-specific flukes from causing level changes.
+4. **Multiple contexts required**: success across different activities or tests, so a topic-specific fluke cannot change a level.
 
-5. **~80% as the sweet spot**: Duolingo targets 80% success. IXL defines 80 as "proficient." The Lexile Framework targets 75% comprehension. Everybody converges on the same zone.
+5. **~80% as the sweet spot**: products aim for about 80% success or define 80 as proficient, and the Lexile Framework targets 75% comprehension.
 
-6. **Teacher/guide override always available**: Every product lets educators override the algorithm. The human in the loop is a safety valve.
+6. **Teacher/guide override always available**: every product lets educators override the algorithm. The human in the loop is a safety valve.
+
 
 ---
 
 ## Critical Consideration: AI-as-Assessor Uncertainty
 
-Unlike Khan Academy (math is right or wrong) or IXL (objective answers), SigmaRead's comprehension scores are AI-generated judgments. The AI runs the conversation AND grades comprehension. There is no external validator.
+Unlike practice products whose answers are simply right or wrong, SigmaRead's comprehension scores are AI-generated judgments. The AI runs the conversation AND grades comprehension. There is no external validator.
 
 A slightly different opening question, a different conversation style, or a student's phrasing being misinterpreted could swing a score by 10-15 points. This is inherent noise in our signal that objective-assessment products don't have.
 

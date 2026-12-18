@@ -1,2 +1,4 @@
--- The founder's SigmaRead admin email is not their Compass email, so the first-visit email match cannot link them: link that admin row to their Compass person id
-UPDATE "admins" SET "external_id" = 'b34efc98-c7bc-46a8-bfaa-22c9609f9005' WHERE lower("email") = 'wayne@sigmaschool.us' AND "external_id" IS NULL AND NOT EXISTS (SELECT 1 FROM "admins" WHERE "external_id" = 'b34efc98-c7bc-46a8-bfaa-22c9609f9005');
+-- Linked the founder's admin row to their Compass person id once, in production (their SigmaRead
+-- admin email is not their Compass email, so the first-visit email match could not link them).
+-- Applied and recorded in schema_migrations; its statement was removed so this file names no one.
+-- A new database needs no such link: an admin is linked on first visit by email.

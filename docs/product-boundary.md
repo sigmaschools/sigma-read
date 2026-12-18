@@ -62,7 +62,7 @@ Brief conversation with AI (3-4 turns) → Self-assessment → Next article
 - Need: at-a-glance signal on who's succeeding and who's struggling
 - Need: honest comprehension data, not inflated metrics
 - Some influence over content direction, not full editorial control
-- Check-in patterns vary: daily (Calie) to weekly (Tom) to sporadic (David)
+- Check-in patterns vary: daily (Nora) to weekly (Tom) to sporadic (David)
 
 ### NOT for:
 - Schools wanting same-pace, whole-class instruction
@@ -103,12 +103,12 @@ If any answer is wrong, the improvement needs explicit founder approval.
 ## Competitive Moat
 "SigmaRead gets to know your kid. No multiple choice. Kids discuss articles with an AI that genuinely assesses comprehension. They can look up any word and hear its pronunciation. We have a track record of improved MAP scores."
 
-vs. Khan Academy: "Great tool, but not personalized to your kid's interests."
-vs. ChatGPT: "Not designed for kids, no guide dashboard, no progress tracking."
-vs. Reading Eggs: "Gamified to the point of distraction. We focus on actual comprehension."
+vs. general lesson-and-practice sites: "Great tool, but not personalized to your kid's interests."
+vs. a general-purpose AI chatbot: "Not designed for kids, no guide dashboard, no progress tracking."
+vs. gamified reading apps: "Gamified to the point of distraction. We focus on actual comprehension."
 
 ## Design Principles
-- Clean, minimal, calm — Apple Notes, not Duolingo
+- Clean, minimal, calm — Apple Notes, not a gamified learning app
 - Students have one path forward
 - Scores are for guides, not students
 - Content accuracy is non-negotiable

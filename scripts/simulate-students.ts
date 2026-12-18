@@ -16,7 +16,7 @@
  *   npx tsx --require ./scripts/md-require.cjs scripts/simulate-students.ts --level=1           # Only L1 students
  *   npx tsx --require ./scripts/md-require.cjs scripts/simulate-students.ts --dry-run           # Show what would happen
  * 
- * NEVER simulates: Max Vaughan, un-onboarded students
+ * NEVER simulates: the pilot student (a real user), un-onboarded students
  */
 
 import Anthropic from "@anthropic-ai/sdk";

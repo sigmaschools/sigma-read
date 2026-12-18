@@ -2,8 +2,8 @@
 //
 // Every list here is searched with Anthropic's web search tool restricted to its domains
 // (`allowed_domains` also covers subdomains). Pages must be free to read without a login or
-// script: the batch fetches plain HTML. Paywalled or closed sites were dropped: Newsela
-// (paywall; its search hits were company blog posts), TweenTribune (closed), DK Find Out (closed).
+// script: the batch fetches plain HTML. Paywalled or closed sites were dropped: a
+// levelled-article site (paywall; its search hits were company blog posts) and two closed kids' sites.
 
 /** Free news sites written for kids. First stop for the daily news article. */
 export const KID_NEWS_DOMAINS = [

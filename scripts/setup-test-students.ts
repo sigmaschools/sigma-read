@@ -3,7 +3,7 @@
  * 
  * Removes old test accounts (teststudent, newstudent) and ensures
  * all test students have proper names and personas. Leaves a few
- * un-onboarded for testing. Never touches Max Vaughan.
+ * un-onboarded for testing. Never touches the pilot student.
  */
 
 import { neon } from "@neondatabase/serverless";

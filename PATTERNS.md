@@ -305,7 +305,7 @@ main().catch(console.error);
 - Another detail
 ```
 
-- Use `wvaughan@gmail.com` as git author (Vercel team requirement)
+- Author commits with the founder's email, the one on the Vercel team (Vercel deploys only commits a team member authored)
 - All changes go through PRs to `main` — no direct pushes
 - Branch naming: `fix/`, `feat/`, `chore/` prefixes
 - CI must pass (build on Node 20 + 22) before merging

@@ -49,7 +49,7 @@ import { normalizeInterestProfile } from "./normalize-interests";
   console.log("✅ Deduplicates primary + secondary (case-insensitive, first wins)");
 }
 
-// ─── Test: topics/categories format (Max's profile) ─────────────────────────
+// ─── Test: topics/categories format (the pilot student's profile) ─────────────────────────
 {
   const result = normalizeInterestProfile({
     topics: ["StarCraft", "airsoft", "SpaceX", "firefighting", "fire suppression systems", "paramedics"],
@@ -58,7 +58,7 @@ import { normalizeInterestProfile } from "./normalize-interests";
   assert.deepStrictEqual(result, {
     interests: ["StarCraft", "airsoft", "SpaceX", "firefighting", "fire suppression systems", "paramedics", "gaming", "tactical sports", "space exploration", "emergency services"],
   });
-  console.log("✅ topics/categories format (Max's profile)");
+  console.log("✅ topics/categories format (the pilot student's profile)");
 }
 
 // ─── Test: Flat array ───────────────────────────────────────────────────────

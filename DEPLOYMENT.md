@@ -37,7 +37,7 @@ Real learners' accounts are not listed here.
 ## Repo
 https://github.com/sigmaschools/sigma-read (main branch; the Vercel project is still named `sigma-reader`)
 
-Git commits use `wvaughan@gmail.com` (required by Vercel team).
+Git commits are authored with the founder's email, the one on the Vercel team: Vercel deploys only commits a team member authored. Ask the founder if you do not have it.
 
 ## Key API Routes
 | Route | Purpose |
@@ -53,7 +53,7 @@ Git commits use `wvaughan@gmail.com` (required by Vercel team).
 | `/api/reports` | Comprehension reports |
 
 ## Reset Pattern
-To fully reset a student (e.g., Wayne's account):
+To fully reset a test student:
 ```sql
 -- Delete in order (FK constraints)
 DELETE FROM comprehension_reports WHERE conversation_id IN (SELECT c.id FROM conversations c JOIN reading_sessions rs ON c.reading_session_id = rs.id WHERE rs.student_id = ?);

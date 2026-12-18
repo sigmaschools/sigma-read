@@ -31,7 +31,7 @@ Each conversation randomly selects one of six styles. The style is picked **once
 | **Detail → Big Picture** | Start with a specific vivid detail | Ask what bigger idea it connects to | Summarize the whole article |
 | **Creative** | "If you could ask the author one question..." | Explore why they chose that | Pull together the main point |
 
-**Why 6 styles?** Max (age 10) tested SigmaRead and noticed after just 2 articles that conversations felt "scripted — same questions in same order every time." The variety fixes that.
+**Why 6 styles?** The pilot student (age 10) tested SigmaRead and noticed after just 2 articles that conversations felt "scripted — same questions in same order every time." The variety fixes that.
 
 **Why random?** We considered matching styles to student personality or article type, but randomness is simpler and ensures every student encounters every style over time.
 
@@ -50,7 +50,7 @@ This is the most critical prompt rule. AI messages must be **short**. Kids write
 
 A message is a short thought of Sigma's own plus one directive ("Pick a fact from the article that stands out and tell me why", not "What surprised you most?"). The owner (2026-11-01): a question now and then is fine, but it can't be all questions; directives feel like a conversation, a string of questions like a quiz. PR #98 had dropped the original "directives, not questions" rule and the tutor drifted to a question every turn. The server enforces it (`questionInARow` in `src/lib/conversation-turn.ts`): an opener that ends in a question, or a second question in a row, gets one rewrite as a directive. Short tag invites ("Wild, right?") don't count as questions. L1-2 caps were raised from 15/20 words on 2026-11-01: at 20 words a Level 2 discussion became "Makes sense! Why...?" over and over, a dry series of questions. The tutor doesn't retell the article: the student has it open, and the directive can point to the spot. The 2026-10-30 baseline eval found L3-L5 tutor turns averaging about 60 words, mostly from re-explaining.
 
-**Why?** Max's second test session revealed the AI was averaging 3-4 sentences per message while he wrote 1-2. An adult talking at a kid, not with them. The fix is short messages, not bare prompts: two short sentences, one of them Sigma's own thought, ending with a directive.
+**Why?** The pilot student's second test session revealed the AI was averaging 3-4 sentences per message while he wrote 1-2. An adult talking at a kid, not with them. The fix is short messages, not bare prompts: two short sentences, one of them Sigma's own thought, ending with a directive.
 
 ---
 
