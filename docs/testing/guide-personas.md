@@ -1,6 +1,6 @@
 # SigmaRead Guide Personas
 
-## 1. Nora Garrett — The Hands-On Guide
+## 1. Nora Hale — The Hands-On Guide
 **Role:** Lead guide at Sigma School
 **Students:** 8 (our test group)
 **Tech comfort:** High — uses apps daily, comfortable with dashboards

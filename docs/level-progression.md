@@ -64,7 +64,6 @@ A language-learning app estimates both learner ability and exercise difficulty a
 
 6. **Teacher/guide override always available**: every product lets educators override the algorithm. The human in the loop is a safety valve.
 
-
 ---
 
 ## Critical Consideration: AI-as-Assessor Uncertainty

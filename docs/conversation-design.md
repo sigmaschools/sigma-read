@@ -31,7 +31,7 @@ Each conversation randomly selects one of six styles. The style is picked **once
 | **Detail → Big Picture** | Start with a specific vivid detail | Ask what bigger idea it connects to | Summarize the whole article |
 | **Creative** | "If you could ask the author one question..." | Explore why they chose that | Pull together the main point |
 
-**Why 6 styles?** The pilot student (age 10) tested SigmaRead and noticed after just 2 articles that conversations felt "scripted — same questions in same order every time." The variety fixes that.
+**Why 6 styles?** The pilot student tested SigmaRead and noticed after just 2 articles that conversations felt "scripted — same questions in same order every time." The variety fixes that.
 
 **Why random?** We considered matching styles to student personality or article type, but randomness is simpler and ensures every student encounters every style over time.
 
