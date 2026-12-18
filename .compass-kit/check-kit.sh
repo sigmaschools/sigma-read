@@ -9,14 +9,33 @@
 # Fails when the kit's stamped files are missing or edited, when a file .compass-kit/config
 # implies is not stamped, when anything sits in .compass-kit/ beside them, when the
 # repository's agent files do not point at the rules near their top, or when an app has no
-# decision log. It needs nothing outside this repository and no network. Any error from a
-# tool it relies on (a hash tool that fails, a file it cannot read) fails the check; it never
-# passes it.
+# decision log. The stamped files include the copies of Compass documents in
+# .compass-kit/compass/, the one folder below .compass-kit/ the kit writes: every file there
+# must be listed in MANIFEST and unedited, and nothing there may be a link. It needs nothing
+# outside this repository and no network. Any error from a tool it relies on (a hash tool that
+# fails, a file it cannot read) fails the check; it never passes it.
 # Usage: bash .compass-kit/check-kit.sh
 #        bash check-kit.sh --read-config <config file> <repository>
-#   The second form is how first-party-kit/sync.sh reads a repository's config, so the two
-#   apply one set of rules: it prints the settings as key=value lines, or why it refuses them.
+#        bash check-kit.sh --doc-pattern
+#   The second form is how first-party-kit/sync.sh reads a repository's config, and the third
+#   how it reads the pattern a copied document's path must fit, so the two apply one set of
+#   rules: it prints the settings as key=value lines, or why it refuses them.
 set -uo pipefail
+
+# The copies of Compass documents sit in .compass-kit/compass/, at the paths they have in the
+# Compass repository, beside the README the kit writes there. Each part of such a path begins
+# with a letter or a digit and holds only letters, digits, '_' and '-', with single dots
+# between them, and the file is Markdown or text: nothing a linter or bundler acts on.
+doc_re='^\.compass-kit/compass/([A-Za-z0-9][A-Za-z0-9_-]*(\.[A-Za-z0-9_-]+)*/)*[A-Za-z0-9][A-Za-z0-9_-]*(\.[A-Za-z0-9_-]+)*\.(md|txt)$'
+# Every pattern here reads bytes (the C locale), so a letter range never takes in a letter
+# from another alphabet.
+export LC_ALL=C
+doc_path() { [[ $1 =~ $doc_re ]]; } # doc_path PATH: true when PATH fits doc_re
+if [ "${1:-}" = --doc-pattern ]; then
+  [ $# -eq 1 ] || { echo "usage: check-kit.sh --doc-pattern" >&2; exit 2; }
+  printf '%s\n' "$doc_re"
+  exit 0
+fi
 
 # The design files sync copies into the folder .compass-kit/config names: all of them, as
 # `compass app init` copies them (compass/design/design.go, Names), or with design_files=tokens
@@ -159,21 +178,27 @@ edited_advice="this file comes from the first-party kit and must not be edited h
 # stamped file cannot be taken out of the check by dropping its line.
 required=".compass-kit/VERSION .compass-kit/KIND .compass-kit/RULES.md .compass-kit/check-kit.sh
 .compass-kit/check-kind.sh .compass-kit/check-clean-release.sh .compass-kit/run-checks.sh
-.compass-kit/check-no-credentials.sh .compass-kit/check-forbidden-terms.sh .github/workflows/compass-kit.yml"
+.compass-kit/check-no-credentials.sh .compass-kit/check-forbidden-terms.sh .github/workflows/compass-kit.yml
+.compass-kit/compass/README.md .compass-kit/compass/APP-CONTRACT.md .compass-kit/compass/docs/design/README.md"
 
 hash_re='^[0-9a-f]{64}$'
-sha256() { # sha256 FILE: prints the file's sha256, or fails
-  local out
+sha256_all() { # sha256_all FILE...: prints each file's sha256, one line each in order, or fails
+  local out line i=0 files=("$@")
   if command -v sha256sum >/dev/null 2>&1; then
-    out=$(sha256sum < "$1") || return 1
+    out=$(sha256sum -- "$@") || return 1
   elif command -v shasum >/dev/null 2>&1; then
-    out=$(shasum -a 256 < "$1") || return 1
+    out=$(shasum -a 256 -- "$@") || return 1
   else
     return 1
   fi
-  out=${out%% *}
-  [[ $out =~ $hash_re ]] || return 1
-  printf '%s\n' "$out"
+  while IFS= read -r line; do
+    [ "$i" -lt "${#files[@]}" ] && [[ ${line:0:64} =~ $hash_re ]] && [ "${line:64}" = "  ${files[i]}" ] || return 1
+    printf '%s\n' "${line:0:64}"
+    i=$((i + 1))
+  done <<EOF
+$out
+EOF
+  [ "$i" -eq "${#files[@]}" ]
 }
 
 # 1. The three files that say what was delivered. (A stamped file that is a link is found below.)
@@ -200,8 +225,9 @@ fi
 
 # The repository's own settings (read_config above): which design files go in which folder,
 # where the browser helper goes, and where the decision log is. Only those files, the two
-# .github files and files directly in .compass-kit/ may be listed in MANIFEST, because sync
-# removes a listed file a later version no longer ships; and every file config implies must be.
+# .github files, files directly in .compass-kit/ and copies of Compass documents in
+# .compass-kit/compass/ (doc_re above) may be listed in MANIFEST, because sync removes a listed
+# file a later version no longer ships; and every file config implies must be.
 if ! read_config .compass-kit/config "$root"; then
   problem .compass-kit/config "$cfg_error; sync refuses it too"
   design_dir="" design_set="" helper_file="" decision_log=""
@@ -209,7 +235,9 @@ fi
 kit_path() { # kit_path PATH: true when PATH is one the kit may stamp in this repository
   local f
   case $1 in
-    .compass-kit/MANIFEST | .compass-kit/config | .compass-kit/*/*) return 1 ;;
+    .compass-kit/MANIFEST | .compass-kit/config | .compass-kit/compass) return 1 ;;
+    .compass-kit/compass/*) doc_path "$1"; return ;;
+    .compass-kit/*/*) return 1 ;;
     .compass-kit/?* | .github/workflows/compass-kit.yml | .github/pull_request_template.md) return 0 ;;
   esac
   if [ -n "$helper_file" ] && [ "$1" = "$helper_file" ]; then return 0; fi
@@ -217,11 +245,28 @@ kit_path() { # kit_path PATH: true when PATH is one the kit may stamp in this re
   return 1
 }
 
+# through_link PATH: true when PATH, or any folder on the way to it, is a link. Nothing is read
+# through one, since a link may lead anywhere.
+through_link() {
+  local prefix="" rest=$1 part
+  while :; do
+    part=${rest%%/*}
+    prefix=${prefix:+$prefix/}$part
+    [ -L "$prefix" ] && return 0
+    [ "$prefix" = "$1" ] && return 1
+    rest=${rest#*/}
+  done
+}
+
 # 2. MANIFEST: one line per stamped file, "<sha256>  <path>".
 listed=$(mktemp "${TMPDIR:-/tmp}/check-kit.XXXXXX") || { echo "check-kit: cannot make a temporary file" >&2; exit 2; }
 trap 'rm -f "$listed"' EXIT
 line_re='^([0-9a-f]{64})  ([^[:space:]].*)$'
 n=0
+seen="
+"
+to_hash=()
+wanted=()
 # shellcheck disable=SC2094 # the loop reads MANIFEST; problem() only names it on stdout
 while IFS= read -r line || [ -n "$line" ]; do
   n=$((n + 1))
@@ -242,26 +287,48 @@ while IFS= read -r line || [ -n "$line" ]; do
       ;;
   esac
   if ! kit_path "$path"; then
-    problem "$path" "listed in .compass-kit/MANIFEST, but not a path the kit writes (files directly in .compass-kit/, .github/workflows/compass-kit.yml, .github/pull_request_template.md, and the design and helper files .compass-kit/config names); $edited_advice"
+    problem "$path" "listed in .compass-kit/MANIFEST, but not a path the kit writes (files directly in .compass-kit/, copies of Compass documents in .compass-kit/compass/, .github/workflows/compass-kit.yml, .github/pull_request_template.md, and the design and helper files .compass-kit/config names); $edited_advice"
     continue
   fi
-  if grep -qxF -- "$path" "$listed"; then
-    problem "$path" "listed twice in .compass-kit/MANIFEST; $edited_advice"
-    continue
-  fi
+  case $seen in
+    *"
+$path
+"*)
+      problem "$path" "listed twice in .compass-kit/MANIFEST; $edited_advice"
+      continue
+      ;;
+  esac
+  seen="$seen$path
+"
   printf '%s\n' "$path" >> "$listed"
-  if [ -L "$path" ]; then
-    problem "$path" "is a link, not the file the kit stamped; $edited_advice"
+  if through_link "$path"; then
+    problem "$path" "is a link, or lies in a folder that is a link, not the file the kit stamped; $edited_advice"
   elif [ ! -f "$path" ]; then
     problem "$path" "missing; $edited_advice"
-  elif ! got=$(sha256 "$path"); then
-    problem "$path" "could not compute its sha256 (no working sha256sum or shasum, or the file cannot be read)"
-  elif [ "$got" != "$want" ]; then
-    problem "$path" "$edited_advice"
+  else
+    to_hash+=("$path")
+    wanted+=("$want")
   fi
 done < .compass-kit/MANIFEST
 if [ "$n" -eq 0 ]; then
   problem .compass-kit/MANIFEST "is empty; $edited_advice"
+fi
+# The files are hashed in one call. Every path here passed kit_path, so none holds a space,
+# a backslash or a newline that would change how the hash tool prints it.
+if [ "${#to_hash[@]}" -gt 0 ]; then
+  if got=$(sha256_all "${to_hash[@]}"); then
+    i=0
+    while IFS= read -r h; do
+      [ "$h" = "${wanted[i]}" ] || problem "${to_hash[i]}" "$edited_advice"
+      i=$((i + 1))
+    done <<EOF
+$got
+EOF
+  else
+    for f in "${to_hash[@]}"; do
+      problem "$f" "could not compute its sha256 (no working sha256sum or shasum, or the file cannot be read)"
+    done
+  fi
 fi
 for f in $required; do
   grep -qxF -- "$f" "$listed" || problem "$f" "not listed in .compass-kit/MANIFEST; $edited_advice"
@@ -275,17 +342,26 @@ for f in $implied; do
 done
 
 # 3. Nothing beside the stamped files in .compass-kit/ but MANIFEST and the repository's config.
-found=$(find .compass-kit ! -type d) || { problem .compass-kit "could not list the folder"; found=""; }
-while IFS= read -r f; do
-  [ -n "$f" ] || continue
+# find does not follow links, so a link to a folder is listed here as itself and fails. Names
+# are read NUL-separated, so a name that holds a newline is seen whole, and refused.
+entries=$(mktemp "${TMPDIR:-/tmp}/check-kit.XXXXXX") || { echo "check-kit: cannot make a temporary file" >&2; exit 2; }
+trap 'rm -f "$listed" "$entries"' EXIT
+find .compass-kit ! -type d -print0 > "$entries" || problem .compass-kit "could not list the folder"
+while IFS= read -r -d '' f; do
   case $f in
+    *[[:cntrl:]]*)
+      problem "$(printf '%s' "$f" | tr '[:cntrl:]' '?')" "its name holds a newline or another control character; only the kit's files and the repository's own .compass-kit/config belong in .compass-kit/. Rename or move it."
+      continue
+      ;;
     .compass-kit/MANIFEST | .compass-kit/config) continue ;;
   esac
-  grep -qxF -- "$f" "$listed" ||
-    problem "$f" "is not part of the first-party kit; only the kit's files and the repository's own .compass-kit/config belong in .compass-kit/. Move it elsewhere."
-done <<EOF
-$found
-EOF
+  case $seen in
+    *"
+$f
+"*) ;;
+    *) problem "$f" "is not part of the first-party kit; only the kit's files and the repository's own .compass-kit/config belong in .compass-kit/. Move it elsewhere." ;;
+  esac
+done < "$entries"
 
 # 4. The repository's own agent files point at the common rules.
 if [ ! -f AGENTS.md ]; then

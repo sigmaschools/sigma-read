@@ -1,0 +1,68 @@
+# Building apps for Compass
+
+> Compass is a shell that runs learning apps for students. An app is an ordinary web page: Compass opens it with launch parameters (compass_contract, compass_today, compass_parts, compass_state) and, after #, compass_profile: a signed JWT with who the student is and what Compass knows about them and reads JSON report blocks (<script type="application/json" data-compass-report>) from its page. No SDK, no network calls, no accounts, no storage. Voice is optional: the voice kit (compass-voice.js, served by the Compass server at /kit/voice/1/) hears a spoken answer from a set the app names with a recognizer inside the page, and speaks with the device's voice. Compass checks each report against a schema, turns results into XP with the app's registry entry, keeps the app's record of each learner, and shows guides and guardians its own numbers. Develop with `compass app init` and `compass app dev`, which show exactly what Compass reads.
+
+All paths are relative to compass/docs/apps/ in the Compass repository. Every page is Markdown.
+
+## Start
+- [Overview and choose your path](README.md): first-party (build for Compass) or third-party (connect an existing app)
+- [Quickstart](quickstart.md): empty folder to a working app, parts and a remembered learner in 15 minutes
+- [How an app fits into Compass](concepts.md): visits, parts, reports, the registry entry, what Compass does for you
+- [Three experiments that show the contract](examples.md): Spell (one part, a record, a due date), Reading Test Prep (the profile, items tagged with skills), Handwriting (several parts, mastery reports, tests on real strokes)
+
+## Guides
+- [Parts and finishing](guides/parts.md): compass_parts, part reports, the end screen, failure modes
+- [Remembering a learner](guides/state.md): state reports, due dates, compass_today, switching off when nothing is due
+- [Knowing the student](guides/student.md): compass_profile, what the profile holds, reading it in a page, checking it on a server, signing a student in
+- [Teaching skills from the knowledge graph](guides/skills.md): the kindergarten to grade 12 mathematics knowledge graph, compass app skills and compass app skill, evidence statements, needs, sample questions, using a skill's id as an item's skill, ids not yet released
+- [Voice](guides/voice.md): compass-voice.js, listening for an expected spoken answer (a number or a word list) on the device, tap-to-talk, showing the microphone level, speaking aloud, hosting the kit, testing
+- [Voice: fair answers and noisy rooms](guides/voice-fair.md): the contract's eight rules for an app that listens and why, counting as said or sending, other speech and headsets
+- [Ink](guides/ink.md): compass-ink.js, a pen writing anywhere on the page and a finger or mouse in writing areas, ink pinned to named problems, kept per learner and question
+- [Reading and marking ink](guides/ink-reading.md): asking Compass what was written (sure, unsure or unavailable), reading the whole page, read limits, marking the page in purple
+- [Design](../design/README.md): the Compass design (Chalk & Obsidian): tokens.css with every colour (--c-*), typeface and shape, compass-ui.css components (.c-btn, .c-card, .c-tile, .c-progress, .c-banner, .c-finished), the Inter font offline, light only for students and light or dark for adults (data-adaptive-theme), served at /kit/ui/1/ and copied by compass app init into ui/
+- [XP and the work log](guides/xp.md): reporting XP yourself or by the xp rule and score bands, what an XP is worth
+- [Testing your app](guides/testing.md): the checklist, what the dev tool cannot show, staging
+- [Hiring a robostudent](guides/robostudents.md): a test student played by an AI model plays your app on staging and reports back
+- [Publishing](guides/publishing.md): hosting, the entry, updating safely
+- [Connecting an existing app](guides/existing-apps.md): third-party registry entries and screen reading
+
+## Reference
+- [App contract](../../APP-CONTRACT.md): the normative rules (must/should/may), report kinds, launch parameters, open questions
+- [compass-app.js](reference/helper.md): launch, profile, finishPart, saveState, reportLevel, day helpers
+- [compass-voice.js](reference/voice.md): listen, say, stopSaying, prepare, supported, numbersFromWords; heard fields and listener states
+- [compass-ink.js](reference/ink.md): layer, area, question, data, strokes, read, add, undo, clear, tool, fingerWrites, on; the attributes the kit reads; the versioned ink format
+- [Reading level](reference/reading-level.md): POST /api/v1/reading-level/measure (estimated reading level of up to 100 texts on an approximate Lexile scale, plain or Markdown, with advice against a target) and GET /api/v1/reading-level/guidance (sentence length and vocabulary to aim at for a target); called from an app's server with its app key; never copy the formula
+- [compass app](reference/cli.md): init, dev, check, helper, voice, skills, skill
+- [Student profile](reference/profile.md): every field of compass_profile, generated from the server's code
+- [Registry entry](reference/registry-entry.md): every field of compass.json, generated from the schema
+- [Reports](reference/reports.md): every field of the part, state, level, mastery and comprehension reports, generated from the schema
+- [The app API](reference/api.md): the calls an app's server makes with an app key (interests, work done outside Compass, reading level), the key, the learners it reaches and the errors; one page per call below, generated from schema/openapi.yaml
+
+<!-- generated: app-api-llms -->
+
+## API: Interests
+
+- [Record interest evidence](reference/api/record-interest-evidence.md): `POST /api/v1/interests/evidence`, record interest evidence, up to 500 events, idempotently
+- [Import earlier evidence](reference/api/import-interest-evidence.md): `POST /api/v1/interests/import`, a one-time bulk load of an app's earlier evidence, idempotent
+- [Get many learners' interests](reference/api/get-many-learner-interests.md): `POST /api/v1/interests/learners`, interests for many learners at once (for nightly planning)
+- [Get a learner's interests](reference/api/get-learner-interests.md): `GET /api/v1/interests/learners/{learnerId}`, a learner's interests, strongest first
+- [Get interest context for a prompt](reference/api/get-interest-context.md): `GET /api/v1/interests/learners/{learnerId}/context`, a short interest summary to put in a model prompt
+- [Remove, restore or turn down a topic](reference/api/control-interest.md): `POST /api/v1/interests/learners/{learnerId}/controls`, an adult removes or restores a topic, or the learner says "not anymore"
+- [List your evidence for a learner](reference/api/list-own-evidence.md): `GET /api/v1/interests/learners/{learnerId}/evidence`, the evidence the calling app recorded for a learner
+- [Suggest new topics](reference/api/explore-for-learner.md): `GET /api/v1/interests/learners/{learnerId}/explore`, topics near a learner's strongest interests that they have no view on yet
+- [Rank items for a learner](reference/api/rank-for-learner.md): `POST /api/v1/interests/learners/{learnerId}/rank`, rank candidate items, each tagged with topic ids, for a learner
+- [Explain an interest score](reference/api/explain-interest.md): `GET /api/v1/interests/learners/{learnerId}/topics/{topicId}/explain`, the evidence behind a learner's score on one topic
+- [Match phrases to topics](reference/api/resolve-interest-phrases.md): `POST /api/v1/interests/resolve`, match phrases to topic ids, with confidence
+- [Get the topic map](reference/api/get-topic-map.md): `GET /api/v1/interests/topics`, the approved topic map, cacheable with an ETag
+- [Get a topic](reference/api/get-topic.md): `GET /api/v1/interests/topics/{topicId}`, one topic with its ancestors, children, descendants and neighbours
+
+## API: Reading level
+
+- [Get writing guidance for a level](reference/api/get-reading-level-guidance.md): `GET /api/v1/reading-level/guidance`, what a writer aims at to land on a target level
+- [Measure reading level](reference/api/measure-reading-level.md): `POST /api/v1/reading-level/measure`, estimate the reading level of up to 100 texts, on an approximate Lexile scale
+
+## API: Work outside Compass
+
+- [Report work done outside Compass](reference/api/report-outside-work.md): `POST /api/v1/apps/learners/{learnerId}/outside-work`, report a unit of work a learner finished in the app outside Compass
+
+<!-- end generated -->
