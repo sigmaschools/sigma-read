@@ -7,7 +7,7 @@ const L = "0b5e3c1a-2f4d-4e6a-9b7c-1d2e3f4a5b6c";
 {
   assert.equal(learnerIdFrom(L.toUpperCase()), L, "ids are compared lowercase");
   assert.equal(learnerIdFrom(" " + L + " "), L);
-  assert.equal(learnerIdFrom("lily"), null, "anything but a Compass learner id is not linked");
+  assert.equal(learnerIdFrom("test-learner"), null, "anything but a Compass learner id is not linked");
   assert.equal(learnerIdFrom(null), null);
   console.log("✅ learnerIdFrom");
 }

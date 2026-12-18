@@ -67,7 +67,7 @@ A complete session takes **2-5 minutes per article** including the conversation.
 
 | Level | Grade | Lexile | Article Length | Vocabulary |
 |-------|-------|--------|---------------|------------|
-| 1 | 2-3 | ~400-500 | 100-200 words | Simple, common words. Max 1 challenging word per paragraph, defined in sentence. |
+| 1 | 2-3 | ~400-500 | 100-200 words | Simple, common words. At most 1 challenging word per paragraph, defined in sentence. |
 | 2 | 3-4 | ~550-650 | 200-300 words | Mostly common. 1-2 topic-specific words per paragraph, explained in context. |
 | 3 | 5-6 | ~700-800 | 300-400 words | 2-3 challenging words per paragraph, each defined or contextually clear. |
 | 4 | 7 | ~850-950 | 400-500 words | Domain vocabulary with context clues. No stacking technical terms in one sentence. |

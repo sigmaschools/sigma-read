@@ -37,7 +37,7 @@ const check = (n: string, issuer = ISS) => verifyProfileNote(n, { issuer, keys: 
   refused(note({ ...good, iss: "compass-app-dev" }), /issuer/);
   refused(note(good), /issuer/, "https://other.example");
   refused(note({ ...good, exp: NOW }), /expired/);
-  refused(note({ ...good, sub: "lily" }), /no id/);
+  refused(note({ ...good, sub: "test-learner" }), /no id/);
   refused(note({ ...good, iat: NOW - 10, exp: NOW - 10 + 72 * 3600 }), /lifetime/);
   refused(note({ ...good, iat: NOW + 3600 }), /lifetime/);
   refused(note(null as unknown as Record<string, unknown>), /unreadable/);

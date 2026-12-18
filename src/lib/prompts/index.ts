@@ -77,7 +77,7 @@ export function pickConversationStyle(previous?: string | null): string {
 // --- Lookup tables ---
 
 const levelGuide: Record<number, { lexile: string; grade: string; words: string; vocab: string }> = {
-  1: { lexile: "~400-500", grade: "2-3", words: "100-200", vocab: "Use simple, common words. Define any science/topic word in the same sentence. Max 1 challenging word per paragraph." },
+  1: { lexile: "~400-500", grade: "2-3", words: "100-200", vocab: "Use simple, common words. Define any science/topic word in the same sentence. At most 1 challenging word per paragraph." },
   2: { lexile: "~550-650", grade: "3-4", words: "200-300", vocab: "Mostly common words. At most 1-2 topic-specific words per paragraph, explained in context." },
   3: { lexile: "~700-800", grade: "5-6", words: "300-400", vocab: "At most 2-3 challenging words per paragraph. Each one should be defined or contextually clear from surrounding text." },
   4: { lexile: "~850-950", grade: "7", words: "400-500", vocab: "Can use domain vocabulary with context clues. Avoid stacking multiple technical terms in one sentence." },
