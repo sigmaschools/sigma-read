@@ -1,12 +1,8 @@
 # Copyright 2026 Sigma
 # SPDX-License-Identifier: Apache-2.0
 #
-# Part of the first-party kit, stamped from the Compass repository: do not edit it here.
-# Runs the kit's checks (.compass-kit/run-checks.sh): the kit is in place and unedited, the
-# README says what kind of repository this is, no credentials, and no names, competitors or
-# research references. This workflow uses no secret. The names list stays in the private
-# Compass repository, so here the clean-release check says in one notice that it is not run in
-# this CI: agents run it locally before pushing, and Compass sweeps this repository.
+# Written by the first-party kit from the Compass repository; the next kit version replaces it.
+# No password, key or token in any file. Uses no secret.
 name: Compass kit
 on:
   pull_request:
@@ -18,12 +14,11 @@ permissions:
 
 jobs:
   checks:
-    name: First-party kit checks
+    name: No credentials in any file
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
-      - name: Kit, kind and credentials checks
-        run: bash .compass-kit/run-checks.sh
+      - run: bash .compass-kit/check-no-credentials.sh

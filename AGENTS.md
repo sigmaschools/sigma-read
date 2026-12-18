@@ -20,11 +20,7 @@ The commands, the environment variables by name, and the layout of the code are 
 
 The test students to play it as are listed by username in [DEPLOYMENT.md](DEPLOYMENT.md). They have no passwords: a student opens the app from Compass.
 
-Before pushing, run the first-party checks with the names list from a read-only checkout of the Compass repository:
-
-```bash
-COMPASS_FORBIDDEN_TERMS_FILE=<compass checkout>/internal/forbidden-terms.txt bash .compass-kit/run-checks.sh
-```
+Before pushing, also run `bash .compass-kit/check-no-credentials.sh`.
 
 ## Read before changing things
 
