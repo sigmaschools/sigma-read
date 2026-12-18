@@ -308,7 +308,7 @@ main().catch(console.error);
 - Author commits with the founder's email, the one on the Vercel team (Vercel deploys only commits a team member authored)
 - All changes go through PRs to `main` — no direct pushes
 - Branch naming: `fix/`, `feat/`, `chore/` prefixes
-- CI must pass (build on Node 20 + 22) before merging
+- CI must pass (tests and build on Node 24) before merging
 - Merge with squash: `gh pr merge --squash --delete-branch`
 - Vercel auto-deploys from `main` on merge
 

@@ -84,7 +84,7 @@ All changes must go through pull requests. Direct pushes to `main` are blocked.
 1. Create a feature branch: `git checkout -b <descriptive-branch-name>`
 2. Make changes, commit to the branch
 3. Push branch and create PR: `git push -u origin <branch> && gh pr create`
-4. CI runs automatically: build on Node 20 + 22. No secret reaches it: it builds with stand-in values (`scripts/workflows.test.ts` keeps that true)
+4. CI runs automatically: tests and build on Node 24, the version the host runs. No secret reaches it: it builds with stand-in values (`scripts/workflows.test.ts` keeps that true)
 5. Once CI passes, merge the PR: `gh pr merge --squash --delete-branch`
 
 Branch naming: use short descriptive names like `fix/admin-student-access`, `feat/daily-recap-email`, `chore/update-deps`.
