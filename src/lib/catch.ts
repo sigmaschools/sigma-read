@@ -105,7 +105,7 @@ The made-up statement:
 - The wrong part is the main thing the sentence says. Never take a fact the article states and change only the reason or purpose added after it ("so that", "because", "to"): a reader who sees a fact they just read takes the whole sentence as true. If you change a reason, the statement keeps the same shape as the other two (something, and why), but the something must not be a fact the reader will recognise from the article: change it too, or choose another idea. Nothing in the made-up statement should read as something the article said.
 - A reader who understood the article would be sure it is wrong.
 
-Then write what_is_wrong: one sentence shown under the made-up statement after the student taps (whether they caught it or not), saying what it got wrong and what the article really says, 6 to 30 words, in the same plain words. For example: "The article says the bridge was built of stone because wood kept washing away, not because stone was cheaper." It must be exactly true to the article. Do not start with "No" or "Wrong", and do not scold.
+Then write what_is_wrong: one sentence shown under the made-up statement after the student taps (whether they caught it or not), saying what it got wrong and what the article really says, 6 to 30 words, in the same plain words. For example: "The article says bees dance to show the others where the flowers are, not to warn them about danger." It must be exactly true to the article. Do not start with "No" or "Wrong", and do not scold.
 
 Before you answer, test your made-up statement: hide the article and ask whether anything at all (common sense, what people know about the subject, the wording, its shape) would make it stand out from the other two. If so, write a different one.
 ${earlierProblem ? `\nAn earlier try was not used: ${earlierProblem} Write three new statements that avoid this.\n` : ""}
@@ -162,15 +162,15 @@ function cleanedReveal(draft: CatchDraft | null): string {
 export function draftProblem(draft: CatchDraft | null): string | null {
   const all = cleaned(draft);
   if (!all) return "a statement was missing.";
-  const reveal = cleanedReveal(draft);
-  if (!reveal) return "what_is_wrong was missing.";
-  if (words(reveal) < 4) return "what_is_wrong was too short (one sentence, 6 to 30 words).";
-  if (words(reveal) > 35) return "what_is_wrong was too long (one sentence, at most 30 words).";
   const counts = all.map(words);
   if (counts.some(n => n < 5 || n > 24)) return "a statement was too short or too long (aim for 8 to 18 words).";
   if (Math.max(...counts) > Math.min(...counts) * 2) return "the statements were very different in length, which gives the answer away.";
   if (new Set(all.map(s => s.toLowerCase())).size < 3) return "two statements were the same.";
   if (all.some(s => /\bmade[- ]up\b|\bnot true\b|\bfalse\b/i.test(s))) return "a statement said which one is made up.";
+  // Like the statements, the line gets some slack around what the writer is asked for (6 to 30 words)
+  const reveal = cleanedReveal(draft);
+  if (!reveal) return "what_is_wrong was missing.";
+  if (words(reveal) < 4 || words(reveal) > 35) return "what_is_wrong was too short or too long (aim for 6 to 30 words).";
   return null;
 }
 

@@ -31,8 +31,9 @@ const draft: CatchDraft = {
   // Issue #218: a student who missed must be told what was made up, so a draft without that line is not used
   assert.match(draftProblem({ ...draft, what_is_wrong: " " })!, /what_is_wrong was missing/);
   assert.match(draftProblem({ ...draft, what_is_wrong: undefined as unknown as string })!, /what_is_wrong was missing/);
-  assert.match(draftProblem({ ...draft, what_is_wrong: "word ".repeat(36) })!, /what_is_wrong was too long/);
-  assert.match(draftProblem({ ...draft, what_is_wrong: "It is wrong." })!, /what_is_wrong was too short/);
+  assert.match(draftProblem({ ...draft, what_is_wrong: "word ".repeat(36) })!, /what_is_wrong was too short or too long/);
+  assert.match(draftProblem({ ...draft, what_is_wrong: "It is wrong." })!, /what_is_wrong was too short or too long/);
+  assert.match(draftProblem({ ...draft, made_up: "It sinks.", what_is_wrong: "" })!, /a statement was too short/, "the statements' own problems come first");
   console.log("✅ a draft that does not say what the made-up one got wrong goes back to the writer");
 }
 
