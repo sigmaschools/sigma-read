@@ -41,8 +41,6 @@ npm run dev
 | [`docs/testing/feedback-filter.md`](docs/testing/feedback-filter.md) | 5-gate evaluation filter for prioritizing improvements |
 | [`docs/testing/guide-personas.md`](docs/testing/guide-personas.md) | 4 guide personas for simulated testing |
 | [`docs/testing/test-scenarios.md`](docs/testing/test-scenarios.md) | 12 task-based test scenarios |
-| **Research** | |
-| [`docs/research/learning-science-review.md`](docs/research/learning-science-review.md) | Learning science analysis and recommendations |
 | **Archive** | |
 | [`docs/archive/original-prd-2026-02-06.md`](docs/archive/original-prd-2026-02-06.md) | Original PRD (historical reference — superseded by product-requirements.md) |
 

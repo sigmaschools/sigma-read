@@ -360,7 +360,7 @@ function summarize(results: Result[], pairs: Pair[], notesCost: number): string 
     const m = averageMetrics(results.filter(r => r.config === c.id && !r.error).map(r => r.metrics));
     lines.push(`| ${c.id} | ${pc(m.tellMe)} | ${pc(m.imagine)} | ${pc(m.exclaim)} | ${pc(m.grading)} | ${pc(m.debate)} | ${pc(m.corrects)} | ${pc(m.repeatOpener)} | ${pc(m.repeatMove)} | ${pc(m.question)} | ${f(m.words, 0)} | ${f(m.lengthVariety, 2)} |`);
   }
-  lines.push("", "Live-site reference (Lily, 2-7 Nov 2026): Opus 4.6 had \"tell me\" 64%, ! 19%; Sonnet 5.5 had \"tell me\" 70%, ! 7%.", "");
+  lines.push("", "Live-site reference (a test learner, 2-7 Nov 2026): Opus 4.6 had \"tell me\" 64%, ! 19%; Sonnet 5.5 had \"tell me\" 70%, ! 7%.", "");
   lines.push("## Why the judge picked (a sample)", "");
   for (const c of configs.slice(1)) {
     lines.push(`### ${c.id} vs ${base}`, "");

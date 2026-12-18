@@ -41,7 +41,7 @@ Each conversation randomly selects one of six styles. The style is picked **once
 
 This is the most critical prompt rule. AI messages must be **short**. Kids write 1-2 sentences. The AI should match their energy.
 
-| Reading Level | Max AI Message Length |
+| Reading Level | Longest AI Message |
 |---------------|---------------------|
 | L1 (Grade 2-3) | 2 short sentences, under 25 words |
 | L2 (Grade 3-4) | 2 short sentences, under 30 words |
