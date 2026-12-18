@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* The first-party kit's files are documents for agents, not pages: Tailwind must not read class names from them. */
+@source not "../../.compass-kit";
 
 /* Colours, typefaces and shapes come from Compass's design tokens (src/design/tokens.css, a copy
    of compass/design/ in the Compass repository; update it by copying). Student pages are light
