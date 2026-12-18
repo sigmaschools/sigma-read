@@ -1,4 +1,4 @@
-// Regression test for scripts/check-no-credentials.sh: runs the script in a throwaway
+// Regression test for .compass-kit/check-no-credentials.sh (the kit's copy, the one CI runs): runs the script in a throwaway
 // git repository against lines that must fail and lines that must pass.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -6,18 +6,18 @@ import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const script = join(__dirname, "check-no-credentials.sh");
+const script = join(__dirname, "..", ".compass-kit", "check-no-credentials.sh");
 
 function run(files: Record<string, string>, opts: { track?: boolean } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "credcheck-"));
   try {
     const git = (...args: string[]) => spawnSync("git", args, { cwd: dir, encoding: "utf8" });
     git("init", "-q");
-    mkdirSync(join(dir, "scripts"));
-    copyFileSync(script, join(dir, "scripts/check-no-credentials.sh"));
+    mkdirSync(join(dir, ".compass-kit"));
+    copyFileSync(script, join(dir, ".compass-kit/check-no-credentials.sh"));
     for (const [name, body] of Object.entries(files)) writeFileSync(join(dir, name), body);
     if (opts.track !== false) git("add", "-A");
-    const r = spawnSync("bash", ["scripts/check-no-credentials.sh"], { cwd: dir, encoding: "utf8" });
+    const r = spawnSync("bash", [".compass-kit/check-no-credentials.sh"], { cwd: dir, encoding: "utf8" });
     return { status: r.status, out: r.stdout + r.stderr };
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -59,8 +59,9 @@ const mustPass = [
 const ok = run({ "probe.ts": mustPass.join("\n") + "\n" });
 assert.equal(ok.status, 0, ok.out);
 
-// An untracked copy of the script cannot exempt itself, so it refuses to run rather than pass.
-const untracked = run({ "probe.ts": "nothing here\n" }, { track: false });
-assert.equal(untracked.status, 2, untracked.out);
+// A file not yet added to git is checked too, so the check can run before a commit.
+const notAdded = run({ "probe.ts": 'const p = { password: "hunter22" };\n' }, { track: false }); // credential-check: allow
+assert.equal(notAdded.status, 1, notAdded.out);
+assert.equal(run({ "probe.ts": "nothing here\n" }, { track: false }).status, 0);
 
 console.log("check-no-credentials: ok");

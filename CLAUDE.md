@@ -32,7 +32,7 @@ No test framework: `*.test.ts` files are plain `node:assert` scripts. Verify cha
 
 ## Secrets
 
-Never write a password, API key, token or connection string with a password into any file: code, docs, scripts, comments, tests or logs. Docs list usernames and roles only; SigmaRead accounts have no passwords (sign-in is from Compass), and keys live in Vercel's environment variables. CI runs `scripts/check-no-credentials.sh` on every PR and fails on the usual shapes of a written credential (a Password column, an "email / password" pair, a password literal or one built from a literal, key formats, private keys, database URLs with a password); it cannot catch a password written as plain prose, so the rule still applies; a deliberate fake in a test ends its line with `credential-check: allow`. A credential that reaches the repo must be changed, not just deleted, because git history and clones keep it.
+Never write a password, API key, token or connection string with a password into any file: code, docs, scripts, comments, tests or logs. Docs list usernames and roles only; SigmaRead accounts have no passwords (sign-in is from Compass), and keys live in Vercel's environment variables. CI runs `.compass-kit/check-no-credentials.sh` (the kit's copy) on every PR and fails on the usual shapes of a written credential (a Password column, an "email / password" pair, a password literal or one built from a literal, key formats, private keys, database URLs with a password); it cannot catch a password written as plain prose, so the rule still applies; a deliberate fake in a test ends its line with `credential-check: allow`. A credential that reaches the repo must be changed, not just deleted, because git history and clones keep it.
 
 ## Architecture
 
@@ -84,7 +84,7 @@ All changes must go through pull requests. Direct pushes to `main` are blocked.
 1. Create a feature branch: `git checkout -b <descriptive-branch-name>`
 2. Make changes, commit to the branch
 3. Push branch and create PR: `git push -u origin <branch> && gh pr create`
-4. CI runs automatically: build on Node 20 + 22, AI code review on PRs
+4. CI runs automatically: build on Node 20 + 22. No secret reaches it: it builds with stand-in values (`scripts/workflows.test.ts` keeps that true)
 5. Once CI passes, merge the PR: `gh pr merge --squash --delete-branch`
 
 Branch naming: use short descriptive names like `fix/admin-student-access`, `feat/daily-recap-email`, `chore/update-deps`.

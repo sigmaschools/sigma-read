@@ -24,20 +24,23 @@ jobs:
     env:
       EVAL_ARGS: --personas=emma,marcus,aisha --articles=lighthouse,bee-dance,voyager --concurrency=3
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           path: head
-      - uses: actions/checkout@v4
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: ${{ github.event.pull_request.base.sha }}
           path: base
-      - uses: actions/setup-node@v4
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
-      # The key reaches only the eval steps, never the installs
-      - run: npm ci --no-audit --no-fund
+      # The key reaches only the eval steps, never the installs, and the installs run no package scripts
+      # (a script could otherwise leave something behind for the keyed steps to run)
+      - run: npm ci --no-audit --no-fund --ignore-scripts
         working-directory: base
-      - run: npm ci --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund --ignore-scripts
         working-directory: head
       - name: Before (base branch)
         working-directory: base
@@ -60,7 +63,7 @@ jobs:
               cat "$f"
             fi
           done
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: eval-results
