@@ -32,7 +32,7 @@ jobs:
         run: bash .compass-kit/check-no-credentials.sh
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          # The version the host builds and runs the app on. Change both together.
+          # The same version as the host's Node setting for this project, so CI tests what production runs.
           node-version: 24
       - run: npm ci
       - run: npm run lint || echo "::warning::Lint issues found (non-blocking)"
