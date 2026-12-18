@@ -13,7 +13,8 @@
  * must pass. catch-writer.ts makes the model calls.
  */
 
-export const CATCH_VERSION = 1;
+/** 2: the made-up statement comes with `reveal`, what the article really says (issue #218) */
+export const CATCH_VERSION = 2;
 
 /** Bar points a catch earns: the same as one solid answer in the discussion (answer-score.ts tier 2) */
 export const CATCH_POINTS = 20;
@@ -27,6 +28,8 @@ export interface CatchItem {
   statements: [string, string, string];
   /** Index of the made-up one. Never sent to the student before they tap */
   fake: 0 | 1 | 2;
+  /** One line shown after the tap: what the made-up statement got wrong. Catches written before version 2 have none */
+  reveal?: string;
   version: number;
 }
 
@@ -35,6 +38,8 @@ export interface CatchDraft {
   true_one: string;
   true_two: string;
   made_up: string;
+  /** What the article really says, for a student who missed it */
+  what_is_wrong: string;
 }
 
 export const CATCH_DRAFT_SCHEMA = {
@@ -43,8 +48,9 @@ export const CATCH_DRAFT_SCHEMA = {
     true_one: { type: "string" },
     true_two: { type: "string" },
     made_up: { type: "string" },
+    what_is_wrong: { type: "string" },
   },
-  required: ["true_one", "true_two", "made_up"],
+  required: ["true_one", "true_two", "made_up", "what_is_wrong"],
   additionalProperties: false,
 } as const;
 
@@ -96,7 +102,10 @@ The made-up statement:
 - It gets something the article explains wrong: what came first and what came later, why something was done, what something is for, or how something works.
 - It could easily be true. A smart adult who knows the subject well but has not read this article would believe it as readily as the other two. It is wrong only because this article says something else. So do not simply turn a fact into its opposite when the opposite sounds unlikely, and do not invent anything odd or surprising.
 - It must not turn on a number, a date or a name. A student who understood but forgot a number should still catch it.
+- The wrong part is the main thing the sentence says. Never take a fact the article states and change only the reason or purpose added after it ("so that", "because", "to"): a reader who sees a fact they just read takes the whole sentence as true. If you change a reason, the statement keeps the same shape as the other two (something, and why), but the something must not be a fact the reader will recognise from the article: change it too, or choose another idea. Nothing in the made-up statement should read as something the article said.
 - A reader who understood the article would be sure it is wrong.
+
+Then write what_is_wrong: one sentence shown under the made-up statement after the student taps (whether they caught it or not), saying what it got wrong and what the article really says, 6 to 30 words, in the same plain words. For example: "The article says bees dance to show the others where the flowers are, not to warn them about danger." It must be exactly true to the article. Do not start with "No" or "Wrong", and do not scold.
 
 Before you answer, test your made-up statement: hide the article and ask whether anything at all (common sense, what people know about the subject, the wording, its shape) would make it stand out from the other two. If so, write a different one.
 ${earlierProblem ? `\nAn earlier try was not used: ${earlierProblem} Write three new statements that avoid this.\n` : ""}
@@ -141,6 +150,11 @@ function cleaned(draft: CatchDraft | null): [string, string, string] | null {
   return all.every(s => s.length > 0) ? (all as [string, string, string]) : null;
 }
 
+/** The draft's line on what the made-up statement got wrong, tidied; empty when missing */
+function cleanedReveal(draft: CatchDraft | null): string {
+  return typeof draft?.what_is_wrong === "string" ? draft.what_is_wrong.replace(/\s+/g, " ").trim() : "";
+}
+
 /**
  * What is wrong with a draft, as a sentence the writer can act on; null when it can be used.
  * These are the things code can see. Whether the made-up one needs the article is the checks' job.
@@ -153,6 +167,10 @@ export function draftProblem(draft: CatchDraft | null): string | null {
   if (Math.max(...counts) > Math.min(...counts) * 2) return "the statements were very different in length, which gives the answer away.";
   if (new Set(all.map(s => s.toLowerCase())).size < 3) return "two statements were the same.";
   if (all.some(s => /\bmade[- ]up\b|\bnot true\b|\bfalse\b/i.test(s))) return "a statement said which one is made up.";
+  // Like the statements, the line gets some slack around what the writer is asked for (6 to 30 words)
+  const reveal = cleanedReveal(draft);
+  if (!reveal) return "what_is_wrong was missing.";
+  if (words(reveal) < 4 || words(reveal) > 35) return "what_is_wrong was too short or too long (aim for 6 to 30 words).";
   return null;
 }
 
@@ -164,7 +182,7 @@ export function catchFromDraft(draft: CatchDraft, fakeAt: 0 | 1 | 2): CatchItem 
   const [a, b, fake] = cleaned(draft)!;
   const statements = [a, b];
   statements.splice(fakeAt, 0, fake);
-  return { statements: statements as [string, string, string], fake: fakeAt, version: CATCH_VERSION };
+  return { statements: statements as [string, string, string], fake: fakeAt, reveal: cleanedReveal(draft), version: CATCH_VERSION };
 }
 
 /** A position 0-2 from a random number in [0, 1) */
@@ -198,7 +216,8 @@ export function checksProblem(sighted: { pick: number | null; fake: number }[], 
 export function isCatchItem(value: unknown): value is CatchItem {
   const v = value as CatchItem | null;
   return !!v && Array.isArray(v.statements) && v.statements.length === 3 && v.statements.every(s => typeof s === "string" && s.length > 0)
-    && Number.isInteger(v.fake) && v.fake >= 0 && v.fake <= 2;
+    && Number.isInteger(v.fake) && v.fake >= 0 && v.fake <= 2
+    && (v.reveal === undefined || typeof v.reveal === "string");
 }
 
 /** A tapped position from a request body: 0-2, or null for anything else */

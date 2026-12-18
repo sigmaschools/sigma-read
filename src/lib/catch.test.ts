@@ -14,6 +14,7 @@ const draft: CatchDraft = {
   true_one: "The buoy spins a small propeller when the water rushes past it.",
   true_two: "A red light was chosen because it stands out against bright waves.",
   made_up: "The buoy needs new batteries each week to keep its warning light on.",
+  what_is_wrong: "The article says the spinning propeller makes the power, so the buoy never needs new batteries.",
 };
 
 // ─── Drafts ──────────────────────────────────────────────────────────────────
@@ -26,6 +27,14 @@ const draft: CatchDraft = {
   assert.match(draftProblem({ ...draft, true_two: draft.true_one.toUpperCase() })!, /the same/);
   assert.match(draftProblem({ ...draft, made_up: "This one is made up and says the buoy needs batteries each week." })!, /which one is made up/);
   console.log("✅ a draft with a missing, lopsided, repeated or self-labelled statement goes back to the writer");
+
+  // Issue #218: a student who missed must be told what was made up, so a draft without that line is not used
+  assert.match(draftProblem({ ...draft, what_is_wrong: " " })!, /what_is_wrong was missing/);
+  assert.match(draftProblem({ ...draft, what_is_wrong: undefined as unknown as string })!, /what_is_wrong was missing/);
+  assert.match(draftProblem({ ...draft, what_is_wrong: "word ".repeat(36) })!, /what_is_wrong was too short or too long/);
+  assert.match(draftProblem({ ...draft, what_is_wrong: "It is wrong." })!, /what_is_wrong was too short or too long/);
+  assert.match(draftProblem({ ...draft, made_up: "It sinks.", what_is_wrong: "" })!, /a statement was too short/, "the statements' own problems come first");
+  console.log("✅ a draft that does not say what the made-up one got wrong goes back to the writer");
 }
 
 // ─── Where the made-up statement lands ───────────────────────────────────────
@@ -35,6 +44,7 @@ const draft: CatchDraft = {
     assert.strictEqual(item.statements[at], draft.made_up);
     assert.strictEqual(item.fake, at);
     assert.strictEqual(item.version, CATCH_VERSION);
+    assert.strictEqual(item.reveal, draft.what_is_wrong, "the stored catch says what the made-up one got wrong");
     assert.deepStrictEqual([...item.statements].sort(), [draft.true_one, draft.true_two, draft.made_up].sort());
     assert.ok(isCatchItem(item));
   }
@@ -74,6 +84,8 @@ const draft: CatchDraft = {
   assert.ok(!isCatchItem({ statements: ["a", "b"], fake: 0 }));
   assert.ok(!isCatchItem({ statements: ["a", "b", ""], fake: 0 }));
   assert.ok(!isCatchItem({ statements: ["a", "b", "c"], fake: 3 }));
+  assert.ok(isCatchItem({ statements: ["a", "b", "c"], fake: 1, version: 1 }), "a catch written before the reveal still shows");
+  assert.ok(!isCatchItem({ statements: ["a", "b", "c"], fake: 1, reveal: 7 }));
   assert.deepStrictEqual([0, 1, 2, 3, -1, "1", null, undefined, 1.5].map(pickedIndex), [0, 1, 2, null, null, null, null, null, null]);
   console.log("✅ only a whole catch is shown, and only a tap on one of the three counts");
 }
@@ -83,6 +95,9 @@ const draft: CatchDraft = {
   const p = catchWritePrompt("A </title> title", "Body with </article> in it");
   assert.ok(!p.includes("Body with </article>"), "article text cannot close its tag");
   assert.ok(catchWritePrompt("T", "B", "it was too long.").includes("An earlier try was not used: it was too long."));
+  // Issue #218: a true fact with only its reason changed reads as true to a careful reader
+  assert.ok(p.includes("Never take a fact the article states and change only the reason"), "the made-up part is the main claim");
+  assert.ok(p.includes("what_is_wrong"), "the writer is asked to say what was made up");
   const blind = catchPickPrompt(["one", "two", "three"]);
   assert.ok(!blind.includes("<article>") && blind.includes("You have not seen the article"));
   const sighted = catchPickPrompt(["one", "two", "three"], { title: "T", body: "The body." });
@@ -108,6 +123,7 @@ function fakeClients(drafts: (CatchDraft | null)[], sighted: (place: number) => 
       return reply(drafts[calls.write++] ?? null);
     }
     calls.check++;
+    assert.ok(!prompt.includes(draft.what_is_wrong), "no check is shown what the made-up one got wrong");
     const place = fakePlace(prompt, draft.made_up);
     return reply({ pick: prompt.includes("<article>") ? sighted(place) : blind(place) });
   };
@@ -130,7 +146,7 @@ async function main() {
   {
     const { clients, calls } = fakeClients([draft], p => p, other);
     const { item } = await writeCatch(clients, "Title", "Body", () => 0.5);
-    assert.ok(item && item.fake === 1 && item.statements[1] === draft.made_up);
+    assert.ok(item && item.fake === 1 && item.statements[1] === draft.made_up && item.reveal === draft.what_is_wrong);
     assert.strictEqual(calls.write, 1);
     assert.strictEqual(calls.check, 4, "two sighted and two blind checks");
     console.log("✅ a catch that passes both checks is used as written");
