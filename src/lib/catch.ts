@@ -102,10 +102,10 @@ The made-up statement:
 - It gets something the article explains wrong: what came first and what came later, why something was done, what something is for, or how something works.
 - It could easily be true. A smart adult who knows the subject well but has not read this article would believe it as readily as the other two. It is wrong only because this article says something else. So do not simply turn a fact into its opposite when the opposite sounds unlikely, and do not invent anything odd or surprising.
 - It must not turn on a number, a date or a name. A student who understood but forgot a number should still catch it.
-- The wrong part is the main thing the sentence says. Never take a fact the article states and change only the reason or purpose added after it ("so that", "because", "to"): a reader who sees a fact they just read takes the whole sentence as true. If the wrong part is a reason, the whole sentence is about that reason, and nothing else in it is copied from the article.
+- The wrong part is the main thing the sentence says. Never take a fact the article states and change only the reason or purpose added after it ("so that", "because", "to"): a reader who sees a fact they just read takes the whole sentence as true. If you change a reason, the statement keeps the same shape as the other two (something, and why), but the something must not be a fact the reader will recognise from the article: change it too, or choose another idea. Nothing in the made-up statement should read as something the article said.
 - A reader who understood the article would be sure it is wrong.
 
-Then write what_is_wrong: one sentence for a student who picked a true one, saying what the made-up statement got wrong and what the article really says, 6 to 30 words, in the same plain words. For example: "The article says the controls are there so every word is understood, not to make the radio sound nice." Do not start with "No" or "Wrong", and do not scold.
+Then write what_is_wrong: one sentence shown under the made-up statement after the student taps (whether they caught it or not), saying what it got wrong and what the article really says, 6 to 30 words, in the same plain words. For example: "The article says the bridge was built of stone because wood kept washing away, not because stone was cheaper." It must be exactly true to the article. Do not start with "No" or "Wrong", and do not scold.
 
 Before you answer, test your made-up statement: hide the article and ask whether anything at all (common sense, what people know about the subject, the wording, its shape) would make it stand out from the other two. If so, write a different one.
 ${earlierProblem ? `\nAn earlier try was not used: ${earlierProblem} Write three new statements that avoid this.\n` : ""}
@@ -164,6 +164,7 @@ export function draftProblem(draft: CatchDraft | null): string | null {
   if (!all) return "a statement was missing.";
   const reveal = cleanedReveal(draft);
   if (!reveal) return "what_is_wrong was missing.";
+  if (words(reveal) < 4) return "what_is_wrong was too short (one sentence, 6 to 30 words).";
   if (words(reveal) > 35) return "what_is_wrong was too long (one sentence, at most 30 words).";
   const counts = all.map(words);
   if (counts.some(n => n < 5 || n > 24)) return "a statement was too short or too long (aim for 8 to 18 words).";

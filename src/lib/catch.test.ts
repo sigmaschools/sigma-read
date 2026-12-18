@@ -32,6 +32,7 @@ const draft: CatchDraft = {
   assert.match(draftProblem({ ...draft, what_is_wrong: " " })!, /what_is_wrong was missing/);
   assert.match(draftProblem({ ...draft, what_is_wrong: undefined as unknown as string })!, /what_is_wrong was missing/);
   assert.match(draftProblem({ ...draft, what_is_wrong: "word ".repeat(36) })!, /what_is_wrong was too long/);
+  assert.match(draftProblem({ ...draft, what_is_wrong: "It is wrong." })!, /what_is_wrong was too short/);
   console.log("✅ a draft that does not say what the made-up one got wrong goes back to the writer");
 }
 
