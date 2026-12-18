@@ -61,9 +61,9 @@ async function resultFor(articleId: number, studentId: number) {
   return row ?? null;
 }
 
-/** What the student may see after tapping: their pick, whether it was right, and which one was made up */
+/** What the student may see after tapping: their pick, whether it was right, which one was made up, and what it got wrong */
 const answered = (item: CatchItem, result: { picked: number; correct: boolean }) =>
-  ({ picked: result.picked, correct: result.correct, fake: item.fake, points: result.correct ? CATCH_POINTS : 0 });
+  ({ picked: result.picked, correct: result.correct, fake: item.fake, reveal: item.reveal || null, points: result.correct ? CATCH_POINTS : 0 });
 
 /**
  * The article's catch: its three statements, and the student's result if they already tapped.

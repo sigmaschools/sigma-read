@@ -7,6 +7,8 @@ export interface CatchAnswered {
   picked: number;
   correct: boolean;
   fake: number;
+  /** What the made-up statement got wrong; null for catches written before it was asked for */
+  reveal: string | null;
   points: number;
 }
 
@@ -79,6 +81,10 @@ export function CatchCard({ articleId, statements, answered, onAnswered, onConti
               {text}
               {answered && isFake && (
                 <span className="block mt-1 text-[13px] font-semibold text-[var(--c-good)]">This is the one I made up.</span>
+              )}
+              {/* Says what was made up, so a careful reader who missed it sees why, not just that it was (issue #218) */}
+              {answered && isFake && answered.reveal && (
+                <span className="block mt-1 text-[14px] leading-snug text-[var(--fg)]">{answered.reveal}</span>
               )}
               {/* Said in words too, so the wrong pick is not marked by colour alone */}
               {answered && isPicked && !isFake && (
