@@ -6,21 +6,34 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
+# A newer push to a pull request replaces the run of the older one; runs on main are never cancelled.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       matrix:
         node-version: [20, 22]
+    # Stand-ins only. The tests and the build need no real database and no real key,
+    # so no secret is ever within reach of the install or of the code a pull request brings.
     env:
-      DATABASE_URL: ${{ secrets.DATABASE_URL || 'postgresql://fake:fake@localhost:5432/fake' }}
+      DATABASE_URL: "postgresql://fake:fake@localhost:5432/fake"
       ANTHROPIC_API_KEY: "sk-fake-key-for-build"
       JWT_SECRET: "ci-test-secret"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
       - name: No passwords or credentials in any file, docs included
-        run: bash scripts/check-no-credentials.sh
-      - uses: actions/setup-node@v4
+        run: bash .compass-kit/check-no-credentials.sh
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: ${{ matrix.node-version }}
       - run: npm ci
