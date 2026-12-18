@@ -1,6 +1,6 @@
 8a8f60ecb09b7e64c6d5214a8043865e608507db8c3f61f995eae6d078875901  .compass-kit/KIND
-6a1683eba93ef9edfc5c9a2201da756230d23a2ab4123a2f164fe30bb13696a6  .compass-kit/RULES.md
-1121cfccd5913f0a63fec40a6ffd44ea64f9dc135c66634ba001d10bcf4302a2  .compass-kit/VERSION
+d816289e797ed4449c3d5237542745a0ddbd19197ec543ff2745e6e8f5ebac4a  .compass-kit/RULES.md
+7de1555df0c2700329e815b93b32c571c3ea54dc967b89e81ab73b9972b72d1d  .compass-kit/VERSION
 8f3b2e2f8af19a7147b77a19c11c02b6d687640ef69fb1d79a931012aa166c79  .compass-kit/check-clean-release.sh
 2864d58d3500f2c5b05ed8b50f53c5301e18f1d238ed9d13f95e39562b141360  .compass-kit/check-forbidden-terms.sh
 805e3d39d6de3b3ec4f5179b72bae89f8951b6bef260ade8b0d77dca68b958ce  .compass-kit/check-kind.sh
@@ -51,7 +51,7 @@ a73add3e1020f7849980c1f2b5c848f92c3c8fbe48d7be71ca5000edd8f149d0  .compass-kit/c
 29c6ee25e98b311a8387856d2c27f02ee101ae9c3f16be622f3b2ee2659db553  .compass-kit/compass/docs/apps/reference/registry-entry.md
 edea3ac042acd0fad8aa0349aab470fb26f9189514f03ee3b46cf2625d1ff041  .compass-kit/compass/docs/apps/reference/reports.md
 16e90576a9e1c278a98bbbefa8ac3a67c0a449123bd1abd14ee077e06a9d9de6  .compass-kit/compass/docs/apps/reference/voice.md
-288cfafb534b47a437b200d7d2d82b04653b74bafaf070b78eb5870d6834d98d  .compass-kit/compass/docs/design/README.md
+833dcdc277d9d6db8747afe52a2e181ddfef91742869379edde3c2dcac987e41  .compass-kit/compass/docs/design/README.md
 47793161fe6e140a400095640cd2bb025c222458824bd2d598077d289dcfc672  .compass-kit/run-checks.sh
 12cc2c2c8fd1c0b5540c48f626f4632192c40d495ba26c289fb95373589a0085  .github/pull_request_template.md
 131013765b5ce8efcea0acd3b737d30c0d3f3fd1c2f22060992f0e9594276a92  .github/workflows/compass-kit.yml

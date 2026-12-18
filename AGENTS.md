@@ -4,7 +4,7 @@ Before any work, open and read [.compass-kit/RULES.md](.compass-kit/RULES.md) in
 
 Five rules from it hold whatever the task says:
 
-- Test only as a test learner. Never sign in as, or change the data of, a real student.
+- Test only as a test learner. Never sign in as a real student. Never change a real student's data unless the founder asks you for that change in a message of the founder's own, and never do a student's work or change what a student earned.
 - No release between 15:00 and 17:00 UTC on a weekday unless the founder says "do it now". A merge that deploys by itself is a release.
 - No file names a real person, a competitor or internal research. Use roles.
 - No password, key or token goes into any file, log or message.
