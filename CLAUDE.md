@@ -2,6 +2,12 @@
 
 AI-powered reading comprehension for K-8 students. Kids read nonfiction articles matched to their interests and level, then discuss them with an AI tutor. No quizzes.
 
+The rules every agent follows here are in AGENTS.md and in the first-party rules it points to. Both are loaded below; this file adds what is particular to Claude Code and the detail of the codebase.
+
+@AGENTS.md
+
+@.compass-kit/RULES.md
+
 ## Commands
 
 ```bash

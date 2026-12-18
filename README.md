@@ -2,6 +2,9 @@
 
 A reading comprehension app where kids read nonfiction articles matched to their interests and level, then discuss them with an AI that assesses their understanding. No quizzes. No multiple choice.
 
+**Kind:** first-party app
+**Owning project:** Sigma Read project
+
 **Live:** https://sigma-reader.vercel.app
 
 ## Quick Start

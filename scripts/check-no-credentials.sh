@@ -22,9 +22,9 @@ cd "$root"
 patterns=(
   # A table with a Password column
   '^\|([^|]*\|)*[[:space:]]*pass(word|wd)[[:space:]]*\|'
-  # "user@example.com / secret" sign-in pairs
+  # "user@example.com / secret" sign-in pairs (credential-check: allow)
   '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}[[:space:]]+/[[:space:]]+[^[:space:]/]+'
-  # password: "secret", pwd = 'secret' in code or config (a quoted literal, not a variable)
+  # password: "secret", pwd = 'secret' in code or config (a quoted literal, not a variable) (credential-check: allow)
   '(^|[[:space:]{,(])["'"'"']?(password|passwd|pwd|pw)["'"'"']?[[:space:]]*[:=][[:space:]]*["'"'"'`][^"'"'"'`[:space:]$]{4,}["'"'"'`]'
   # A literal handed to a hashing call, alone or joined to a variable. Any quote in the first
   # argument counts (body["password"] too): it fails closed, and the allow marker covers a real exception.

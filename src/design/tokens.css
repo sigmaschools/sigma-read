@@ -28,6 +28,11 @@
 
 :root {
   color-scheme: light;
+  /* Text at the size the page asks for. Left to itself, iPadOS enlarges some
+     paragraphs and not others (seen on an iPad, 7 Dec 2026: one card's label
+     drawn twice the size of the same label on the card above it). */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 
   /* Surfaces, quiet borders and ink. Every text pair is at least 4.5:1. */
   --c-bg: #ffffff;

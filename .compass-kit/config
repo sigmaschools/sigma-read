@@ -1,0 +1,3 @@
+# Sigma Read keeps its own components (Tailwind) and takes only the tokens and the typeface.
+design_dir=src/design
+design_files=tokens
