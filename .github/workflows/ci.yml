@@ -18,9 +18,6 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    strategy:
-      matrix:
-        node-version: [20, 22]
     # Stand-ins only. The tests and the build need no real database and no real key,
     # so no secret is ever within reach of the install or of the code a pull request brings.
     env:
@@ -35,7 +32,8 @@ jobs:
         run: bash .compass-kit/check-no-credentials.sh
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: ${{ matrix.node-version }}
+          # The same version as the host's Node setting for this project, so CI tests what production runs.
+          node-version: 24
       - run: npm ci
       - run: npm run lint || echo "::warning::Lint issues found (non-blocking)"
       - run: npm test
