@@ -73,7 +73,7 @@ Additional rules:
 
 - Repo: `sigmaschools/sigma-read` on GitHub
 - Default branch: `main` (protected — no direct pushes)
-- Git author: `wvaughan@gmail.com`
+- Git author: the founder's email, the one on the Vercel team (Vercel deploys only commits a team member authored; ask the founder if you do not have it)
 - Deploy: Vercel (auto-deploys from main on merge)
 - Commit style: short description, optional bullet details (see git log)
 

@@ -1,6 +1,6 @@
 # PRD: SigmaRead
 
-**Author:** Wayne Vaughan
+**Author:** the founder
 **Date:** February 6, 2026
 **Status:** Ready for Implementation
 **Target:** Grades 4–8, Sigma School internal tool
@@ -32,7 +32,7 @@ An internal Sigma School reading app where kids read nonfiction articles matched
 
 Clean, minimal, quiet. Think a well-designed macOS app — generous whitespace, system fonts or a clean sans-serif, muted color palette, no visual clutter. No kid stuff, no cartoons, no mascots, no bright primary colors. The interface should feel calm and focused. A reading app should look like something you'd want to read in.
 
-Reference points: Apple Notes, iA Writer, Linear. Not Duolingo, not Khan Academy, not a school LMS.
+Reference points: Apple Notes, iA Writer, Linear. Not a gamified learning app, not a video-lesson site, not a school LMS.
 
 Specifics:
 - Light background, dark text, high contrast for readability

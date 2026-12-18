@@ -25,7 +25,7 @@ SigmaRead is one module inside Sigma's broader Compass education platform.
 
 Design decisions draw from **Todo/Kanban apps** (cards moving from available → completed). Not social media feeds, not gamified education apps. The interface should feel like something you'd want to read in.
 
-Clean, minimal, calm. Think Apple Notes, iA Writer, Linear. **Not** Duolingo, not Khan Academy, not a school LMS. No mascots, no cartoons, no bright primary colors. Typography-forward.
+Clean, minimal, calm. Think Apple Notes, iA Writer, Linear. **Not** a gamified learning app, not a video-lesson site, not a school LMS. No mascots, no cartoons, no bright primary colors. Typography-forward.
 
 ---
 
@@ -215,10 +215,10 @@ ComprehensionReport (id, conversation_id, score, rating, understood, missed, eng
 
 SigmaRead gets to know your kid. No multiple choice. Kids discuss articles with an AI that genuinely assesses comprehension. They can look up any word and hear its pronunciation. We have a track record of improved MAP scores.
 
-- vs. Khan Academy: Not personalized to your kid's interests
-- vs. ChatGPT: Not designed for kids, no guide dashboard, no progress tracking
-- vs. Newsela: Quiz-based assessment, not conversational. Requires teacher setup.
-- vs. Reading Eggs: Gamified to the point of distraction. We focus on actual comprehension.
+- vs. general lesson-and-practice sites: not personalized to your kid's interests
+- vs. a general-purpose AI chatbot: not designed for kids, no guide dashboard, no progress tracking
+- vs. levelled-article sites: quiz-based assessment, not conversational, and they need a teacher to set up
+- vs. gamified reading apps: gamified to the point of distraction. We focus on actual comprehension.
 
 ---
 

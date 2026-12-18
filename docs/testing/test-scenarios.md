@@ -40,12 +40,12 @@ Each scenario is a specific task a real user would perform. Simulated testers ex
 
 ## Guide Scenarios
 
-### G1: Morning Check-In (Calie — daily monitor)
+### G1: Morning Check-In (Nora — daily monitor)
 **Task:** Log in at 8 AM. Determine which students need attention today.
 **Success criteria:** Can identify struggling students in under 60 seconds.
 **Watch for:** Visual hierarchy — do important signals stand out? Is the student list sorted helpfully?
 
-### G2: Deep Dive on Struggling Student (Calie → Marcus)
+### G2: Deep Dive on Struggling Student (Nora → Marcus)
 **Task:** Marcus scored 45 on his last session. Investigate why and decide what to do.
 **Success criteria:** Can read the report, understand the gap, and decide on next steps within 2 minutes.
 **Watch for:** Report quality, transcript usefulness, actionable information.

@@ -30,7 +30,7 @@ async function generateNewsArticle(topic: string, level: number): Promise<{
 
   const prompt = `Write a NEWS article (400-600 words) about: ${topic}
 
-This should read like a Newsela article — reporting on a real current event or recent development. Include:
+This should read like a news article written for kids — reporting on a real current event or recent development. Include:
 - A clear news angle (what happened, why it matters)
 - Real details, dates, names, places
 - Why this matters to a young reader

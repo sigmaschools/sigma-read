@@ -4,7 +4,7 @@
  * Each persona defines how a simulated student behaves in discussions.
  * Used by simulate-students.ts to generate organic, varied conversations.
  * 
- * NEVER include Max Vaughan — real user.
+ * NEVER include the pilot student — a real user.
  */
 
 export interface StudentPersona {
@@ -129,7 +129,7 @@ export const PERSONAS: StudentPersona[] = [
     engagementLevel: "high",
     selfAssessmentBias: "accurate",
   },
-  // Carolyn's students
+  // The parent persona's students
   {
     username: "emma_c",
     personality: "Confident reader. Organized thinker who likes to list facts. Sometimes misses emotional/thematic elements.",

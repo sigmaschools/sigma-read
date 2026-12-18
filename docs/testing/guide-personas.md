@@ -1,6 +1,6 @@
 # SigmaRead Guide Personas
 
-## 1. Calie Garrett — The Hands-On Guide
+## 1. Nora Hale — The Hands-On Guide
 **Role:** Lead guide at Sigma School
 **Students:** 8 (our test group)
 **Tech comfort:** High — uses apps daily, comfortable with dashboards
@@ -41,7 +41,7 @@
 ## Usage in Testing
 
 Each guide persona tests the GUIDE experience with different goals:
-- **Calie:** Full dashboard walkthrough, daily monitoring workflow
+- **Nora:** Full dashboard walkthrough, daily monitoring workflow
 - **Rachel:** First-time guide onboarding, reading transcripts for trust
 - **Tom:** Scaling test — can the dashboard handle 15 students? Weekly review workflow
 - **David:** Minimum viable check-in — what's the fastest path to "everything's fine"?
